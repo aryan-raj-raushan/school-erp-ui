@@ -44,7 +44,7 @@ function DrawerSection({
   const children = item.items ?? [];
 
   if (children.length === 0) {
-    const active = isActive(item.url);
+    const active = isActive(item.url) || (item.matchUrls?.some(isActive) ?? false);
     return (
       <Link
         href={item.url}

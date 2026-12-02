@@ -21,4 +21,6 @@ export interface NavItemConfig {
   /** Filter by dynamic permission — user must have at least one */
   permissions?: (AppPermission | PlatformPermissionSlug)[];
   items?: NavSubItemConfig[];
+  /** Extra paths that highlight this item, e.g. the hidden pages behind a hub link */
+  matchUrls?: string[];
 }

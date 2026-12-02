@@ -19,6 +19,8 @@ import {
   Contact,
 } from "lucide-react";
 import { PERMISSIONS } from "@/constants/permissions.registry";
+import { ROUTES } from "@/constants/app.constants";
+import { SCHOOL_SETUP_LINKS, SCHOOL_SETUP_PERMISSIONS } from "@/constants/school-setup.constants";
 import { PLATFORM_PERMISSIONS, type PlatformPermissionSlug } from "@/constants/platform-permissions.constants";
 import { NavItemConfig } from "@/types/layout/app-sidebar";
 
@@ -156,7 +158,7 @@ export const OPERATOR_NAV_MAIN: NavItemConfig[] = [
 export const OPERATOR_NAV_SECONDARY: NavItemConfig[] = SALES_NAV_SECONDARY;
 
 /* ---------------------------------------------------
-School Admin & staff — daily work first, one-time configuration grouped under School Setup
+School Admin & staff — daily work first; one-time configuration lives on the School Setup page
 --------------------------------------------------- */
 export const SCHOOL_NAV_MAIN: NavItemConfig[] = [
   {
@@ -278,66 +280,12 @@ export const SCHOOL_NAV_MAIN: NavItemConfig[] = [
   },
   {
     title: "School Setup",
-    url: "#",
+    url: ROUTES.schoolSetup,
     icon: GraduationCap,
-    permissions: [
-      PERMISSIONS.academic_years.create,
-      PERMISSIONS.academic_years.update,
-      PERMISSIONS.classes.create,
-      PERMISSIONS.classes.update,
-      PERMISSIONS.subjects.create,
-      PERMISSIONS.subjects.update,
-      PERMISSIONS.holidays.create,
-      PERMISSIONS.holidays.update,
-      PERMISSIONS.events.create,
-      PERMISSIONS.events.update,
-      PERMISSIONS.timetable.view,
-      PERMISSIONS.fees.view,
-      PERMISSIONS.finance.view,
-      PERMISSIONS.exams.create,
-      PERMISSIONS.leave.approve,
-      PERMISSIONS.admissions.view,
-      PERMISSIONS.roles.view,
-      PERMISSIONS.roles.create,
-      PERMISSIONS.roles.update,
-      PERMISSIONS.staff.update,
-      PERMISSIONS.settings.update,
-    ],
+    permissions: SCHOOL_SETUP_PERMISSIONS,
     items: [
-      {
-        title: "Academic Years",
-        url: "/school/academic-years",
-        permissions: [PERMISSIONS.academic_years.create, PERMISSIONS.academic_years.update],
-      },
-      {
-        title: "Classes & Sections",
-        url: "/school/classes",
-        permissions: [PERMISSIONS.classes.create, PERMISSIONS.classes.update],
-      },
-      {
-        title: "Subjects",
-        url: "/school/subjects",
-        permissions: [PERMISSIONS.subjects.create, PERMISSIONS.subjects.update],
-      },
-      {
-        title: "Holidays & Events",
-        url: "/school/holidays-events",
-        permissions: [PERMISSIONS.holidays.create, PERMISSIONS.events.create],
-      },
-      { title: "Day Schedule", url: "/school/timetable/session", permissions: [PERMISSIONS.timetable.view] },
-      { title: "Fee Setup", url: "/fees/setup", permissions: [PERMISSIONS.fees.view] },
-      { title: "Finance Setup", url: "/finance/setup", permissions: [PERMISSIONS.finance.view] },
-      { title: "Exam Grading", url: "/exam/grading", permissions: [PERMISSIONS.exams.create] },
-      { title: "Leave Types", url: "/leave/type", permissions: [PERMISSIONS.leave.approve] },
-      { title: "Leave Assignment", url: "/leave/assigned", permissions: [PERMISSIONS.leave.approve] },
-      { title: "Enquiry Sources", url: "/admissions/source", permissions: [PERMISSIONS.admissions.view] },
-      {
-        title: "Roles & Permissions",
-        url: "/school/roles",
-        permissions: [PERMISSIONS.roles.view, PERMISSIONS.roles.create, PERMISSIONS.roles.update],
-      },
-      { title: "Smart Attendance", url: "/rfid-setup", permissions: [PERMISSIONS.staff.update] },
-      { title: "Billing & Invoices", url: "/invoices", permissions: [PERMISSIONS.settings.update] },
+      { title: "School Setup", url: ROUTES.schoolSetup, permissions: SCHOOL_SETUP_PERMISSIONS, hidden: true },
+      ...SCHOOL_SETUP_LINKS.map(({ title, url, permissions }) => ({ title, url, permissions, hidden: true })),
     ],
   },
 ];

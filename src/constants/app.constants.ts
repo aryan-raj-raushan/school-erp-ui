@@ -27,6 +27,7 @@ export const ROUTES = {
   subscriptions: '/subscriptions',
   // School admin routes
   schoolDashboard: '/dashboard',
+  schoolSetup: '/school/setup',
   // Parent routes
   parentPortal: '/parent-portal',
   academicYears: '/settings/academic-years',

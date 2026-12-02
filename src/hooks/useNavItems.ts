@@ -55,9 +55,12 @@ export function useNavItems() {
         return roleOk && permOk && hasChildren;
       });
 
-    const navMain = permittedMain.map((item) =>
-      item.items?.length ? { ...item, items: item.items.filter((sub) => !sub.hidden) } : item,
-    );
+    const navMain = permittedMain.map((item): NavItemConfig => {
+      if (!item.items?.length) return item;
+      const visible = item.items.filter((sub) => !sub.hidden);
+      if (visible.length > 0) return { ...item, items: visible };
+      return { ...item, items: undefined, matchUrls: item.items.map((sub) => sub.url) };
+    });
 
     const navSecondary = secondarySource.filter(
       (item) => !item.roles || (user?.role && item.roles.includes(user.role)),

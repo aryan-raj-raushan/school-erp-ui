@@ -83,7 +83,7 @@ export function NavMain({ items, isCollapsed }: NavMainProps) {
 
             const isParentActive = hasChildren
               ? (item.items?.some((sub) => pathname.startsWith(sub.url)) ?? false)
-              : pathname.startsWith(item.url ?? "");
+              : pathname.startsWith(item.url ?? "") || (item.matchUrls?.some((url) => pathname.startsWith(url)) ?? false);
 
             const isOpen =
               openItem === item.title ||
@@ -124,7 +124,7 @@ export function NavMain({ items, isCollapsed }: NavMainProps) {
                     ) : (
                       <SidebarMenuButton
                         asChild
-                        isActive={pathname.startsWith(item.url ?? "")}
+                        isActive={isParentActive}
                         style={isCollapsed ? collapsedBtn : undefined}
                       >
                         <Link href={item.url ?? "#"}>
