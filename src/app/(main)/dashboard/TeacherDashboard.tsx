@@ -35,21 +35,21 @@ export function TeacherDashboard() {
       {vm.error && <DashboardError message="Couldn't load your dashboard. Please try again." />}
 
       {vm.isLoading ? (
-        <DashboardSkeleton stats={5} />
+        <DashboardSkeleton />
       ) : (
         <>
           <StatStrip stats={vm.stats} />
 
           <BentoGrid>
-            <Panel title="Attendance today" icon={UserCheck} href="/attendance/students" className="lg:col-span-4">
-              <div className="flex flex-1 items-center gap-5">
+            <Panel title="Attendance today" icon={UserCheck} href="/attendance/students" className="@4xl/dash:col-span-4">
+              <div className="flex flex-1 flex-col items-center justify-center gap-4 @[17rem]:flex-row @[17rem]:gap-5">
                 <RingGauge
                   percent={attendance.rate}
                   value={attendance.rate != null ? `${attendance.rate}%` : "—"}
                   caption={`${attendance.total} marked`}
-                  size={112}
+                  className="w-24 @[17rem]:w-28 short:w-24"
                 />
-                <div className="min-w-0 flex-1">
+                <div className="w-full min-w-0 flex-1">
                   {attendance.segments.length > 0 ? (
                     <SegmentBar segments={attendance.segments} />
                   ) : (
@@ -59,16 +59,16 @@ export function TeacherDashboard() {
               </div>
             </Panel>
 
-            <Panel title="Quick actions" icon={LayoutGrid} className="lg:col-span-4" bodyClassName="justify-center">
+            <Panel title="Quick actions" icon={LayoutGrid} className="@4xl/dash:col-span-4" bodyClassName="justify-center">
               <ActionGrid actions={vm.actions} />
             </Panel>
 
-            <Panel title="Coming up" icon={CalendarRange} className="min-h-[320px] md:col-span-2 lg:col-span-4 lg:row-span-2 lg:min-h-0">
+            <Panel title="Coming up" icon={CalendarRange} className="min-h-[320px] @2xl/dash:col-span-2 @4xl/dash:col-span-4 @4xl/dash:row-span-2 @4xl/dash:min-h-0">
               <AgendaList items={vm.upcoming} emptyText="No exams or events scheduled" />
             </Panel>
 
-            <Panel title="My recent homework" icon={BookOpen} href={ROUTES.homework} className="min-h-[240px] md:col-span-2 lg:col-span-8 lg:min-h-0">
-              <AgendaList items={vm.homework} emptyText="You haven't assigned homework yet" columns />
+            <Panel title="My recent homework" icon={BookOpen} href={ROUTES.homework} className="min-h-[240px] @2xl/dash:col-span-2 @4xl/dash:col-span-8 @4xl/dash:min-h-0">
+              <AgendaList items={vm.homework} emptyText="You haven't assigned homework yet" />
             </Panel>
           </BentoGrid>
         </>

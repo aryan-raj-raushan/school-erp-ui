@@ -9,8 +9,8 @@ interface ViewportFitOptions {
 }
 
 export function useViewportFit<T extends HTMLElement>({
-  minWidth = 1024,
-  minHeight = 560,
+  minWidth = 896,
+  minHeight = 600,
   bottomGap = 20,
 }: ViewportFitOptions = {}) {
   const ref = useRef<T>(null);
@@ -20,10 +20,10 @@ export function useViewportFit<T extends HTMLElement>({
     const el = ref.current;
     if (!el) return;
     const scroller = el.closest('main') ?? document.documentElement;
-    const query = window.matchMedia(`(min-width: ${minWidth}px)`);
 
+    // Width comes from the element itself, not the viewport, so an open sidebar on a laptop counts.
     const measure = () => {
-      if (!query.matches) {
+      if (el.clientWidth < minWidth) {
         setHeight(null);
         return;
       }
@@ -35,12 +35,11 @@ export function useViewportFit<T extends HTMLElement>({
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(scroller);
-    query.addEventListener('change', measure);
+    observer.observe(el);
     // The route wrapper slides in with a transform, so the first measurement is offset until it settles.
     scroller.addEventListener('animationend', measure);
     return () => {
       observer.disconnect();
-      query.removeEventListener('change', measure);
       scroller.removeEventListener('animationend', measure);
     };
   }, [minWidth, minHeight, bottomGap]);

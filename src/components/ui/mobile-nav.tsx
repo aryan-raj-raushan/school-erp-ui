@@ -45,7 +45,7 @@ export function DrawerIconBox({ active, ...props }: React.ComponentProps<"span">
   return (
     <span
       className={cn(
-        "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl",
+        "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
         !active && "bg-muted text-muted-foreground",
       )}
       {...props}
@@ -56,7 +56,7 @@ export function DrawerIconBox({ active, ...props }: React.ComponentProps<"span">
 export function DrawerLabel({ active, ...props }: React.ComponentProps<"span"> & { active: boolean }) {
   return (
     <span
-      className={cn("flex-1 truncate text-[15px]", active ? "font-semibold" : "font-medium")}
+      className={cn("flex-1 truncate text-sm", active ? "font-semibold" : "font-medium")}
       {...props}
     />
   );
@@ -65,7 +65,7 @@ export function DrawerLabel({ active, ...props }: React.ComponentProps<"span"> &
 export function DrawerChevron({ open }: { open: boolean }) {
   return (
     <ChevronDown
-      size={18}
+      size={16}
       className={cn("shrink-0 text-muted-foreground transition-transform duration-200", open && "rotate-180")}
     />
   );
@@ -91,7 +91,7 @@ export function DrawerSubLink({
   return (
     <Link
       className={cn(
-        "flex min-h-11 items-center rounded-xl px-3 text-sm active:bg-muted",
+        "flex min-h-10 items-center rounded-lg px-3 text-[13px] active:bg-muted",
         active ? "font-semibold" : "text-muted-foreground",
         className,
       )}

@@ -10,7 +10,7 @@ export function useSchoolSupport(): SchoolSupportContact | null {
   return useAuthStore((s) => s.user?.school?.support ?? null);
 }
 
-function telHref(support: SchoolSupportContact) {
+export function telHref(support: SchoolSupportContact) {
   return `tel:${support.dial_code}${support.phone}`;
 }
 

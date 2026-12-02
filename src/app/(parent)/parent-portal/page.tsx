@@ -34,21 +34,21 @@ export default function ParentPortalPage() {
         {vm.error && <DashboardError message="Couldn't load the dashboard. Please try again." />}
 
         {vm.isLoading ? (
-          <DashboardSkeleton stats={6} />
+          <DashboardSkeleton />
         ) : (
           <>
             <StatStrip stats={vm.stats} />
 
             <BentoGrid>
-              <Panel title="Attendance" icon={CalendarCheck} href={attendance.href} className="lg:col-span-4">
-                <div className="flex flex-1 items-center gap-5">
+              <Panel title="Attendance" icon={CalendarCheck} href={attendance.href} className="@4xl/dash:col-span-4">
+                <div className="flex flex-1 flex-col items-center justify-center gap-4 @[17rem]:flex-row @[17rem]:gap-5">
                   <RingGauge
                     percent={attendance.percent}
                     value={attendance.percent != null ? `${attendance.percent}%` : "—"}
                     caption={`${attendance.days} days`}
-                    size={112}
+                    className="w-24 @[17rem]:w-28 short:w-24"
                   />
-                  <div className="min-w-0 flex-1">
+                  <div className="w-full min-w-0 flex-1">
                     {attendance.days > 0 ? (
                       <SegmentBar segments={attendance.split} />
                     ) : (
@@ -58,7 +58,7 @@ export default function ParentPortalPage() {
                 </div>
               </Panel>
 
-              <Panel title="Fees" icon={Receipt} href={fees.href} className="lg:col-span-4" bodyClassName="justify-center">
+              <Panel title="Fees" icon={Receipt} href={fees.href} className="@4xl/dash:col-span-4" bodyClassName="justify-center">
                 {fees.count > 0 ? (
                   <div className="flex flex-col gap-3">
                     <div>
@@ -85,15 +85,15 @@ export default function ParentPortalPage() {
                 )}
               </Panel>
 
-              <Panel title="Coming up" icon={CalendarRange} className="min-h-[320px] md:col-span-2 lg:col-span-4 lg:row-span-2 lg:min-h-0">
+              <Panel title="Coming up" icon={CalendarRange} className="min-h-[320px] @2xl/dash:col-span-2 @4xl/dash:col-span-4 @4xl/dash:row-span-2 @4xl/dash:min-h-0">
                 <AgendaList items={vm.upcoming} emptyText="No exams or events coming up" />
               </Panel>
 
-              <Panel title="Recent homework" icon={BookOpen} href={vm.homeworkHref} className="min-h-[240px] lg:col-span-5 lg:min-h-0">
+              <Panel title="Recent homework" icon={BookOpen} href={vm.homeworkHref} className="min-h-[240px] @4xl/dash:col-span-5 @4xl/dash:min-h-0">
                 <AgendaList items={vm.homework} emptyText="No homework assigned recently" />
               </Panel>
 
-              <Panel title="Shortcuts" icon={LayoutGrid} className="lg:col-span-3" bodyClassName="justify-center">
+              <Panel title="Shortcuts" icon={LayoutGrid} className="@4xl/dash:col-span-3" bodyClassName="justify-center">
                 <ActionGrid actions={vm.actions} />
               </Panel>
             </BentoGrid>

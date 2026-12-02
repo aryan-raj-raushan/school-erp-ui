@@ -26,21 +26,21 @@ export function SuperAdminDashboard() {
       <DashboardTopBar overline={vm.overline} title={vm.title} />
 
       {vm.isLoading ? (
-        <DashboardSkeleton stats={4} />
+        <DashboardSkeleton />
       ) : (
         <>
           <StatStrip stats={vm.stats} />
 
-          <BentoGrid className="lg:grid-rows-1">
-            <Panel title="School activation" icon={Building2} href={ROUTES.schools} className="lg:col-span-4">
-              <div className="flex flex-1 items-center gap-5">
+          <BentoGrid className="@4xl/dash:grid-rows-1">
+            <Panel title="School activation" icon={Building2} href={ROUTES.schools} className="@4xl/dash:col-span-4">
+              <div className="flex flex-1 flex-col items-center justify-center gap-4 @[17rem]:flex-row @[17rem]:gap-5">
                 <RingGauge
                   percent={activation.percent}
                   value={activation.percent != null ? `${activation.percent}%` : "—"}
                   caption="active"
-                  size={128}
+                  className="w-28 @[22rem]:w-32"
                 />
-                <div className="min-w-0 flex-1">
+                <div className="w-full min-w-0 flex-1">
                   <SegmentBar
                     segments={[
                       { label: "active", value: activation.active, color: "#10b981" },
@@ -51,7 +51,7 @@ export function SuperAdminDashboard() {
               </div>
             </Panel>
 
-            <Panel title="Needs attention" icon={CircleAlert} href="/billing" className="lg:col-span-4" bodyClassName="justify-center">
+            <Panel title="Needs attention" icon={CircleAlert} href="/billing" className="@4xl/dash:col-span-4" bodyClassName="justify-center">
               {vm.overdue > 0 ? (
                 <div className="flex flex-col gap-3">
                   <div>
@@ -70,7 +70,7 @@ export function SuperAdminDashboard() {
               )}
             </Panel>
 
-            <Panel title="Quick actions" icon={LayoutGrid} className="md:col-span-2 lg:col-span-4" bodyClassName="justify-center">
+            <Panel title="Quick actions" icon={LayoutGrid} className="@2xl/dash:col-span-2 @4xl/dash:col-span-4" bodyClassName="justify-center">
               <ActionGrid actions={vm.actions} />
             </Panel>
           </BentoGrid>
