@@ -1,84 +1,55 @@
 'use client';
 
-import { CalendarCheck, UserCheck, UserX, BookOpen, GraduationCap } from 'lucide-react';
 import { useTeacherDashboard } from './useTeacherDashboard';
 import { useDashboardIdentity } from './useDashboardShared';
 import { TEACHER_ACTIONS } from '@/constants/dashboard.constants';
 import { ROUTES } from '@/constants';
-import { fmtNumber, fmtShortDate, summariseAttendance } from '@/lib/dashboard.utils';
-import type { DashKpi } from '@/types/dashboard.types';
+import {
+  attendanceSegments,
+  byDate,
+  eventAgenda,
+  examAgenda,
+  fmtNumber,
+  homeworkAgenda,
+  summariseAttendance,
+} from '@/lib/dashboard.utils';
+import type { DashStat } from '@/types/dashboard.types';
 
 export function useTeacherDashboardPage() {
   const { data, isLoading, error, refresh } = useTeacherDashboard();
   const identity = useDashboardIdentity();
 
-  const att = summariseAttendance(data?.attendanceSummary ?? []);
+  const summary = data?.attendanceSummary ?? [];
+  const att = summariseAttendance(summary);
+  const exams = examAgenda(data?.upcomingExams ?? []);
+  const events = eventAgenda(data?.upcomingEvents ?? []);
+  const homework = homeworkAgenda(data?.recentHomework ?? []);
 
-  const kpis: DashKpi[] = [
-    {
-      key: 'present',
-      label: 'Present today',
-      value: fmtNumber(att.present),
-      sub: `of ${fmtNumber(att.total)} marked`,
-      icon: UserCheck,
-      accent: 'emerald',
-      href: '/attendance/students',
-    },
+  const stats: DashStat[] = [
+    { key: 'rate', label: 'Attendance', value: att.rate != null ? `${att.rate}%` : '—', sub: 'School-wide today', href: '/attendance/students' },
+    { key: 'present', label: 'Present', value: fmtNumber(att.present), sub: `of ${fmtNumber(att.total)} marked`, href: '/attendance/students' },
     {
       key: 'absent',
-      label: 'Absent today',
+      label: 'Absent',
       value: fmtNumber(att.absent),
-      sub: 'School-wide',
-      icon: UserX,
-      accent: 'rose',
+      sub: 'Today',
       href: '/attendance/students',
+      tone: att.absent > 0 ? 'danger' : 'default',
     },
-    {
-      key: 'homework',
-      label: 'My homework',
-      value: fmtNumber(data?.recentHomework.length ?? 0),
-      sub: 'Recently assigned',
-      icon: BookOpen,
-      accent: 'blue',
-      href: ROUTES.homework,
-    },
-    {
-      key: 'exams',
-      label: 'Upcoming exams',
-      value: fmtNumber(data?.upcomingExams.length ?? 0),
-      sub: 'Scheduled',
-      icon: GraduationCap,
-      accent: 'amber',
-      href: '/exam/exams',
-    },
+    { key: 'homework', label: 'My homework', value: fmtNumber(homework.length), sub: 'Recently assigned', href: ROUTES.homework },
+    { key: 'exams', label: 'Exams', value: fmtNumber(exams.length), sub: 'Upcoming', href: '/exam/exams', tone: exams.length > 0 ? 'warn' : 'default' },
   ];
 
   return {
     isLoading,
     refresh,
     error,
-    greeting: identity.greeting,
-    title: identity.firstName || 'there',
-    eyebrow: 'Teacher workspace',
-    chips: [{ icon: CalendarCheck, label: identity.today || ' ' }],
-    heroStat: {
-      label: 'Attendance',
-      value: att.rate != null ? `${att.rate}%` : '—',
-      sub: `${fmtNumber(att.present)} present today`,
-      percent: att.rate,
-    },
-    kpis,
+    overline: identity.today ? `${identity.today} · Teacher workspace` : '',
+    title: identity.headline,
+    stats,
     actions: TEACHER_ACTIONS,
-    homework: (data?.recentHomework ?? []).map((h) => ({
-      id: h.id,
-      title: h.title,
-      meta: h.due_date ? fmtShortDate(h.due_date) : (h.status ?? '—'),
-    })),
-    exams: (data?.upcomingExams ?? []).map((e) => ({ id: e.id, title: e.name, meta: fmtShortDate(e.start_date) })),
-    events: (data?.upcomingEvents ?? []).map((e) => ({
-      id: e.id,
-      title: e.name,
-      meta: e.type === 'HOLIDAY' ? 'Holiday' : fmtShortDate(e.from_date),
-    })),
+    attendance: { rate: att.rate, total: att.total, segments: attendanceSegments(summary) },
+    homework,
+    upcoming: byDate([...exams, ...events]),
   };
 }

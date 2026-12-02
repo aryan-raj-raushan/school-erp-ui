@@ -12,6 +12,9 @@ import {
   Building2,
   CreditCard,
   FileText,
+  Clock,
+  DoorOpen,
+  UserCircle,
 } from 'lucide-react';
 import type { DashAccent, DashAction } from '@/types/dashboard.types';
 import { ROUTES } from './app.constants';
@@ -63,7 +66,23 @@ export const PLATFORM_ACTIONS: DashAction[] = [
   { label: 'Invoices', icon: Receipt, href: '/invoices', accent: 'rose' },
 ];
 
-export const DASH_COPY = {
-  admin: { eyebrow: 'School overview' },
-  teacher: { eyebrow: 'Teacher workspace' },
+export const PARENT_ACTIONS: DashAction[] = [
+  { label: 'Timetable', icon: Clock, href: `${ROUTES.parentPortal}/timetable`, accent: 'indigo' },
+  { label: 'Results', icon: GraduationCap, href: `${ROUTES.parentPortal}/results`, accent: 'violet' },
+  { label: 'Notices', icon: Megaphone, href: `${ROUTES.parentPortal}/notices`, accent: 'pink' },
+  { label: 'Apply leave', icon: CalendarOff, href: `${ROUTES.parentPortal}/leave`, accent: 'rose' },
+  { label: 'Gate passes', icon: DoorOpen, href: `${ROUTES.parentPortal}/gate-passes`, accent: 'teal' },
+  { label: 'Profile', icon: UserCircle, href: `${ROUTES.parentPortal}/profile`, accent: 'blue' },
+];
+
+export const ATTENDANCE_STATUS_COLORS: Record<string, string> = {
+  PRESENT: '#10b981',
+  ABSENT: '#f43f5e',
+  LATE: '#f59e0b',
+  HALF_DAY: '#8b5cf6',
+  LEAVE: '#3b82f6',
+  EXCUSED: '#06b6d4',
+  EARLY_EXIT: '#ec4899',
+  MISSING_PUNCH: '#94a3b8',
+  HOLIDAY: '#6366f1',
 };

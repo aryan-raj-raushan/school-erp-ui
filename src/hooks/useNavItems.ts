@@ -40,7 +40,7 @@ export function useNavItems() {
       else secondarySource = SUPER_ADMIN_NAV_SECONDARY;
     }
 
-    const navMain = selectNavMain(user, context)
+    const permittedMain = selectNavMain(user, context)
       .map((item) => {
         if (!item.items?.length) return item;
         const items = item.items.filter(
@@ -54,6 +54,10 @@ export function useNavItems() {
         const hasChildren = !item.items || item.items.length > 0;
         return roleOk && permOk && hasChildren;
       });
+
+    const navMain = permittedMain.map((item) =>
+      item.items?.length ? { ...item, items: item.items.filter((sub) => !sub.hidden) } : item,
+    );
 
     const navSecondary = secondarySource.filter(
       (item) => !item.roles || (user?.role && item.roles.includes(user.role)),
@@ -74,7 +78,7 @@ export function useNavItems() {
     }
 
     const leaves: { title: string; url: string }[] = [];
-    for (const item of [...navMain, ...navSecondary]) {
+    for (const item of [...permittedMain, ...navSecondary]) {
       if (item.items?.length) item.items.forEach((s) => leaves.push({ title: s.title, url: s.url }));
       else if (item.url && item.url !== '#') leaves.push({ title: item.title, url: item.url });
     }

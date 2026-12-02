@@ -1,63 +1,105 @@
 "use client";
 
-import { BookOpen, CalendarDays, GraduationCap } from "lucide-react";
+import Link from "next/link";
+import { BookOpen, CalendarCheck, CalendarRange, CircleCheck, LayoutGrid, Receipt } from "lucide-react";
 import { useParentPortalPage } from "@/hooks/useParentPortalPage";
+import { SupportContactChip, SupportContactPanel } from "@/components/layout/SupportContact";
 import {
-  AlertList,
-  DashSection,
+  ActionGrid,
+  AgendaList,
+  BentoGrid,
   DashboardError,
-  DashboardHero,
-  DashboardRoot,
+  DashboardShell,
   DashboardSkeleton,
-  KpiGrid,
-  KpiTile,
-  ListCard,
+  DashboardTopBar,
+  Panel,
+  RingGauge,
+  SegmentBar,
+  StatStrip,
 } from "@/components/ui/dashboard";
-import { SupportContactPanel } from "@/components/layout/SupportContact";
 
 export default function ParentPortalPage() {
   const vm = useParentPortalPage();
+  const { attendance, fees } = vm;
 
   return (
     <div className="px-4 md:px-6">
-      <DashboardRoot>
-        <DashboardHero
-          compact
-          eyebrow={vm.eyebrow}
-          greeting={vm.greetingName}
-          title={vm.title}
-          chips={vm.chips}
-          stat={vm.isLoading ? null : vm.heroStat}
-        />
+      <DashboardShell bottomGap={16}>
+        <DashboardTopBar overline={vm.overline} title={vm.title}>
+          <SupportContactChip />
+        </DashboardTopBar>
 
-        <SupportContactPanel />
+        <SupportContactPanel className="md:hidden" />
 
         {vm.error && <DashboardError message="Couldn't load the dashboard. Please try again." />}
 
         {vm.isLoading ? (
-          <DashboardSkeleton />
+          <DashboardSkeleton stats={6} />
         ) : (
           <>
-            <AlertList alerts={vm.alerts} />
+            <StatStrip stats={vm.stats} />
 
-            <DashSection title="Overview">
-              <KpiGrid>
-                {vm.kpis.map((kpi) => (
-                  <KpiTile key={kpi.key} kpi={kpi} />
-                ))}
-              </KpiGrid>
-            </DashSection>
+            <BentoGrid>
+              <Panel title="Attendance" icon={CalendarCheck} href={attendance.href} className="lg:col-span-4">
+                <div className="flex flex-1 items-center gap-5">
+                  <RingGauge
+                    percent={attendance.percent}
+                    value={attendance.percent != null ? `${attendance.percent}%` : "—"}
+                    caption={`${attendance.days} days`}
+                    size={112}
+                  />
+                  <div className="min-w-0 flex-1">
+                    {attendance.days > 0 ? (
+                      <SegmentBar segments={attendance.split} />
+                    ) : (
+                      <p className="text-xs text-muted-foreground">No attendance recorded yet</p>
+                    )}
+                  </div>
+                </div>
+              </Panel>
 
-            <DashSection title="Coming up">
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                <ListCard title="Recent homework" icon={BookOpen} accent="blue" items={vm.homework} emptyText="No homework assigned recently" />
-                <ListCard title="Upcoming exams" icon={GraduationCap} accent="amber" items={vm.exams} emptyText="No exams scheduled" />
-                <ListCard title="Events & holidays" icon={CalendarDays} accent="pink" items={vm.events} emptyText="Nothing coming up" />
-              </div>
-            </DashSection>
+              <Panel title="Fees" icon={Receipt} href={fees.href} className="lg:col-span-4" bodyClassName="justify-center">
+                {fees.count > 0 ? (
+                  <div className="flex flex-col gap-3">
+                    <div>
+                      <p className="text-3xl font-semibold tabular-nums text-rose-600 dark:text-rose-400">{fees.amount}</p>
+                      <p className="text-xs text-muted-foreground">due across {fees.count} bill(s)</p>
+                    </div>
+                    <Link
+                      href={fees.href}
+                      className="inline-flex h-10 w-fit items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+                    >
+                      View & pay
+                    </Link>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                      <CircleCheck size={24} />
+                    </span>
+                    <div>
+                      <p className="text-base font-semibold">All fees paid</p>
+                      <p className="text-xs text-muted-foreground">Nothing pending right now</p>
+                    </div>
+                  </div>
+                )}
+              </Panel>
+
+              <Panel title="Coming up" icon={CalendarRange} className="min-h-[320px] md:col-span-2 lg:col-span-4 lg:row-span-2 lg:min-h-0">
+                <AgendaList items={vm.upcoming} emptyText="No exams or events coming up" />
+              </Panel>
+
+              <Panel title="Recent homework" icon={BookOpen} href={vm.homeworkHref} className="min-h-[240px] lg:col-span-5 lg:min-h-0">
+                <AgendaList items={vm.homework} emptyText="No homework assigned recently" />
+              </Panel>
+
+              <Panel title="Shortcuts" icon={LayoutGrid} className="lg:col-span-3" bodyClassName="justify-center">
+                <ActionGrid actions={vm.actions} />
+              </Panel>
+            </BentoGrid>
           </>
         )}
-      </DashboardRoot>
+      </DashboardShell>
     </div>
   );
 }

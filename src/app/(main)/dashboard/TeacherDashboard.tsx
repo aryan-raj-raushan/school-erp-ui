@@ -1,63 +1,78 @@
 "use client";
 
-import { BookOpen, CalendarDays, GraduationCap } from "lucide-react";
+import { BookOpen, CalendarRange, LayoutGrid, UserCheck } from "lucide-react";
+import { ROUTES } from "@/constants";
 import { useTeacherDashboardPage } from "@/hooks/useTeacherDashboardPage";
-import {
-  DashSection,
-  DashboardColumns,
-  DashboardError,
-  DashboardHero,
-  DashboardRoot,
-  DashboardSkeleton,
-  KpiGrid,
-  KpiTile,
-  ListCard,
-  QuickActions,
-} from "@/components/ui/dashboard";
 import { PunchInCard } from "@/components/attendance/PunchInCard";
+import {
+  ActionGrid,
+  AgendaList,
+  BentoGrid,
+  DashboardError,
+  DashboardShell,
+  DashboardSkeleton,
+  DashboardTopBar,
+  Panel,
+  RingGauge,
+  SegmentBar,
+  StatStrip,
+} from "@/components/ui/dashboard";
 
 export function TeacherDashboard() {
   const vm = useTeacherDashboardPage();
+  const { attendance } = vm;
 
   return (
-    <DashboardRoot onRefresh={vm.refresh}>
-      <DashboardHero
-        eyebrow={vm.eyebrow}
-        greeting={vm.greeting}
-        title={vm.title}
-        chips={vm.chips}
-        stat={vm.isLoading ? null : vm.heroStat}
-      />
+    <DashboardShell onRefresh={vm.refresh}>
+      <DashboardTopBar overline={vm.overline} title={vm.title}>
+        <PunchInCard variant="compact" />
+      </DashboardTopBar>
 
-      <PunchInCard />
+      <div className="md:hidden">
+        <PunchInCard />
+      </div>
 
       {vm.error && <DashboardError message="Couldn't load your dashboard. Please try again." />}
 
       {vm.isLoading ? (
-        <DashboardSkeleton />
+        <DashboardSkeleton stats={5} />
       ) : (
         <>
-          <DashSection title="Quick actions">
-            <QuickActions actions={vm.actions} />
-          </DashSection>
+          <StatStrip stats={vm.stats} />
 
-          <DashSection title="Today">
-            <KpiGrid>
-              {vm.kpis.map((kpi) => (
-                <KpiTile key={kpi.key} kpi={kpi} />
-              ))}
-            </KpiGrid>
-          </DashSection>
+          <BentoGrid>
+            <Panel title="Attendance today" icon={UserCheck} href="/attendance/students" className="lg:col-span-4">
+              <div className="flex flex-1 items-center gap-5">
+                <RingGauge
+                  percent={attendance.rate}
+                  value={attendance.rate != null ? `${attendance.rate}%` : "—"}
+                  caption={`${attendance.total} marked`}
+                  size={112}
+                />
+                <div className="min-w-0 flex-1">
+                  {attendance.segments.length > 0 ? (
+                    <SegmentBar segments={attendance.segments} />
+                  ) : (
+                    <p className="text-xs text-muted-foreground">Attendance not marked yet</p>
+                  )}
+                </div>
+              </div>
+            </Panel>
 
-          <DashSection title="Coming up">
-            <DashboardColumns>
-              <ListCard title="My recent homework" icon={BookOpen} accent="blue" items={vm.homework} emptyText="You haven't assigned homework yet" />
-              <ListCard title="Upcoming exams" icon={GraduationCap} accent="amber" items={vm.exams} emptyText="No upcoming exams" />
-            </DashboardColumns>
-            <ListCard title="Events & holidays" icon={CalendarDays} accent="pink" items={vm.events} emptyText="Nothing scheduled" />
-          </DashSection>
+            <Panel title="Quick actions" icon={LayoutGrid} className="lg:col-span-4" bodyClassName="justify-center">
+              <ActionGrid actions={vm.actions} />
+            </Panel>
+
+            <Panel title="Coming up" icon={CalendarRange} className="min-h-[320px] md:col-span-2 lg:col-span-4 lg:row-span-2 lg:min-h-0">
+              <AgendaList items={vm.upcoming} emptyText="No exams or events scheduled" />
+            </Panel>
+
+            <Panel title="My recent homework" icon={BookOpen} href={ROUTES.homework} className="min-h-[240px] md:col-span-2 lg:col-span-8 lg:min-h-0">
+              <AgendaList items={vm.homework} emptyText="You haven't assigned homework yet" columns />
+            </Panel>
+          </BentoGrid>
         </>
       )}
-    </DashboardRoot>
+    </DashboardShell>
   );
 }

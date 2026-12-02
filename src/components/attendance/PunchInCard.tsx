@@ -3,24 +3,27 @@
 import { Fingerprint, MapPin } from "lucide-react";
 import { Badge, Button, Div, P } from "@/components/ui";
 import { useStaffPunchIn } from "@/hooks/useStaffPunchIn";
+import { cn } from "@/lib/utils";
 import { ATTENDANCE_MODE_LABEL, formatMarkedTime, mapLink } from "@/lib/attendance-mode";
 
-export function PunchInCard({ variant = "card" }: { variant?: "card" | "hero" }) {
+export function PunchInCard({ variant = "card" }: { variant?: "card" | "compact" }) {
   const { canPunch, today, isLoading, isPunching, punchIn } = useStaffPunchIn();
   if (!canPunch || isLoading) return null;
 
-  if (variant === "hero") {
+  if (variant === "compact") {
     return (
-      <div className="flex items-center gap-3 rounded-2xl bg-white/25 px-3 py-2 backdrop-blur">
-        <Fingerprint size={18} className="shrink-0" />
+      <div className={cn("flex items-center gap-3 rounded-full border border-[var(--dash-border)] bg-[var(--dash-card)] py-1.5 pl-1.5", today ? "pr-4" : "pr-1.5")}>
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+          <Fingerprint size={16} />
+        </span>
         <div className="min-w-0 text-xs leading-tight">
           <p className="font-semibold">My attendance</p>
-          <p className="opacity-80">
+          <p className="text-muted-foreground">
             {today ? `${today.is_late ? "Late" : "In"} at ${formatMarkedTime(today.marked_at)}` : "Not punched in yet"}
           </p>
         </div>
         {!today && (
-          <Button size="sm" onClick={() => void punchIn()} loading={isPunching}>
+          <Button size="sm" className="rounded-full" onClick={() => void punchIn()} loading={isPunching}>
             Punch in
           </Button>
         )}

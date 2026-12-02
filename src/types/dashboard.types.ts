@@ -11,14 +11,15 @@ export type DashAccent =
   | 'teal'
   | 'sky';
 
-export interface DashKpi {
+export type DashStatTone = 'default' | 'warn' | 'danger' | 'info';
+
+export interface DashStat {
   key: string;
   label: string;
   value: string;
-  sub: string;
-  icon: LucideIcon;
-  accent: DashAccent;
+  sub?: string;
   href: string;
+  tone?: DashStatTone;
 }
 
 export interface DashAction {
@@ -28,25 +29,18 @@ export interface DashAction {
   accent: DashAccent;
 }
 
-export interface DashListItem {
+export interface DashAgendaItem {
   id: string;
   title: string;
-  meta: string;
+  date: string | null;
+  tag: string;
+  accent: DashAccent;
 }
 
-export type DashAlertTone = 'warn' | 'danger' | 'info';
-
-export interface DashAlert {
-  id: string;
+export interface DashSegment {
   label: string;
-  value: string;
-  tone: DashAlertTone;
-  href: string;
-}
-
-export interface DashSlice {
-  name: string;
   value: number;
+  color: string;
 }
 
 export interface DashBarRow {
@@ -60,14 +54,8 @@ export interface DashTrendPoint {
   absent: number;
 }
 
-export interface DashHeroChip {
-  icon: LucideIcon;
-  label: string;
-}
-
-export interface DashHeroStat {
+export interface DashMetric {
   label: string;
   value: string;
-  sub: string;
-  percent: number | null;
+  tone?: 'emerald' | 'amber' | 'rose' | 'indigo';
 }

@@ -1,36 +1,81 @@
 "use client";
 
+import Link from "next/link";
+import { Building2, CircleAlert, LayoutGrid } from "lucide-react";
+import { ROUTES } from "@/constants";
 import { usePlatformDashboardPage } from "@/hooks/usePlatformDashboardPage";
 import {
-  AlertList,
-  DashSection,
-  DashboardHero,
-  DashboardRoot,
-  KpiGrid,
-  KpiTile,
-  QuickActions,
+  ActionGrid,
+  BentoGrid,
+  DashboardShell,
+  DashboardSkeleton,
+  DashboardTopBar,
+  Panel,
+  PanelEmpty,
+  RingGauge,
+  SegmentBar,
+  StatStrip,
 } from "@/components/ui/dashboard";
 
 export function SuperAdminDashboard() {
   const vm = usePlatformDashboardPage();
+  const { activation } = vm;
 
   return (
-    <DashboardRoot onRefresh={vm.refresh}>
-      <DashboardHero eyebrow={vm.eyebrow} greeting={vm.greeting} title={vm.title} chips={vm.chips} />
+    <DashboardShell onRefresh={vm.refresh}>
+      <DashboardTopBar overline={vm.overline} title={vm.title} />
 
-      <DashSection title="Quick actions">
-        <QuickActions actions={vm.actions} />
-      </DashSection>
+      {vm.isLoading ? (
+        <DashboardSkeleton stats={4} />
+      ) : (
+        <>
+          <StatStrip stats={vm.stats} />
 
-      <AlertList alerts={vm.alerts} />
+          <BentoGrid className="lg:grid-rows-1">
+            <Panel title="School activation" icon={Building2} href={ROUTES.schools} className="lg:col-span-4">
+              <div className="flex flex-1 items-center gap-5">
+                <RingGauge
+                  percent={activation.percent}
+                  value={activation.percent != null ? `${activation.percent}%` : "—"}
+                  caption="active"
+                  size={128}
+                />
+                <div className="min-w-0 flex-1">
+                  <SegmentBar
+                    segments={[
+                      { label: "active", value: activation.active, color: "#10b981" },
+                      { label: "inactive", value: activation.inactive, color: "#94a3b8" },
+                    ]}
+                  />
+                </div>
+              </div>
+            </Panel>
 
-      <DashSection title="Platform overview">
-        <KpiGrid>
-          {vm.kpis.map((kpi) => (
-            <KpiTile key={kpi.key} kpi={kpi} loading={vm.isLoading} />
-          ))}
-        </KpiGrid>
-      </DashSection>
-    </DashboardRoot>
+            <Panel title="Needs attention" icon={CircleAlert} href="/billing" className="lg:col-span-4" bodyClassName="justify-center">
+              {vm.overdue > 0 ? (
+                <div className="flex flex-col gap-3">
+                  <div>
+                    <p className="text-4xl font-semibold tabular-nums text-rose-600 dark:text-rose-400">{vm.overdue}</p>
+                    <p className="text-xs text-muted-foreground">invoices overdue across {vm.subscriptions} active subscriptions</p>
+                  </div>
+                  <Link
+                    href="/billing"
+                    className="inline-flex h-10 w-fit items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+                  >
+                    Follow up
+                  </Link>
+                </div>
+              ) : (
+                <PanelEmpty text="No overdue invoices — billing is all clear" />
+              )}
+            </Panel>
+
+            <Panel title="Quick actions" icon={LayoutGrid} className="md:col-span-2 lg:col-span-4" bodyClassName="justify-center">
+              <ActionGrid actions={vm.actions} />
+            </Panel>
+          </BentoGrid>
+        </>
+      )}
+    </DashboardShell>
   );
 }

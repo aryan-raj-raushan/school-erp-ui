@@ -8,6 +8,8 @@ export interface NavSubItemConfig {
   url: string;
   /** User must have at least one of these permissions to see this sub-item */
   permissions?: (AppPermission | PlatformPermissionSlug)[];
+  /** Kept for route permissions and page titles, but reached from inside its page instead of the sidebar */
+  hidden?: boolean;
 }
 
 export interface NavItemConfig {

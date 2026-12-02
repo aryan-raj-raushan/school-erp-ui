@@ -10,9 +10,12 @@ const subscribe = () => () => {};
 export function useDashboardIdentity() {
   const user = useAuthStore((s) => s.user);
   const mounted = useSyncExternalStore(subscribe, () => true, () => false);
+  const firstName = mounted ? (user?.first_name ?? '') : '';
+  const greeting = mounted ? getGreeting() : '';
   return {
-    firstName: mounted ? (user?.first_name ?? '') : '',
-    greeting: mounted ? getGreeting() : '',
+    firstName,
+    greeting,
+    headline: greeting ? `${greeting}, ${firstName || 'there'}` : '',
     today: mounted ? fmtToday() : '',
   };
 }

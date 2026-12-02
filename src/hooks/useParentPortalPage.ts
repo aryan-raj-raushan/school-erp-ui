@@ -1,12 +1,12 @@
 'use client';
 
-import { CalendarCheck, Receipt, GraduationCap, BookOpen } from 'lucide-react';
 import { useParentChildren } from './useParentChildren';
 import { useParentDashboard } from './useParentDashboard';
 import { useDashboardIdentity } from './useDashboardShared';
 import { ROUTES } from '@/constants';
-import { fmtNumber, fmtRupees, fmtShortDate } from '@/lib/dashboard.utils';
-import type { DashAlert, DashKpi } from '@/types/dashboard.types';
+import { PARENT_ACTIONS } from '@/constants/dashboard.constants';
+import { byDate, eventAgenda, examAgenda, fmtNumber, fmtRupees, homeworkAgenda } from '@/lib/dashboard.utils';
+import type { DashSegment, DashStat } from '@/types/dashboard.types';
 
 export function useParentPortalPage() {
   const { activeChild } = useParentChildren();
@@ -15,75 +15,58 @@ export function useParentPortalPage() {
 
   const base = ROUTES.parentPortal;
   const percent = data?.attendance?.attendancePercent ?? null;
+  const present = data?.attendance?.totalPresent ?? 0;
+  const absent = data?.attendance?.totalAbsent ?? 0;
+  const days = data?.attendance?.totalDays ?? 0;
   const pendingAmount = data?.pendingFees?.amount ?? 0;
   const pendingCount = data?.pendingFees?.count ?? 0;
+  const exams = examAgenda(data?.upcomingExams ?? []);
+  const events = eventAgenda(data?.upcomingEvents ?? []);
+  const homework = homeworkAgenda(data?.recentHomework ?? []);
 
-  const kpis: DashKpi[] = [
+  const stats: DashStat[] = [
+    { key: 'attendance', label: 'Attendance', value: percent != null ? `${percent}%` : '—', sub: 'This year', href: `${base}/attendance` },
+    { key: 'present', label: 'Days present', value: fmtNumber(present), sub: `of ${fmtNumber(days)} days`, href: `${base}/attendance` },
     {
-      key: 'attendance',
-      label: 'Attendance',
-      value: percent != null ? `${percent}%` : '—',
-      sub: `${data?.attendance?.totalPresent ?? 0} of ${data?.attendance?.totalDays ?? 0} days`,
-      icon: CalendarCheck,
-      accent: 'emerald',
+      key: 'absent',
+      label: 'Days absent',
+      value: fmtNumber(absent),
+      sub: 'This year',
       href: `${base}/attendance`,
+      tone: absent > 0 ? 'warn' : 'default',
     },
     {
       key: 'fees',
       label: 'Fees due',
       value: fmtRupees(pendingAmount),
       sub: pendingCount ? `${pendingCount} bill(s) pending` : 'All clear',
-      icon: Receipt,
-      accent: 'amber',
       href: `${base}/fees`,
+      tone: pendingCount > 0 ? 'danger' : 'default',
     },
-    {
-      key: 'exams',
-      label: 'Upcoming exams',
-      value: fmtNumber(data?.upcomingExams?.length ?? 0),
-      sub: 'Scheduled',
-      icon: GraduationCap,
-      accent: 'violet',
-      href: `${base}/exams`,
-    },
-    {
-      key: 'homework',
-      label: 'Homework',
-      value: fmtNumber(data?.recentHomework?.length ?? 0),
-      sub: 'Recently assigned',
-      icon: BookOpen,
-      accent: 'blue',
-      href: `${base}/homework`,
-    },
+    { key: 'exams', label: 'Exams', value: fmtNumber(exams.length), sub: 'Upcoming', href: `${base}/exams` },
+    { key: 'homework', label: 'Homework', value: fmtNumber(homework.length), sub: 'Recently assigned', href: `${base}/homework` },
   ];
 
-  const alerts: DashAlert[] =
-    pendingCount > 0
-      ? [{ id: 'fees', label: `Fees pending · ${fmtRupees(pendingAmount)}`, value: String(pendingCount), tone: 'danger', href: `${base}/fees` }]
-      : [];
+  const attendanceSplit: DashSegment[] = [
+    { label: 'present', value: present, color: '#10b981' },
+    { label: 'absent', value: absent, color: '#f43f5e' },
+  ];
+
+  const overline = [identity.greeting && `${identity.greeting}${identity.firstName ? `, ${identity.firstName}` : ''}`, activeChild?.class_label]
+    .filter(Boolean)
+    .join(' · ');
 
   return {
     isLoading,
     error,
-    greeting: identity.greeting,
+    overline,
     title: activeChild?.student_name ?? 'Your child',
-    eyebrow: activeChild?.class_label ? `Parent portal · ${activeChild.class_label}` : 'Parent portal',
-    greetingName: `${identity.greeting}${identity.firstName ? `, ${identity.firstName}` : ''}`,
-    chips: [{ icon: CalendarCheck, label: identity.today || ' ' }],
-    heroStat: {
-      label: 'Attendance',
-      value: percent != null ? `${percent}%` : '—',
-      sub: 'This year',
-      percent,
-    },
-    kpis,
-    alerts,
-    homework: (data?.recentHomework ?? []).map((h) => ({
-      id: h.id,
-      title: h.title,
-      meta: h.due_date ? fmtShortDate(h.due_date) : '—',
-    })),
-    exams: (data?.upcomingExams ?? []).map((e) => ({ id: e.id, title: e.name, meta: fmtShortDate(e.start_date) })),
-    events: (data?.upcomingEvents ?? []).map((e) => ({ id: e.id, title: e.name, meta: fmtShortDate(e.from_date) })),
+    stats,
+    actions: PARENT_ACTIONS,
+    attendance: { percent, days, split: attendanceSplit, href: `${base}/attendance` },
+    fees: { amount: fmtRupees(pendingAmount), count: pendingCount, href: `${base}/fees` },
+    homework,
+    homeworkHref: `${base}/homework`,
+    upcoming: byDate([...exams, ...events]),
   };
 }

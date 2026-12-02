@@ -2,130 +2,203 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { AlertCircle, ChevronRight, Inbox } from "lucide-react";
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  Cell,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { AlertCircle, ArrowUpRight, CalendarClock, CircleCheck } from "lucide-react";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useViewportFit } from "@/hooks/useViewportFit";
 import { Skeleton } from "./skeleton";
 import { PullToRefresh } from "./pull-to-refresh";
-import { DASH_ACCENT_CLASSES, DASH_CHART_COLORS } from "@/constants/dashboard.constants";
+import { SegmentedControl } from "./segmented-control";
+import { DASH_ACCENT_CLASSES } from "@/constants/dashboard.constants";
 import type {
   DashAction,
-  DashAlert,
-  DashAlertTone,
+  DashAgendaItem,
   DashBarRow,
-  DashHeroChip,
-  DashHeroStat,
-  DashKpi,
-  DashListItem,
-  DashSlice,
+  DashMetric,
+  DashSegment,
+  DashStat,
+  DashStatTone,
   DashTrendPoint,
 } from "@/types/dashboard.types";
 
+const SURFACE = "rounded-[22px] border border-[var(--dash-border)] bg-[var(--dash-card)] shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-export function DashboardRoot({
+export function DashboardShell({
   children,
   onRefresh,
+  bottomGap,
 }: {
   children: React.ReactNode;
-  /** Enables pull-to-refresh on phones. */
   onRefresh?: () => Promise<unknown> | void;
+  bottomGap?: number;
 }) {
+  const { ref, style } = useViewportFit<HTMLDivElement>({ bottomGap });
   const content = (
-    <div className="mx-auto flex w-full max-w-[1680px] flex-col gap-4 pt-3 pb-6 md:pt-4">
+    <div
+      ref={ref}
+      style={style}
+      className="mx-auto flex w-full max-w-[1680px] flex-col gap-3 pt-3 pb-6 lg:pb-0"
+    >
       {children}
     </div>
   );
   return onRefresh ? <PullToRefresh onRefresh={onRefresh}>{content}</PullToRefresh> : content;
 }
 
-export function DashboardSplit({
-  main,
-  aside,
-}: {
-  main: React.ReactNode;
-  aside: React.ReactNode;
-}) {
-  return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-      <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">{main}</div>
-      <div className="flex min-w-0 flex-col gap-4">{aside}</div>
-    </div>
-  );
-}
-
-export function DashboardColumns({ children }: { children: React.ReactNode }) {
-  return <div className="grid grid-cols-1 gap-4 md:grid-cols-2">{children}</div>;
-}
-
-export function SectionHeading({
+export function DashboardTopBar({
+  overline,
   title,
-  href,
-  actionLabel = "View all",
-}: {
-  title: string;
-  href?: string;
-  actionLabel?: string;
-}) {
-  return (
-    <div className="flex items-center justify-between px-0.5">
-      <h2 className="text-[13px] font-semibold uppercase tracking-wider text-muted-foreground">
-        {title}
-      </h2>
-      {href && (
-        <Link href={href} className="flex items-center text-xs font-medium text-primary">
-          {actionLabel}
-          <ChevronRight size={14} />
-        </Link>
-      )}
-    </div>
-  );
-}
-
-export function DashSection({
-  title,
-  href,
   children,
 }: {
-  title?: string;
+  overline: string;
+  title: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <header className="flex shrink-0 items-end justify-between gap-4">
+      <div className="min-w-0">
+        <p className="min-h-4 truncate text-xs font-medium text-muted-foreground">{overline}</p>
+        <h1 className="min-h-8 truncate text-2xl font-semibold tracking-tight md:min-h-9 md:text-[28px] md:leading-9">{title}</h1>
+      </div>
+      {children && <div className="hidden shrink-0 items-center gap-2 md:flex">{children}</div>}
+    </header>
+  );
+}
+
+const STAT_TONE: Record<DashStatTone, string> = {
+  default: "",
+  warn: "text-amber-600 dark:text-amber-400",
+  danger: "text-rose-600 dark:text-rose-400",
+  info: "text-sky-600 dark:text-sky-400",
+};
+
+const STAT_DOT: Record<DashStatTone, string> = {
+  default: "hidden",
+  warn: "bg-amber-500",
+  danger: "bg-rose-500",
+  info: "bg-sky-500",
+};
+
+export function StatStrip({ stats }: { stats: DashStat[] }) {
+  return (
+    <div
+      className={cn(
+        SURFACE,
+        "grid shrink-0 grid-cols-2 overflow-hidden sm:grid-cols-3 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none",
+      )}
+    >
+      {stats.map((stat) => {
+        const tone = stat.tone ?? "default";
+        return (
+          <Link
+            key={stat.key}
+            href={stat.href}
+            className="group relative flex min-w-0 flex-col gap-0.5 border-b border-r border-[var(--dash-border)] px-4 py-3 transition-colors hover:bg-muted/50 lg:border-b-0 lg:last:border-r-0"
+          >
+            <span className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+              <i className={cn("h-1.5 w-1.5 shrink-0 rounded-full", STAT_DOT[tone])} />
+              <span className="truncate">{stat.label}</span>
+            </span>
+            <span className={cn("truncate text-xl font-semibold tabular-nums leading-7", STAT_TONE[tone])}>
+              {stat.value}
+            </span>
+            {stat.sub && <span className="truncate text-[11px] text-muted-foreground">{stat.sub}</span>}
+            <ArrowUpRight
+              size={14}
+              className="absolute right-3 top-3 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
+            />
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
+
+export function BentoGrid({ className, children }: { className?: string; children: React.ReactNode }) {
+  return (
+    <div className={cn("grid grid-cols-1 gap-3 md:grid-cols-2 lg:min-h-0 lg:flex-1 lg:grid-cols-12 lg:grid-rows-2", className)}>
+      {children}
+    </div>
+  );
+}
+
+export function Panel({
+  title,
+  icon: Icon,
+  href,
+  action,
+  className,
+  bodyClassName,
+  children,
+}: {
+  title: string;
+  icon?: LucideIcon;
   href?: string;
+  action?: React.ReactNode;
+  className?: string;
+  bodyClassName?: string;
   children: React.ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-3">
-      {title && <SectionHeading title={title} href={href} />}
-      {children}
+    <section className={cn(SURFACE, "flex min-h-0 min-w-0 flex-col p-4", className)}>
+      <div className="mb-3 flex shrink-0 items-center justify-between gap-2">
+        <h2 className="flex min-w-0 items-center gap-2 text-sm font-semibold">
+          {Icon && <Icon size={15} className="shrink-0 text-muted-foreground" />}
+          <span className="truncate">{title}</span>
+        </h2>
+        {action}
+        {href && (
+          <Link
+            href={href}
+            aria-label={`Open ${title}`}
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          >
+            <ArrowUpRight size={15} />
+          </Link>
+        )}
+      </div>
+      <div className={cn("flex min-h-0 flex-1 flex-col", bodyClassName)}>{children}</div>
     </section>
   );
 }
 
+export function PanelEmpty({ text, icon: Icon = CircleCheck }: { text: string; icon?: LucideIcon }) {
+  return (
+    <div className="flex flex-1 flex-col items-center justify-center gap-2 py-6 text-center text-muted-foreground">
+      <Icon size={22} className="opacity-50" />
+      <p className="text-xs">{text}</p>
+    </div>
+  );
+}
 
-function Ring({ percent, children, size = 84 }: { percent: number | null; children: React.ReactNode; size?: number }) {
-  const stroke = size > 70 ? 7 : 6;
+export function RingGauge({
+  percent,
+  value,
+  caption,
+  size = 104,
+  color = "#10b981",
+}: {
+  percent: number | null;
+  value: string;
+  caption: string;
+  size?: number;
+  color?: string;
+}) {
+  const stroke = 10;
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const pct = Math.max(0, Math.min(100, percent ?? 0));
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="currentColor" strokeOpacity={0.2} strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--muted)" strokeWidth={stroke} />
         <circle
           cx={size / 2}
           cy={size / 2}
           r={r}
           fill="none"
-          stroke="currentColor"
+          stroke={color}
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={c}
@@ -133,446 +206,257 @@ function Ring({ percent, children, size = 84 }: { percent: number | null; childr
           className="transition-[stroke-dashoffset] duration-700"
         />
       </svg>
-      <div className="absolute inset-0 flex items-center justify-center text-lg font-bold">
-        {children}
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <span className="text-xl font-semibold tabular-nums leading-none">{value}</span>
+        <span className="mt-1 text-[10px] text-muted-foreground">{caption}</span>
       </div>
     </div>
   );
 }
 
-interface DashboardHeroProps {
-  eyebrow: string;
-  greeting: string;
-  title: string;
-  chips?: DashHeroChip[];
-  stat?: DashHeroStat | null;
-  compact?: boolean;
-  action?: React.ReactNode;
-}
-
-export function DashboardHero({ eyebrow, greeting, title, chips = [], stat, compact, action }: DashboardHeroProps) {
+export function HalfGauge({ percent, value, caption }: { percent: number; value: string; caption: string }) {
+  const width = 156;
+  const stroke = 12;
+  const r = (width - stroke) / 2;
+  const c = Math.PI * r;
+  const pct = Math.max(0, Math.min(100, percent));
+  const arc = `M ${stroke / 2} ${r + stroke / 2} A ${r} ${r} 0 0 1 ${width - stroke / 2} ${r + stroke / 2}`;
   return (
-    <div
-      className={cn(
-        "relative overflow-hidden rounded-3xl",
-        compact ? "px-4 py-3 md:px-6 md:py-3.5" : "px-5 py-5 md:px-8 md:py-7",
-      )}
-      style={{
-        background:
-          "linear-gradient(135deg, var(--theme-gradient-from) 0%, var(--theme-gradient-to) 100%)",
-        color: "var(--theme-active-text)",
-        boxShadow: "0 12px 32px -12px var(--theme-glow)",
-      }}
-    >
-      <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/20 blur-sm" />
-      <div className="pointer-events-none absolute -bottom-16 right-24 h-40 w-40 rounded-full bg-white/10" />
-
-      <div className="relative flex items-center justify-between gap-4">
-        <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-semibold uppercase tracking-widest opacity-70">{eyebrow}</p>
-          <p className={cn("text-sm opacity-80", compact ? "mt-0.5" : "mt-1.5")}>{greeting}</p>
-          <h1 className={cn("truncate font-bold leading-tight", compact ? "text-xl md:text-2xl" : "text-2xl md:text-3xl")}>{title}</h1>
-          {chips.length > 0 && (
-            <div className={cn("flex flex-wrap gap-2", compact ? "mt-2" : "mt-3")}>
-              {chips.map((chip) => (
-                <span
-                  key={chip.label}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white/25 px-2.5 py-1 text-xs font-medium backdrop-blur"
-                >
-                  <chip.icon size={12} />
-                  {chip.label}
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {action && <div className="hidden shrink-0 md:block">{action}</div>}
-
-        {stat && (
-          <div className="flex shrink-0 flex-col items-center gap-1.5 text-center">
-            <Ring percent={stat.percent} size={compact ? 60 : 84}>{stat.value}</Ring>
-            <p className="text-[11px] font-semibold leading-none">{stat.label}</p>
-            <p className="max-w-[110px] truncate text-[10px] leading-none opacity-75">{stat.sub}</p>
-          </div>
-        )}
+    <div className="relative shrink-0" style={{ width, height: r + stroke }}>
+      <svg width={width} height={r + stroke}>
+        <path d={arc} fill="none" stroke="var(--muted)" strokeWidth={stroke} strokeLinecap="round" />
+        <path
+          d={arc}
+          fill="none"
+          stroke="#10b981"
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          strokeDasharray={c}
+          strokeDashoffset={c - (pct / 100) * c}
+          className="transition-[stroke-dashoffset] duration-700"
+        />
+      </svg>
+      <div className="absolute inset-x-0 bottom-0 flex flex-col items-center">
+        <span className="text-2xl font-semibold tabular-nums leading-none">{value}</span>
+        <span className="mt-1 text-[10px] text-muted-foreground">{caption}</span>
       </div>
     </div>
   );
 }
 
-
-export function KpiGrid({ children, dense }: { children: React.ReactNode; dense?: boolean }) {
+export function SegmentBar({ segments, format = (n: number) => n.toLocaleString("en-IN") }: { segments: DashSegment[]; format?: (n: number) => string }) {
+  const total = segments.reduce((sum, s) => sum + s.value, 0);
   return (
-    <div
-      className={cn(
-        "grid grid-cols-2 gap-3",
-        dense ? "sm:grid-cols-3 lg:grid-cols-6" : "lg:grid-cols-4",
-      )}
-    >
-      {children}
-    </div>
-  );
-}
-
-export function KpiTile({ kpi, loading, dense }: { kpi: DashKpi; loading?: boolean; dense?: boolean }) {
-  const Icon = kpi.icon;
-  if (dense) {
-    return (
-      <Link
-        href={kpi.href}
-        className="group flex min-w-0 items-center gap-3 rounded-2xl border border-[var(--dash-border)] bg-[var(--dash-card)] shadow-sm p-3 transition-colors hover:bg-muted/40"
-      >
-        <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-xl", DASH_ACCENT_CLASSES[kpi.accent])}>
-          <Icon size={17} />
-        </span>
-        <span className="min-w-0">
-          <span className="block truncate text-lg font-bold leading-tight">{kpi.value}</span>
-          <span className="block truncate text-[11px] text-muted-foreground">{kpi.label}</span>
-        </span>
-      </Link>
-    );
-  }
-  return (
-    <Link
-      href={kpi.href}
-      className="group flex min-w-0 flex-col gap-2 rounded-2xl border border-[var(--dash-border)] bg-[var(--dash-card)] shadow-sm p-3 transition-all active:scale-[0.98] md:p-4 md:hover:-translate-y-0.5 md:hover:shadow-md"
-    >
-      <div className="flex items-center justify-between">
-        <span className={cn("flex h-9 w-9 items-center justify-center rounded-xl md:h-10 md:w-10", DASH_ACCENT_CLASSES[kpi.accent])}>
-          <Icon size={18} />
-        </span>
-        <ChevronRight size={16} className="text-muted-foreground/50 transition-transform group-hover:translate-x-0.5" />
-      </div>
-      <div className="min-w-0">
-        {loading ? (
-          <Skeleton className="h-7 w-16 rounded-lg" />
-        ) : (
-          <p className="truncate text-2xl font-bold leading-none tracking-tight">{kpi.value}</p>
-        )}
-        <p className="mt-1 truncate text-[13px] font-medium">{kpi.label}</p>
-        <p className="truncate text-[11px] text-muted-foreground">{kpi.sub}</p>
-      </div>
-    </Link>
-  );
-}
-
-
-export function QuickActions({ actions }: { actions: DashAction[] }) {
-  return (
-    <div
-      className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-6 md:gap-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-    >
-      {actions.map((a) => (
-        <Link
-          key={a.label}
-          href={a.href}
-          className="flex w-[76px] shrink-0 snap-start flex-col items-center gap-2 sm:w-auto sm:flex-row sm:gap-3 sm:rounded-2xl sm:border sm:border-[var(--dash-border)] sm:bg-[var(--dash-card)] sm:shadow-sm sm:p-3 sm:transition-colors sm:hover:bg-muted/50"
-        >
-          <span className={cn("flex h-14 w-14 items-center justify-center rounded-2xl transition-transform active:scale-95 sm:h-10 sm:w-10 sm:rounded-xl", DASH_ACCENT_CLASSES[a.accent])}>
-            <a.icon size={22} />
-          </span>
-          <span className="text-center text-[11px] font-medium leading-tight sm:text-left sm:text-[13px]">
-            {a.label}
-          </span>
-        </Link>
-      ))}
-    </div>
-  );
-}
-
-
-const ALERT_TONE: Record<DashAlertTone, string> = {
-  warn: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/50",
-  danger: "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/50",
-  info: "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/50",
-};
-
-export function AlertList({ alerts, inline }: { alerts: DashAlert[]; inline?: boolean }) {
-  if (alerts.length === 0) return null;
-  return (
-    <div className={cn("flex flex-col gap-2", inline && "md:grid md:grid-cols-3")}>
-      {alerts.map((a) => (
-        <Link
-          key={a.id}
-          href={a.href}
-          className={cn("flex items-center gap-3 rounded-2xl border px-4 py-3 transition-opacity active:opacity-70", ALERT_TONE[a.tone])}
-        >
-          <AlertCircle size={18} className="shrink-0" />
-          <span className="min-w-0 flex-1 truncate text-sm font-medium">{a.label}</span>
-          <span className="shrink-0 text-sm font-bold">{a.value}</span>
-          <ChevronRight size={16} className="shrink-0 opacity-60" />
-        </Link>
-      ))}
-    </div>
-  );
-}
-
-
-export function DashCard({
-  title,
-  description,
-  right,
-  children,
-  className,
-}: {
-  title: string;
-  description?: string;
-  right?: React.ReactNode;
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <div className={cn("flex min-w-0 flex-col gap-3 rounded-2xl border border-[var(--dash-border)] bg-[var(--dash-card)] shadow-sm p-4", className)}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h3 className="text-sm font-semibold">{title}</h3>
-          {description && <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>}
-        </div>
-        {right}
-      </div>
-      {children}
-    </div>
-  );
-}
-
-export function ListCard({
-  title,
-  icon: Icon,
-  accent = "violet",
-  items,
-  emptyText,
-}: {
-  title: string;
-  icon: LucideIcon;
-  accent?: keyof typeof DASH_ACCENT_CLASSES;
-  items: DashListItem[];
-  emptyText: string;
-}) {
-  return (
-    <DashCard title={title}>
-      {items.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 py-4 text-muted-foreground">
-          <Inbox size={22} className="opacity-60" />
-          <p className="text-xs">{emptyText}</p>
-        </div>
-      ) : (
-        <ul className="flex flex-col divide-y divide-border">
-          {items.map((item) => (
-            <li key={item.id} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
-              <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-xl", DASH_ACCENT_CLASSES[accent])}>
-                <Icon size={16} />
-              </span>
-              <span className="min-w-0 flex-1 truncate text-sm font-medium">{item.title}</span>
-              <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
-                {item.meta}
-              </span>
-            </li>
+    <div className="flex flex-col gap-2.5">
+      <div className="flex h-2.5 w-full gap-0.5 overflow-hidden rounded-full bg-muted">
+        {total > 0 &&
+          segments.map((s) => (
+            <div
+              key={s.label}
+              className="h-full first:rounded-l-full last:rounded-r-full"
+              style={{ width: `${(s.value / total) * 100}%`, background: s.color }}
+            />
           ))}
-        </ul>
-      )}
-    </DashCard>
+      </div>
+      <ul className="flex flex-wrap gap-x-4 gap-y-1">
+        {segments.map((s) => (
+          <li key={s.label} className="flex items-center gap-1.5 text-xs">
+            <i className="h-2 w-2 shrink-0 rounded-full" style={{ background: s.color }} />
+            <span className="capitalize text-muted-foreground">{s.label}</span>
+            <span className="font-semibold tabular-nums">{format(s.value)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
+export function MetricList({ metrics }: { metrics: DashMetric[] }) {
+  const TONE = {
+    emerald: "bg-emerald-500",
+    amber: "bg-amber-500",
+    rose: "bg-rose-500",
+    indigo: "bg-indigo-500",
+  } as const;
+  return (
+    <dl className="flex min-w-0 flex-1 flex-col justify-center divide-y divide-[var(--dash-border)]">
+      {metrics.map((m) => (
+        <div key={m.label} className="flex items-center justify-between gap-3 py-1.5">
+          <dt className="flex items-center gap-2 text-xs text-muted-foreground">
+            {m.tone && <i className={cn("h-2 w-2 rounded-full", TONE[m.tone])} />}
+            {m.label}
+          </dt>
+          <dd className="text-sm font-semibold tabular-nums">{m.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
 
-function TrendTooltip({ active, payload, label }: { active?: boolean; payload?: { name: string; value: number; color: string }[]; label?: string }) {
+function ChartTooltip({ active, payload, label }: { active?: boolean; payload?: { name: string; value: number; color: string }[]; label?: string }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-xl border border-border bg-card px-3 py-2 text-xs shadow-lg">
+    <div className="rounded-xl border border-border bg-popover px-3 py-2 text-xs shadow-lg">
       <p className="mb-1 font-semibold">{label}</p>
       {payload.map((p) => (
-        <p key={p.name} style={{ color: p.color }}>
-          {p.name}: {p.value}
+        <p key={p.name} className="flex items-center gap-1.5">
+          <i className="h-2 w-2 rounded-full" style={{ background: p.color }} />
+          {p.name}: <span className="font-semibold tabular-nums">{p.value.toLocaleString("en-IN")}</span>
         </p>
       ))}
     </div>
   );
 }
 
-export function AttendanceTrendCard({ data, compact }: { data: DashTrendPoint[]; compact?: boolean }) {
+const AXIS_TICK = { fontSize: 10, fill: "var(--muted-foreground)" };
+
+function ChartBox({ children }: { children: React.ReactElement }) {
+  return (
+    <div className="h-44 min-w-0 lg:h-auto lg:min-h-0 lg:flex-1">
+      <ResponsiveContainer width="100%" height="100%">
+        {children}
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+export function WeekBars({ data }: { data: DashTrendPoint[] }) {
   const rows = data.map((d) => ({ label: d.label, Present: d.present, Absent: d.absent }));
   return (
-    <DashCard
-      title="Attendance trend"
-      description="Last 7 days"
-      right={
-        <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
-          <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-emerald-500" />Present</span>
-          <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-rose-500" />Absent</span>
-        </div>
-      }
-    >
-      <div className={cn("-ml-3", compact ? "h-[170px] md:h-[190px]" : "h-[190px] md:h-[240px]")}>
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={rows} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
-            <defs>
-              <linearGradient id="dashPresent" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#10b981" stopOpacity={0.35} />
-                <stop offset="100%" stopColor="#10b981" stopOpacity={0} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-            <XAxis dataKey="label" tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} />
-            <YAxis width={36} tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} allowDecimals={false} />
-            <Tooltip content={<TrendTooltip />} />
-            <Area type="monotone" dataKey="Present" stroke="#10b981" strokeWidth={2.5} fill="url(#dashPresent)" />
-            <Area type="monotone" dataKey="Absent" stroke="#f43f5e" strokeWidth={2} fill="transparent" />
-          </AreaChart>
-        </ResponsiveContainer>
-      </div>
-    </DashCard>
+    <ChartBox>
+      <BarChart data={rows} margin={{ top: 4, right: 0, left: -18, bottom: 0 }} barCategoryGap="28%">
+        <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+        <XAxis dataKey="label" tick={AXIS_TICK} axisLine={false} tickLine={false} />
+        <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} allowDecimals={false} />
+        <Tooltip cursor={{ fill: "var(--muted)", opacity: 0.6 }} content={<ChartTooltip />} />
+        <Bar dataKey="Present" stackId="a" fill="#10b981" />
+        <Bar dataKey="Absent" stackId="a" fill="#f43f5e" radius={[6, 6, 0, 0]} />
+      </BarChart>
+    </ChartBox>
   );
 }
 
-export function DonutCard({
-  title,
-  description,
-  data,
-  format = (n: number) => n.toLocaleString("en-IN"),
-}: {
-  title: string;
-  description?: string;
-  data: DashSlice[];
-  format?: (n: number) => string;
-}) {
-  const total = data.reduce((s, d) => s + d.value, 0);
+export function ColumnChart({ rows, name }: { rows: DashBarRow[]; name: string }) {
+  const data = rows.map((r) => ({ label: r.label, [name]: r.value }));
   return (
-    <DashCard title={title} description={description}>
-      <div className="flex items-center gap-4">
-        <div className="relative h-[120px] w-[120px] shrink-0">
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-              <Pie data={data} dataKey="value" innerRadius={38} outerRadius={56} paddingAngle={3} stroke="none">
-                {data.map((_, i) => (
-                  <Cell key={i} fill={DASH_CHART_COLORS[i % DASH_CHART_COLORS.length]} />
-                ))}
-              </Pie>
-            </PieChart>
-          </ResponsiveContainer>
-          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-            <span className="text-base font-bold leading-none">{format(total)}</span>
-            <span className="text-[10px] text-muted-foreground">Total</span>
-          </div>
-        </div>
-        <ul className="flex min-w-0 flex-1 flex-col gap-1.5">
-          {data.map((d, i) => (
-            <li key={d.name} className="flex items-center gap-2 text-xs">
-              <i className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: DASH_CHART_COLORS[i % DASH_CHART_COLORS.length] }} />
-              <span className="min-w-0 flex-1 truncate capitalize">{d.name.toLowerCase()}</span>
-              <span className="font-semibold">{format(d.value)}</span>
-              <span className="w-9 text-right text-muted-foreground">
-                {total ? Math.round((d.value / total) * 100) : 0}%
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </DashCard>
+    <ChartBox>
+      <BarChart data={data} margin={{ top: 4, right: 0, left: -18, bottom: 0 }} barCategoryGap="22%">
+        <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+        <XAxis dataKey="label" tick={AXIS_TICK} axisLine={false} tickLine={false} interval={0} />
+        <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} allowDecimals={false} />
+        <Tooltip cursor={{ fill: "var(--muted)", opacity: 0.6 }} content={<ChartTooltip />} />
+        <Bar dataKey={name} fill="#6366f1" radius={[6, 6, 0, 0]} maxBarSize={36} />
+      </BarChart>
+    </ChartBox>
   );
 }
 
-export function BarListCard({
-  title,
-  description,
-  rows,
-  unit,
-}: {
-  title: string;
-  description?: string;
-  rows: DashBarRow[];
-  unit: string;
-}) {
-  const max = Math.max(1, ...rows.map((r) => r.value));
+export function ActionGrid({ actions }: { actions: DashAction[] }) {
   return (
-    <DashCard title={title} description={description}>
-      <ul className="flex max-h-72 flex-col gap-3 overflow-y-auto pr-1">
-        {rows.map((r) => (
-          <li key={r.label} className="flex flex-col gap-1">
-            <div className="flex items-center justify-between text-xs">
-              <span className="truncate font-medium">{r.label}</span>
-              <span className="text-muted-foreground">
-                {r.value.toLocaleString("en-IN")} {unit}
-              </span>
-            </div>
-            <div className="h-2 overflow-hidden rounded-full bg-muted">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500"
-                style={{ width: `${(r.value / max) * 100}%` }}
-              />
-            </div>
-          </li>
-        ))}
-      </ul>
-    </DashCard>
+    <div className="grid grid-cols-3 gap-2">
+      {actions.map((a) => (
+        <Link
+          key={a.label}
+          href={a.href}
+          className="flex min-w-0 flex-col items-center gap-1.5 rounded-2xl px-1 py-2.5 text-center transition-colors hover:bg-muted/60 active:scale-[0.97]"
+        >
+          <span className={cn("flex h-10 w-10 items-center justify-center rounded-xl", DASH_ACCENT_CLASSES[a.accent])}>
+            <a.icon size={18} />
+          </span>
+          <span className="w-full truncate text-[11px] font-medium leading-tight">{a.label}</span>
+        </Link>
+      ))}
+    </div>
   );
 }
 
-export function MoneyCard({
-  title,
-  description,
-  rows,
-  progress,
-}: {
-  title: string;
-  description?: string;
-  rows: { label: string; value: string; tone: "emerald" | "amber" | "rose" | "indigo" }[];
-  progress?: { percent: number; label: string };
-}) {
-  const TONE = {
-    emerald: "text-emerald-600 dark:text-emerald-400",
-    amber: "text-amber-600 dark:text-amber-400",
-    rose: "text-rose-600 dark:text-rose-400",
-    indigo: "text-indigo-600 dark:text-indigo-400",
-  } as const;
+function DateTile({ iso, accent }: { iso: string | null; accent: DashAgendaItem["accent"] }) {
+  if (!iso) {
+    return (
+      <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl", DASH_ACCENT_CLASSES[accent])}>
+        <CalendarClock size={17} />
+      </span>
+    );
+  }
+  const date = new Date(iso);
   return (
-    <DashCard title={title} description={description}>
-      {progress && (
-        <div className="flex flex-col gap-2">
-          <div className="flex items-end justify-between">
-            <span className="text-3xl font-bold leading-none">{progress.percent}%</span>
-            <span className="text-xs text-muted-foreground">{progress.label}</span>
-          </div>
-          <div className="h-2.5 overflow-hidden rounded-full bg-muted">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-[width] duration-700"
-              style={{ width: `${Math.max(0, Math.min(100, progress.percent))}%` }}
-            />
-          </div>
-        </div>
+    <span className={cn("flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-xl leading-none", DASH_ACCENT_CLASSES[accent])}>
+      <span className="text-[9px] font-semibold uppercase">{date.toLocaleDateString("en-IN", { month: "short" })}</span>
+      <span className="mt-0.5 text-base font-bold tabular-nums">{date.getDate()}</span>
+    </span>
+  );
+}
+
+export function AgendaList({ items, emptyText, columns }: { items: DashAgendaItem[]; emptyText: string; columns?: boolean }) {
+  if (items.length === 0) return <PanelEmpty text={emptyText} />;
+  return (
+    <ul
+      className={cn(
+        "-mx-1 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-1 [scrollbar-width:thin]",
+        columns && "lg:grid lg:auto-rows-min lg:grid-cols-2 lg:gap-x-3",
       )}
-      <div className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
-        {rows.map((r) => (
-          <div key={r.label} className="rounded-xl bg-muted/50 px-3 py-2.5">
-            <p className="text-[11px] text-muted-foreground">{r.label}</p>
-            <p className={cn("mt-0.5 text-sm font-bold", TONE[r.tone])}>{r.value}</p>
+    >
+      {items.map((item) => (
+        <li key={`${item.tag}-${item.id}`} className="flex items-center gap-3 rounded-xl p-1.5 transition-colors hover:bg-muted/50">
+          <DateTile iso={item.date} accent={item.accent} />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium">{item.title}</p>
+            <p className="truncate text-[11px] text-muted-foreground">{item.tag}</p>
           </div>
-        ))}
-      </div>
-    </DashCard>
+        </li>
+      ))}
+    </ul>
   );
 }
 
+export interface AgendaTab<T extends string> {
+  value: T;
+  label: string;
+  items: DashAgendaItem[];
+  emptyText: string;
+}
+
+export function AgendaTabs<T extends string>({ tabs }: { tabs: AgendaTab<T>[] }) {
+  const [active, setActive] = React.useState<T>(tabs[0].value);
+  const current = tabs.find((t) => t.value === active) ?? tabs[0];
+  return (
+    <>
+      <SegmentedControl
+        ariaLabel="Agenda"
+        options={tabs.map((t) => ({ value: t.value, label: t.items.length ? `${t.label} · ${t.items.length}` : t.label }))}
+        value={active}
+        onChange={setActive}
+        className="mb-2 shrink-0 [&_button]:text-xs lg:[&_button]:h-8"
+      />
+      <AgendaList items={current.items} emptyText={current.emptyText} />
+    </>
+  );
+}
 
 export function DashboardError({ message }: { message: string }) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-300">
+    <div className="flex shrink-0 items-center gap-3 rounded-2xl border border-rose-500/20 bg-rose-500/10 px-4 py-2.5 text-sm text-rose-700 dark:text-rose-300">
       <AlertCircle size={18} className="shrink-0" />
       <span>{message}</span>
     </div>
   );
 }
 
-export function DashboardSkeleton() {
+export function DashboardSkeleton({ stats = 6 }: { stats?: number }) {
   return (
     <>
-      <Skeleton className="h-[148px] w-full rounded-3xl" />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {Array.from({ length: 8 }).map((_, i) => (
-          <Skeleton key={i} className="h-[112px]" />
+      <div className="grid shrink-0 grid-cols-2 gap-px sm:grid-cols-3 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none">
+        {Array.from({ length: stats }).map((_, i) => (
+          <Skeleton key={i} className="h-[76px] rounded-none first:rounded-l-[22px] last:rounded-r-[22px]" />
         ))}
       </div>
-      <Skeleton className="h-[260px] w-full" />
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:min-h-0 lg:flex-1 lg:grid-cols-12 lg:grid-rows-2">
+        <Skeleton className="h-60 rounded-[22px] lg:col-span-5 lg:h-auto" />
+        <Skeleton className="h-60 rounded-[22px] lg:col-span-4 lg:h-auto" />
+        <Skeleton className="h-60 rounded-[22px] lg:col-span-3 lg:row-span-2 lg:h-auto" />
+        <Skeleton className="h-60 rounded-[22px] lg:col-span-5 lg:h-auto" />
+        <Skeleton className="h-60 rounded-[22px] lg:col-span-4 lg:h-auto" />
+      </div>
     </>
   );
 }
