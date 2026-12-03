@@ -426,6 +426,7 @@ export const ENDPOINTS = {
     teacher: "/dashboard/teacher",
     parent: "/dashboard/parent",
     setupStatus: "/dashboard/setup-status",
+    platform: "/platform/dashboard",
   },
   notifications: {
     list: "/notifications",

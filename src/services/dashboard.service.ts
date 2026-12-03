@@ -139,6 +139,58 @@ export interface SetupStatus {
   total: number;
 }
 
+export interface PlatformRecentSchool {
+  id: string;
+  name: string;
+  city: string | null;
+  logo_url: string | null;
+  is_active: boolean;
+  approval_status: string | null;
+  created_at: string;
+}
+
+export interface PlatformExpiringSubscription {
+  id: string;
+  school_id: string;
+  school_name: string;
+  plan_name: string;
+  status: string;
+  end_date: string | null;
+  auto_renew: boolean;
+}
+
+export interface PlatformDashboard {
+  generated_at: string;
+  schools: {
+    total: number;
+    active: number;
+    inactive: number;
+    pending_approval: number;
+    new_this_month: number;
+  };
+  subscriptions: {
+    by_status: Record<string, number>;
+    active: number;
+    trial: number;
+    plan_mix: { plan_name: string; count: number }[];
+    expiring_soon: PlatformExpiringSubscription[];
+  };
+  invoices: {
+    by_status: Record<string, number>;
+    overdue: number;
+    outstanding_amount: number;
+    overdue_amount: number;
+  };
+  payments: {
+    pending_verification: number;
+    collected_this_month: number;
+    collected_last_month: number;
+    /** Last six calendar months, oldest first; `month` is `YYYY-MM`. */
+    monthly: { month: string; amount: number }[];
+  };
+  recent_schools: PlatformRecentSchool[];
+}
+
 export const DashboardService = {
   async getSetupStatus(): Promise<SetupStatus> {
     const res = await apiGateway.get<SetupStatus>(ENDPOINTS.dashboard.setupStatus);
@@ -157,6 +209,11 @@ export const DashboardService = {
 
   async getParentDashboard(): Promise<ParentDashboard> {
     const res = await apiGateway.get<ParentDashboard>(ENDPOINTS.dashboard.parent);
+    return res.data;
+  },
+
+  async getPlatformDashboard(): Promise<PlatformDashboard> {
+    const res = await apiGateway.get<PlatformDashboard>(ENDPOINTS.dashboard.platform);
     return res.data;
   },
 };

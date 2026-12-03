@@ -326,7 +326,19 @@ export function MetricRow({ metrics }: { metrics: DashMetric[] }) {
   );
 }
 
-function ChartTooltip({ active, payload, label }: { active?: boolean; payload?: { name: string; value: number; color: string }[]; label?: string }) {
+const fmtDefault = (n: number) => n.toLocaleString("en-IN");
+
+function ChartTooltip({
+  active,
+  payload,
+  label,
+  format = fmtDefault,
+}: {
+  active?: boolean;
+  payload?: { name: string; value: number; color: string }[];
+  label?: string;
+  format?: (n: number) => string;
+}) {
   if (!active || !payload?.length) return null;
   return (
     <div className="rounded-xl border border-border bg-popover px-3 py-2 text-xs shadow-lg">
@@ -334,7 +346,7 @@ function ChartTooltip({ active, payload, label }: { active?: boolean; payload?: 
       {payload.map((p) => (
         <p key={p.name} className="flex items-center gap-1.5">
           <i className="h-2 w-2 rounded-full" style={{ background: p.color }} />
-          {p.name}: <span className="font-semibold tabular-nums">{p.value.toLocaleString("en-IN")}</span>
+          {p.name}: <span className="font-semibold tabular-nums">{format(p.value)}</span>
         </p>
       ))}
     </div>
@@ -369,24 +381,33 @@ export function WeekBars({ data }: { data: DashTrendPoint[] }) {
   );
 }
 
-export function ColumnChart({ rows, name }: { rows: DashBarRow[]; name: string }) {
+export function ColumnChart({
+  rows,
+  name,
+  format,
+}: {
+  rows: DashBarRow[];
+  name: string;
+  /** Formats y-axis ticks and tooltip values (defaults to en-IN grouping). */
+  format?: (n: number) => string;
+}) {
   const data = rows.map((r) => ({ label: r.label, [name]: r.value }));
   return (
     <ChartBox>
-      <BarChart data={data} margin={{ top: 4, right: 0, left: -18, bottom: 0 }} barCategoryGap="22%">
+      <BarChart data={data} margin={{ top: 4, right: 0, left: format ? -8 : -18, bottom: 0 }} barCategoryGap="22%">
         <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
         <XAxis dataKey="label" tick={AXIS_TICK} axisLine={false} tickLine={false} minTickGap={6} />
-        <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} allowDecimals={false} />
-        <Tooltip cursor={{ fill: "var(--muted)", opacity: 0.6 }} content={<ChartTooltip />} />
+        <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} allowDecimals={false} tickFormatter={format} />
+        <Tooltip cursor={{ fill: "var(--muted)", opacity: 0.6 }} content={<ChartTooltip format={format} />} />
         <Bar dataKey={name} fill="#6366f1" radius={[6, 6, 0, 0]} maxBarSize={36} />
       </BarChart>
     </ChartBox>
   );
 }
 
-export function ActionGrid({ actions }: { actions: DashAction[] }) {
+export function ActionGrid({ actions, className }: { actions: DashAction[]; className?: string }) {
   return (
-    <div className="grid grid-cols-3 gap-1.5 @md:grid-cols-6">
+    <div className={cn("grid grid-cols-3 gap-1.5 @md:grid-cols-6", className)}>
       {actions.map((a) => (
         <Link
           key={a.label}
