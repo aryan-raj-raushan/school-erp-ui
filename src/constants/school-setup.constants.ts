@@ -5,6 +5,7 @@ import {
   CalendarCog,
   CalendarDays,
   CalendarRange,
+  DoorOpen,
   Landmark,
   Layers,
   type LucideIcon,
@@ -98,6 +99,13 @@ export const SCHOOL_SETUP_GROUPS: SchoolSetupGroup[] = [
         description: "Grade bands used on marks and report cards",
         url: "/exam/grading",
         icon: Sliders,
+        permissions: [PERMISSIONS.exams.create],
+      },
+      {
+        title: "Exam Rooms",
+        description: "Rooms, capacity and seating layout used for exam seating",
+        url: "/exam/hall-details",
+        icon: DoorOpen,
         permissions: [PERMISSIONS.exams.create],
       },
       {

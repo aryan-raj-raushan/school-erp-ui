@@ -26,6 +26,10 @@ import { useIsMobileReady } from "@/hooks/useIsMobileReady";
 import { StaffMobileProfile } from "@/components/staff/StaffMobileProfile";
 import { StaffMobileForm } from "@/components/staff/StaffMobileForm";
 import { CredentialsDialog } from "@/components/shared/CredentialsDialog";
+import { StaffDocumentField } from "@/components/staff/StaffDocumentField";
+
+const maskTail = (value?: string | null) =>
+  value ? `${"•".repeat(Math.max(value.length - 4, 0))}${value.slice(-4)}` : undefined;
 
 export function StaffDetail({ id }: { id: string }) {
   const isNew = id === "create-new";
@@ -58,9 +62,12 @@ export function StaffDetail({ id }: { id: string }) {
     hasSavedDraft,
     restoreSavedDraft,
     discardSavedDraft,
+    pincodeLookup,
+    documents,
     issuedCredentials,
     closeIssuedCredentials,
   } = useStaffDetail(resolvedId);
+  const errors = form.formState.errors;
 
   const credentialsDialog = (
     <CredentialsDialog
@@ -112,6 +119,8 @@ export function StaffDetail({ id }: { id: string }) {
           roles={roles}
           managers={staffMembers}
           currentStaffId={resolvedId}
+          pincodeLookup={pincodeLookup}
+          documents={documents}
           banner={
             isNew && hasSavedDraft ? (
               <SavedFormBanner onContinue={restoreSavedDraft} onDiscard={discardSavedDraft} />
@@ -224,11 +233,27 @@ export function StaffDetail({ id }: { id: string }) {
                   : undefined
               }
             />
-            <ViewField label="City" value={staff.city} />
             <ViewField label="Father's Name" value={staff.father_name} />
             <ViewField label="Husband's Name" value={staff.husband_name} />
             <ViewField label="Address" value={staff.address} wide />
+            <ViewField label="Pincode" value={staff.pincode} />
+            <ViewField label="City" value={staff.city} />
+            <ViewField label="State" value={staff.state} />
             <ViewField label="Permanent Address" value={staff.permanent_address} wide />
+          </ViewSection>
+
+          <ViewSection title="Bank Details">
+            <ViewField label="Account Holder Name" value={staff.bank_account_holder} />
+            <ViewField label="Bank Name" value={staff.bank_name} />
+            <ViewField label="Account Number" value={maskTail(staff.bank_account_number)} />
+            <ViewField label="IFSC Code" value={staff.bank_ifsc} />
+          </ViewSection>
+
+          <ViewSection title="Identity Documents">
+            <ViewField label="Aadhaar Number" value={maskTail(staff.aadhaar_number)} />
+            <StaffDocumentField label="Aadhaar Card" url={staff.aadhaar_document_url} disabled />
+            <ViewField label="PAN Number" value={staff.pan_number} />
+            <StaffDocumentField label="PAN Card" url={staff.pan_document_url} disabled />
           </ViewSection>
 
           <ViewSection title="Employment">
@@ -344,9 +369,6 @@ export function StaffDetail({ id }: { id: string }) {
                     }))}
                   />
                 </FormField>
-                <FormField label="City">
-                  <Input placeholder="Enter city" {...form.register("city")} />
-                </FormField>
                 <FormField label="Father's Name">
                   <Input
                     placeholder="Enter father's name"
@@ -365,6 +387,19 @@ export function StaffDetail({ id }: { id: string }) {
                     placeholder="Enter current address"
                     {...form.register("address")}
                   />
+                </FormField>
+                <FormField
+                  label="Pincode"
+                  error={errors.pincode?.message ?? pincodeLookup.lookupError}
+                  hint={pincodeLookup.isLooking ? "Looking up…" : "City and state fill in automatically"}
+                >
+                  <Input inputMode="numeric" maxLength={6} placeholder="411001" {...form.register("pincode")} />
+                </FormField>
+                <FormField label="City" error={errors.city?.message}>
+                  <Input placeholder="Enter city" {...form.register("city")} />
+                </FormField>
+                <FormField label="State" error={errors.state?.message}>
+                  <Input placeholder="Enter state" {...form.register("state")} />
                 </FormField>
                 <FormField label="Permanent Address" className="col-span-full">
                   <Textarea
@@ -469,6 +504,64 @@ export function StaffDetail({ id }: { id: string }) {
                     {...form.register("total_experience")}
                   />
                 </FormField>
+              </FormGrid>
+            </Div>
+
+            <Div type="col" gap="md" className="rounded-xl border border-border bg-card p-5">
+              <H2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">
+                Bank Details
+              </H2>
+              <FormGrid>
+                <FormField label="Account Holder Name" error={errors.bank_account_holder?.message}>
+                  <Input placeholder="As printed on the passbook" {...form.register("bank_account_holder")} />
+                </FormField>
+                <FormField label="Bank Name" error={errors.bank_name?.message}>
+                  <Input placeholder="e.g. State Bank of India" {...form.register("bank_name")} />
+                </FormField>
+                <FormField label="Account Number" error={errors.bank_account_number?.message}>
+                  <Input inputMode="numeric" maxLength={18} placeholder="9 to 18 digits" {...form.register("bank_account_number")} />
+                </FormField>
+                <FormField label="IFSC Code" error={errors.bank_ifsc?.message}>
+                  <Input
+                    maxLength={11}
+                    placeholder="SBIN0001234"
+                    className="uppercase"
+                    {...form.register("bank_ifsc", { setValueAs: (v?: string) => (v ?? "").toUpperCase() })}
+                  />
+                </FormField>
+              </FormGrid>
+            </Div>
+
+            <Div type="col" gap="md" className="rounded-xl border border-border bg-card p-5">
+              <H2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">
+                Identity Documents
+              </H2>
+              <FormGrid>
+                <FormField label="Aadhaar Number" error={errors.aadhaar_number?.message}>
+                  <Input inputMode="numeric" maxLength={12} placeholder="12-digit Aadhaar" {...form.register("aadhaar_number")} />
+                </FormField>
+                <StaffDocumentField
+                  label="Aadhaar Card"
+                  url={form.watch("aadhaar_document_url")}
+                  pendingFile={documents.pending.aadhaar}
+                  isUploading={documents.uploading === "aadhaar"}
+                  onSelect={(file) => void documents.onSelect("aadhaar", file)}
+                />
+                <FormField label="PAN Number" error={errors.pan_number?.message}>
+                  <Input
+                    maxLength={10}
+                    placeholder="ABCDE1234F"
+                    className="uppercase"
+                    {...form.register("pan_number", { setValueAs: (v?: string) => (v ?? "").toUpperCase() })}
+                  />
+                </FormField>
+                <StaffDocumentField
+                  label="PAN Card"
+                  url={form.watch("pan_document_url")}
+                  pendingFile={documents.pending.pan}
+                  isUploading={documents.uploading === "pan"}
+                  onSelect={(file) => void documents.onSelect("pan", file)}
+                />
               </FormGrid>
             </Div>
 

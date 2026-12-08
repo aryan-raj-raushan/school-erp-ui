@@ -12,7 +12,7 @@ import { errorMessage } from "@/lib/api-error";
 export type CardMode = "student" | "pickup";
 
 const DEFAULT_TEMPLATE: CardTemplateId = "classic";
-const CARD_MODE_LABEL: Record<CardMode, string> = { student: "student ID cards", pickup: "pickup cards" };
+const CARD_MODE_LABEL: Record<CardMode, string> = { student: "student ID cards", pickup: "gate pass cards" };
 const SETTINGS_FIELD: Record<CardMode, "id_card_template" | "pickup_card_template"> = {
   student: "id_card_template",
   pickup: "pickup_card_template",

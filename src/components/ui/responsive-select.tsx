@@ -69,6 +69,27 @@ export const ResponsiveSelect = React.forwardRef<
       setDisplayValue(selectRef.current?.value ?? '');
     });
 
+    // react-hook-form's setValue() writes select.value without re-rendering this component, so the
+    // effect above never sees it; mirror direct value writes into the visible label as well.
+    useLayoutEffect(() => {
+      const node = selectRef.current;
+      if (!node) return;
+      const own = Object.getOwnPropertyDescriptor(node, 'value');
+      const base = own ?? Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value')!;
+      Object.defineProperty(node, 'value', {
+        configurable: true,
+        get: () => base.get!.call(node),
+        set: (next: string) => {
+          base.set!.call(node, next);
+          setDisplayValue(base.get!.call(node));
+        },
+      });
+      return () => {
+        if (own) Object.defineProperty(node, 'value', own);
+        else delete (node as { value?: string }).value;
+      };
+    }, []);
+
     // Position the portaled popover against the trigger button, and keep it
     // anchored on scroll/resize while open.
     useLayoutEffect(() => {

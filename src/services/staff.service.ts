@@ -11,7 +11,20 @@ export interface StaffFilters {
   [key: string]: unknown;
 }
 
-export interface CreateStaffPayload {
+export interface StaffProfileDetails {
+  state?: string;
+  pincode?: string;
+  bank_account_holder?: string;
+  bank_name?: string;
+  bank_account_number?: string;
+  bank_ifsc?: string;
+  aadhaar_number?: string;
+  pan_number?: string;
+  aadhaar_document_url?: string;
+  pan_document_url?: string;
+}
+
+export interface CreateStaffPayload extends StaffProfileDetails {
   first_name: string;
   last_name?: string;
   dial_code: string;
@@ -40,7 +53,7 @@ export interface CreateStaffPayload {
   is_active?: boolean;
 }
 
-export interface UpdateStaffPayload {
+export interface UpdateStaffPayload extends StaffProfileDetails {
   first_name?: string;
   last_name?: string;
   dial_code?: string;

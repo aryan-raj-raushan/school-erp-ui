@@ -9,7 +9,13 @@ export const Role = {
   SALES: 'SALES',
   OPERATOR: 'OPERATOR',
   SCHOOL_ADMIN: 'SCHOOL_ADMIN',
+  PRINCIPAL: 'PRINCIPAL',
+  VICE_PRINCIPAL: 'VICE_PRINCIPAL',
   TEACHER: 'TEACHER',
+  CLASS_TEACHER: 'CLASS_TEACHER',
+  ACCOUNTANT: 'ACCOUNTANT',
+  LIBRARIAN: 'LIBRARIAN',
+  OTHER: 'OTHER',
   PARENT: 'PARENT',
   STUDENT: 'STUDENT',
 } as const;
@@ -269,6 +275,16 @@ export interface Staff {
   address?: string | null;
   permanent_address?: string | null;
   city?: string | null;
+  state?: string | null;
+  pincode?: string | null;
+  bank_account_holder?: string | null;
+  bank_name?: string | null;
+  bank_account_number?: string | null;
+  bank_ifsc?: string | null;
+  aadhaar_number?: string | null;
+  pan_number?: string | null;
+  aadhaar_document_url?: string | null;
+  pan_document_url?: string | null;
   joining_date?: string | null;
   employee_code?: string | null;
   custom_role_id?: string | null;

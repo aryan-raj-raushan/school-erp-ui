@@ -397,6 +397,19 @@ export const SittingPlanService = {
 
 // ── Admit Card ────────────────────────────────────────────────────────────────
 
+export interface AdmitCardBulkParams {
+  exam_id: string;
+  academic_year_id: string;
+  class_id?: string;
+  section_id?: string;
+}
+
+function withoutBlanks<T extends object>(params: T): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(params).filter(([, v]) => typeof v === 'string' && v !== ''),
+  ) as Record<string, string>;
+}
+
 export const AdmitCardService = {
   async getData(params: {
     student_id: string;
@@ -407,8 +420,14 @@ export const AdmitCardService = {
     return res.data;
   },
 
-  getPdfUrl(params: { student_id: string; exam_id: string; academic_year_id: string }): string {
-    const q = new URLSearchParams(params);
+  async getBulk(params: AdmitCardBulkParams): Promise<AdmitCardData[]> {
+    const res = await apiGateway.get<AdmitCardData[]>(EXAM_ENDPOINTS.admitCard.bulk, { params: withoutBlanks(params) });
+    return res.data;
+  },
+
+  /** Print page URL — pass student_id for one card, or omit it to print every card in the exam/class/section. */
+  getPdfUrl(params: AdmitCardBulkParams & { student_id?: string }): string {
+    const q = new URLSearchParams(withoutBlanks(params));
     return `${EXAM_ENDPOINTS.admitCard.pdf}?${q.toString()}`;
   },
 };

@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { cn } from '@/lib/utils';
 import { Label, ErrorText } from './typography';
+import { DateInput } from './date-picker';
 
 type InputWidth = 'full' | 'auto' | 'xs' | 'sm' | 'md';
 
@@ -29,6 +30,9 @@ export const Input = React.forwardRef<
         {...props}
       />
     );
+  }
+  if (type === 'date') {
+    return <DateInput ref={ref} invalid={!!error} className={cn(widthMap[width], className)} {...props} />;
   }
   return (
     <input

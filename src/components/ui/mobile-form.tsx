@@ -14,6 +14,7 @@ import { BottomSheet } from "./action-sheet";
 import { Switch } from "./switch";
 import { ListAvatar } from "./mobile-list";
 import { normalizePhoneInput } from "./phone-field";
+import { DateInput } from "./date-picker";
 
 const fieldShell =
   "rounded-2xl border bg-white px-4 transition-colors dark:bg-neutral-900";
@@ -66,6 +67,9 @@ export const MobileTextField = React.forwardRef<HTMLInputElement, MobileTextFiel
                 {shownPrefix}
               </span>
             )}
+            {type === "date" ? (
+              <DateInput ref={ref} pickerSize="bare" className="w-full min-w-0" onChange={onChange} {...props} />
+            ) : (
             <input
               ref={ref}
               type={type}
@@ -87,6 +91,7 @@ export const MobileTextField = React.forwardRef<HTMLInputElement, MobileTextFiel
               {...(isPhone ? { inputMode: "numeric" as const, maxLength: 10 } : {})}
               {...props}
             />
+            )}
           </span>
         </label>
         <FieldError message={error} />

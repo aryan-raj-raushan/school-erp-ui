@@ -9,6 +9,7 @@ import {
   isCompanyOnlyPath,
   selectNavMain,
 } from '@/lib/route-permissions';
+import { SCHOOL_NAV_SECONDARY } from '@/constants/layout/app-sidebar.constants';
 import { AuthContext } from '@/types';
 
 /**
@@ -34,7 +35,8 @@ export function RouteGuard({ children }: { children: React.ReactNode }) {
       return;
     }
     const navMain = selectNavMain(user, context);
-    const required = getRequiredPermissionsForPath(pathname, navMain);
+    const nav = context === AuthContext.COMPANY ? navMain : [...navMain, ...SCHOOL_NAV_SECONDARY];
+    const required = getRequiredPermissionsForPath(pathname, nav);
     if (required && required.length > 0 && !required.some((p) => permissions.includes(p))) {
       router.replace(ROUTES.unauthorized);
     }

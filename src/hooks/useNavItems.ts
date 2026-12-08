@@ -63,7 +63,9 @@ export function useNavItems() {
     });
 
     const navSecondary = secondarySource.filter(
-      (item) => !item.roles || (user?.role && item.roles.includes(user.role)),
+      (item) =>
+        (!item.roles || (user?.role && item.roles.includes(user.role))) &&
+        (!item.permissions || item.permissions.some((p) => permissions.includes(p))),
     );
 
     let tabs: MobileTab[];

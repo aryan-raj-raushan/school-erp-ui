@@ -2,6 +2,10 @@
 
 import { useDashboard } from './useDashboard';
 import { useDashboardIdentity } from './useDashboardShared';
+import { usePermissions } from './usePermissions';
+import { useAuthStore } from '@/store/auth.store';
+import { PERMISSIONS, type AppPermission } from '@/constants/permissions.registry';
+import { Role } from '@/types';
 import { ROUTES } from '@/constants';
 import { DASH_CHART_COLORS, SCHOOL_ADMIN_ACTIONS } from '@/constants/dashboard.constants';
 import {
@@ -15,6 +19,17 @@ import {
 } from '@/lib/dashboard.utils';
 import type { DashMetric, DashSegment, DashStat } from '@/types/dashboard.types';
 
+/** Which permission unlocks each stat tile; tiles without an entry are shown to everyone. */
+const STAT_PERMISSION: Record<string, AppPermission> = {
+  students: PERMISSIONS.students.view,
+  staff: PERMISSIONS.staff.view,
+  parents: PERMISSIONS.parents.view,
+  classes: PERMISSIONS.classes.view,
+  leave: PERMISSIONS.leave.approve,
+  'fee-bills': PERMISSIONS.fees.view,
+  salaries: PERMISSIONS.salary.view,
+};
+
 function toSegments(rows: { name: string; value: number }[]): DashSegment[] {
   return rows.map((r, i) => ({ label: r.name, value: r.value, color: DASH_CHART_COLORS[i % DASH_CHART_COLORS.length] }));
 }
@@ -22,14 +37,17 @@ function toSegments(rows: { name: string; value: number }[]): DashSegment[] {
 export function useAdminDashboardPage() {
   const { data, isLoading, error, refresh } = useDashboard();
   const identity = useDashboardIdentity();
+  const { hasPermission } = usePermissions();
+  const isSchoolAdmin = useAuthStore((st) => st.user?.role) === Role.SCHOOL_ADMIN;
+  const allowed = (permission?: AppPermission) => !permission || hasPermission(permission);
 
   const teacherLeave = data?.leave.pending.teacher ?? 0;
   const studentLeave = data?.leave.pending.student ?? 0;
   const pendingLeave = teacherLeave + studentLeave;
-  const feeBills = data?.fees.pendingCount ?? 0;
-  const salariesDue = data?.finance.pendingSalaryCount ?? 0;
+  const feeBills = data?.fees?.pendingCount ?? 0;
+  const salariesDue = data?.finance?.pendingSalaryCount ?? 0;
 
-  const stats: DashStat[] = [
+  const allStats: DashStat[] = [
     { key: 'students', label: 'Students', value: fmtNumber(data?.counts.students ?? 0), sub: 'Active enrolled', href: ROUTES.students },
     { key: 'staff', label: 'Staff', value: fmtNumber(data?.counts.staff ?? 0), sub: 'Teaching & support', href: ROUTES.staffs },
     { key: 'parents', label: 'Parents', value: fmtNumber(data?.counts.parents ?? 0), sub: 'Registered', href: '/parents' },
@@ -52,7 +70,7 @@ export function useAdminDashboardPage() {
       key: 'fee-bills',
       label: 'Fee bills due',
       value: fmtNumber(feeBills),
-      sub: fmtRupees(data?.fees.totalPending ?? 0),
+      sub: fmtRupees(data?.fees?.totalPending ?? 0),
       href: '/fees/payments',
       tone: feeBills > 0 ? 'danger' : 'default',
     },
@@ -66,15 +84,15 @@ export function useAdminDashboardPage() {
     },
   ];
 
-  const billed = data?.fees.totalBilled ?? 0;
-  const collected = data?.fees.totalCollected ?? 0;
-  const income = data?.finance.totalIncome ?? 0;
-  const expenses = data?.finance.totalExpenses ?? 0;
+  const billed = data?.fees?.totalBilled ?? 0;
+  const collected = data?.fees?.totalCollected ?? 0;
+  const income = data?.finance?.totalIncome ?? 0;
+  const expenses = data?.finance?.totalExpenses ?? 0;
 
   const feeMetrics: DashMetric[] = [
     { label: 'Billed', value: fmtRupees(billed), tone: 'indigo' },
     { label: 'Collected', value: fmtRupees(collected), tone: 'emerald' },
-    { label: 'Pending', value: fmtRupees(data?.fees.totalPending ?? 0), tone: 'amber' },
+    { label: 'Pending', value: fmtRupees(data?.fees?.totalPending ?? 0), tone: 'amber' },
   ];
 
   const financeMetrics: DashMetric[] = [
@@ -91,8 +109,16 @@ export function useAdminDashboardPage() {
     error,
     overline: [identity.today, yearName ? `Session ${yearName}` : null].filter(Boolean).join(' · '),
     title: identity.headline,
-    stats,
-    actions: SCHOOL_ADMIN_ACTIONS,
+    stats: allStats.filter((stat) => allowed(STAT_PERMISSION[stat.key])),
+    actions: SCHOOL_ADMIN_ACTIONS.filter((action) => allowed(action.permission)),
+    show: {
+      setupChecklist: isSchoolAdmin,
+      attendance: hasPermission(PERMISSIONS.attendance.view),
+      fees: !!data?.fees,
+      finance: !!data?.finance,
+      students: hasPermission(PERMISSIONS.students.view),
+      admissions: hasPermission(PERMISSIONS.admissions.view),
+    },
     attendance: {
       rate: data?.attendance.rate ?? null,
       present: data?.attendance.present ?? 0,

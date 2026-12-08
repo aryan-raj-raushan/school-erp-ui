@@ -14,6 +14,7 @@ export interface ConfirmProfilePayload {
   city?: string;
   alternate_phone?: string;
   occupation?: string;
+  email_verification_token?: string;
 }
 
 export interface RegisterCompanyPayload {
@@ -85,10 +86,11 @@ export interface SchoolSignupPending {
 }
 
 export type OtpChannel = 'PHONE' | 'EMAIL';
+export type OtpPurpose = 'SIGNUP' | 'PROFILE_EMAIL';
 
 export interface OtpTargetPayload {
   channel: OtpChannel;
-  purpose: 'SIGNUP';
+  purpose: OtpPurpose;
   dial_code?: string;
   phone_number?: string;
   email?: string;

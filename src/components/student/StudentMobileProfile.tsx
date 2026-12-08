@@ -175,7 +175,7 @@ export function StudentMobileProfile({
             />
             <DetailField label="Roll no." value={academicInfo?.roll_number} />
             <DetailField
-              label="Joined"
+              label="Admitted on"
               value={formatDate(academicInfo?.joining_date)}
             />
           </DetailGrid>

@@ -52,8 +52,8 @@ export function useGatePass() {
 
   const handleSubmit = useCallback(async () => {
     setAttemptedSubmit(true);
-    if (!studentId || !reason || !exitTime || !returnTime) return;
-    if (returnTime <= exitTime) {
+    if (!studentId || !reason || !exitTime) return;
+    if (returnTime && returnTime <= exitTime) {
       toast.error('Return time must be after exit time');
       return;
     }

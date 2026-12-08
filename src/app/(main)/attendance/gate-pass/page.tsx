@@ -116,7 +116,7 @@ export default function GatePassPage() {
 
   const pageHeaderConfig: PageHeaderConfig = {
     title: 'Gate Passes',
-    subtitle: `${records.length} gate pass requests`,
+    subtitle: `${records.length} gate pass requests · one-day permission for a student to leave campus during school hours`,
     actions: [
       {
         label: 'Create Gate Pass',
@@ -141,7 +141,7 @@ export default function GatePassPage() {
     [students]
   );
 
-  const isFormValid = studentId && reason && exitTime && returnTime;
+  const isFormValid = studentId && reason && exitTime;
 
   const columns: ColumnDef<GatePassRecord>[] = [
     {
@@ -153,7 +153,7 @@ export default function GatePassPage() {
     { header: 'Date', accessorKey: 'date' },
     { header: 'Reason', accessorKey: 'reason' },
     { header: 'Exit', accessorKey: 'exit_time' },
-    { header: 'Return', accessorKey: 'return_time' },
+    { header: 'Return', accessorKey: 'return_time', cell: ({ row }) => row.original.return_time || 'Not returning' },
     {
       header: 'Status',
       accessorKey: 'status',
@@ -311,7 +311,7 @@ export default function GatePassPage() {
 
             {/* Half width - Return Time */}
             <Div>
-              <FormField label="Return Time *" error={attemptedSubmit && !returnTime ? 'Required' : ''}>
+              <FormField label="Return Time" hint="Leave blank if the student is not coming back today">
                 <Input
                   type="time"
                   value={returnTime}
@@ -324,7 +324,7 @@ export default function GatePassPage() {
           {/* Validation Message */}
           {attemptedSubmit && !isFormValid && (
             <Div type="row" align="center" gap="sm" className="rounded-lg border border-amber-200 bg-amber-50 dark:bg-amber-950/20 px-3 py-2 -mt-1">
-              <P size="xs" color="muted">⚠️ All fields are required</P>
+              <P size="xs" color="muted">⚠️ Student, reason, date and exit time are required</P>
             </Div>
           )}
         </Div>

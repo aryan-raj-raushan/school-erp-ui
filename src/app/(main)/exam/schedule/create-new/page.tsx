@@ -22,6 +22,7 @@ import {
   Input,
   Select,
   MultiSelect,
+  DatePicker,
 } from "@/components/ui";
 import {
   SCHEDULE_PAGE,
@@ -154,13 +155,7 @@ function BulkApplyStrip({ onApply, disabled }: { onApply: (f: string, v: any) =>
       <Div type="row" align="end" className="flex-wrap gap-2">
         <Div type="col" gap="xs">
           <label className="text-[10px] text-muted-foreground">{SCHEDULE_PAGE.bulk.date}</label>
-          <input
-            type="date"
-            value={date}
-            disabled={disabled}
-            onChange={(e) => setDate(e.target.value)}
-            className="h-7 text-xs px-2 rounded border border-border bg-background disabled:opacity-50"
-          />
+          <DatePicker value={date} disabled={disabled} onChange={setDate} size="compact" />
         </Div>
         <Div type="col" gap="xs">
           <label className="text-[10px] text-muted-foreground">{SCHEDULE_PAGE.bulk.startTime}</label>

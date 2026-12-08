@@ -29,7 +29,7 @@ export const STUDENT_PAGE = {
     disable: "Disable",
     addDocument: "Add Document",
     generateIdCard: "Student ID Card",
-    generatePickupCard: "Pickup Card",
+    generatePickupCard: "Gate Pass Card",
     downloadCard: "Download",
     printCard: "Print",
     selectTemplate: "Use This Template",
@@ -84,7 +84,7 @@ export const STUDENT_PAGE = {
     admissionNumber: "Admission Number",
     registrationNumber: "Registration Number",
     rollNumber: "Roll Number",
-    joiningDate: "Joining Date",
+    joiningDate: "Admission Date",
     // Previous
     previousSchool: "Previous School Name",
     previousClass: "Previous Class",
@@ -145,7 +145,7 @@ export const STUDENT_PAGE = {
     title: "Generate ID Cards",
     subtitle: "Select a student and template to generate identity cards",
     idCardTitle: "Student Identity Card",
-    pickupCardTitle: "Parent Pickup Card",
+    pickupCardTitle: "Parent Gate Pass Card",
     chooseTemplate: "Choose Template",
     templates: {
       classic: "Classic",

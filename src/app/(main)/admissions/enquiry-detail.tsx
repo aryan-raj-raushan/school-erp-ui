@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   Pencil,
@@ -740,9 +741,12 @@ export function AdmissionEnquiryDetail({ id }: { id: string }) {
                   <ResponsiveSelect
                     id="enquiry_source_id"
                     {...register("enquiry_source_id")}
-                    customPlaceholder="Select source"
+                    customPlaceholder={sources.length ? "Select source" : "No sources yet"}
                     options={sources.map((s) => ({ value: s.id, label: s.name }))}
                   />
+                  <Link href={ADMISSION_ROUTES.sources} className="text-xs font-medium text-primary hover:underline">
+                    Manage enquiry sources
+                  </Link>
                 </FormField>
                 <FormField label="Assigned Teacher" htmlFor="assigned_teacher_id">
                   <ResponsiveSelect

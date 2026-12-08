@@ -734,7 +734,7 @@ function BadgeCard({ theme, mode, idCardData, pickupCardData }: LayoutProps) {
     return (
       <CardShell
         theme={theme}
-        kicker="PARENT PICKUP CARD"
+        kicker="PARENT GATE PASS"
         logo={pickupCardData.student.school_logo}
         schoolName={pickupCardData.student.school_name ?? "School Name"}
         schoolCity={pickupCardData.student.school_city ?? ""}
@@ -765,7 +765,7 @@ function RibbonCard({ theme, mode, idCardData, pickupCardData }: LayoutProps) {
           style={{ background: "rgba(0,0,0,0.18)" }}
         >
           <Span style={{ color: theme.panelText ?? "#fff", fontSize: 9, fontWeight: 800, letterSpacing: 1.5 }}>
-            {mode === "student" ? "STUDENT ID" : "PICKUP CARD"}
+            {mode === "student" ? "STUDENT ID" : "GATE PASS"}
           </Span>
         </Div>
         <Div type="row" align="center" className="absolute left-5 top-4 right-16 gap-2">
@@ -1003,7 +1003,7 @@ function ExecutiveCard({ theme, mode, idCardData, pickupCardData }: LayoutProps)
             style={{ color: theme.mutedText, fontSize: 8.5, fontWeight: 700, letterSpacing: 1, marginLeft: "auto" }}
             className="shrink-0"
           >
-            {mode === "student" ? "STUDENT ID CARD" : "PICKUP CARD"}
+            {mode === "student" ? "STUDENT ID CARD" : "GATE PASS CARD"}
           </Span>
         </Div>
 

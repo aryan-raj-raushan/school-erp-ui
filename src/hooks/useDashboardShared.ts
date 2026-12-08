@@ -26,6 +26,6 @@ export function useDashboardVariant(): DashboardVariant {
   const context = useAuthStore((s) => s.context);
   const role = useAuthStore((s) => s.user?.role);
   if (context === AuthContext.COMPANY) return 'platform';
-  if (role === Role.TEACHER) return 'teacher';
+  if (role === Role.TEACHER || role === Role.CLASS_TEACHER) return 'teacher';
   return 'school';
 }

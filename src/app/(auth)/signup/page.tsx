@@ -1,10 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, BadgeCheck, Clock3, MailCheck } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Clock3, MailCheck } from 'lucide-react';
 import { useSwipeBack } from '@/hooks/useSwipeBack';
 import { useSignupPage } from '@/hooks/useSignupPage';
-import type { OtpVerification } from '@/hooks/useOtpVerification';
+import { OtpPanel, VerifyButton } from '@/components/shared/OtpVerifyControls';
 import { ROUTES, REGEX } from '@/constants';
 import { BOARD_TYPE_OPTIONS, MARKING_SYSTEM_OPTIONS } from '@/constants/school-profile.constants';
 import {
@@ -18,8 +18,6 @@ import {
   AuthCard,
   AuthNotice,
   LegalLinks,
-  OtpInput,
-  OtpDisplay,
 } from '@/components/ui';
 import { cn } from '@/lib/utils';
 
@@ -203,52 +201,6 @@ function AdminStep({ vm }: { vm: SignupVm }) {
         </p>
       )}
     </Div>
-  );
-}
-
-function VerifyButton({ otp, enabled }: { otp: OtpVerification; enabled: boolean }) {
-  if (otp.status === 'verified') {
-    return (
-      <span className="mb-0.5 inline-flex h-11 shrink-0 items-center gap-1 rounded-xl bg-emerald-50 px-3 text-sm font-semibold text-emerald-700">
-        <BadgeCheck size={16} /> Verified
-      </span>
-    );
-  }
-  return (
-    <Button
-      type="button"
-      variant="outline"
-      className="mb-0.5 h-11 shrink-0 rounded-xl"
-      disabled={!enabled || otp.cooldown > 0}
-      loading={otp.isSending}
-      onClick={() => void otp.send()}
-    >
-      {otp.status === 'sent' ? (otp.cooldown > 0 ? `Resend ${otp.cooldown}s` : 'Resend') : 'Send code'}
-    </Button>
-  );
-}
-
-function OtpPanel({ otp }: { otp: OtpVerification }) {
-  if (otp.status === 'verified') return null;
-  if (otp.status === 'idle') {
-    return otp.error ? <p className="text-xs font-medium text-rose-600">{otp.error}</p> : null;
-  }
-  return (
-    <div className="flex flex-col gap-2 rounded-xl border border-border bg-muted/40 p-3">
-      <p className="text-xs text-muted-foreground">
-        Enter the 6-digit code for <span className="font-semibold text-foreground">{otp.sentTo}</span>
-      </p>
-      <OtpDisplay code={otp.displayCode} />
-      <OtpInput
-        value={otp.code}
-        onChange={otp.setCode}
-        onComplete={(code) => void otp.verify(code)}
-        disabled={otp.isVerifying}
-        invalid={!!otp.error}
-        autoFocus
-      />
-      {otp.error && <p className="text-xs font-medium text-rose-600">{otp.error}</p>}
-    </div>
   );
 }
 

@@ -1,15 +1,17 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { UserRoundCheck } from "lucide-react";
 import { Button, FormField, Input, PhoneField, ResponsiveSelect } from "@/components/ui";
-import { BLOOD_GROUP_OPTIONS, GENDER_OPTIONS } from "@/constants";
+import { BLOOD_GROUP_OPTIONS, GENDER_OPTIONS, REGEX } from "@/constants";
 import { AuthContext, Role, type UserProfile } from "@/types";
 import { useAuthStore } from "@/store/auth.store";
 import { AuthService, type ConfirmProfilePayload } from "@/services/auth.service";
+import { useOtpVerification } from "@/hooks/useOtpVerification";
+import { OtpPanel, VerifyButton } from "@/components/shared/OtpVerifyControls";
 import {
   profileConfirmSchema,
   type ProfileConfirmFormValues,
@@ -64,9 +66,22 @@ function ProfileConfirmForm({ user, context }: { user: UserProfile; context: Aut
   });
   const { errors, isSubmitting } = form.formState;
 
+  const email = useWatch({ control: form.control, name: "email" }) ?? "";
+  const normalizedEmail = email.trim().toLowerCase();
+  const emailChanged = !!normalizedEmail && normalizedEmail !== (user.email ?? "").toLowerCase();
+  const emailOtp = useOtpVerification("EMAIL", { email: normalizedEmail }, "PROFILE_EMAIL");
+  const emailPending = emailChanged && !emailOtp.token;
+
   const onSubmit = form.handleSubmit(async (values) => {
+    if (emailPending) {
+      toast.error("Verify your new email with the code we send you, or clear it to skip.");
+      return;
+    }
     try {
-      const profile = await AuthService.confirmProfile(toPayload(values));
+      const profile = await AuthService.confirmProfile({
+        ...toPayload(values),
+        ...(emailChanged && emailOtp.token ? { email_verification_token: emailOtp.token } : {}),
+      });
       setAuth(profile, context);
       if (profile.permissions) setPermissions(profile.permissions);
       toast.success("Thanks! Your details are saved.");
@@ -105,9 +120,20 @@ function ProfileConfirmForm({ user, context }: { user: UserProfile; context: Aut
           <FormField label="Mobile number" hint="This is your login. Ask the school office to change it.">
             <Input value={user.phone_number ? `+91 ${user.phone_number}` : ""} readOnly disabled />
           </FormField>
-          <FormField label="Email" error={errors.email?.message}>
-            <Input type="email" inputMode="email" autoCapitalize="none" {...form.register("email")} />
-          </FormField>
+          <div className="flex flex-col gap-2">
+            <div className="flex items-end gap-2">
+              <FormField
+                label="Email"
+                error={errors.email?.message}
+                hint={emailChanged ? "A new email must be verified before saving." : undefined}
+                className="min-w-0 flex-1"
+              >
+                <Input type="email" inputMode="email" autoCapitalize="none" {...form.register("email")} />
+              </FormField>
+              {emailChanged && <VerifyButton otp={emailOtp} enabled={REGEX.email.test(normalizedEmail)} />}
+            </div>
+            {emailChanged && <OtpPanel otp={emailOtp} />}
+          </div>
         </div>
 
         {isParent ? (
@@ -154,7 +180,7 @@ function ProfileConfirmForm({ user, context }: { user: UserProfile; context: Aut
         )}
 
         <div className="flex justify-end">
-          <Button type="submit" loading={isSubmitting}>
+          <Button type="submit" loading={isSubmitting} disabled={emailPending}>
             Save and continue
           </Button>
         </div>

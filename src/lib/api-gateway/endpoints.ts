@@ -510,6 +510,7 @@ export const EXAM_ENDPOINTS = {
   },
   admitCard: {
     data: "/exam/admit-card/data",
+    bulk: "/exam/admit-card/data/bulk",
     pdf: "/exam/admit-card/pdf",
   },
 } as const;

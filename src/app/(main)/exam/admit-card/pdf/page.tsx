@@ -3,126 +3,92 @@
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AdmitCardService } from "@/services/exam.service";
+import { AdmitCardDocument } from "@/components/exam/AdmitCardDocument";
+import { waitForPaint } from "@/lib/card-export";
 import type { AdmitCardData } from "@/types/exam.types";
+
+/** Hides the app shell so only the cards reach the printer, one card per A4 page. */
+const PRINT_CSS = `
+  @page { size: A4; margin: 1cm; }
+  @media print {
+    body * { visibility: hidden !important; }
+    #admit-card-print, #admit-card-print * { visibility: visible !important; }
+    #admit-card-print { position: absolute; inset: 0 auto auto 0; width: 100%; }
+    .admit-card-page { break-after: page; }
+    .admit-card-page:last-child { break-after: auto; }
+    .admit-card-sheet { max-width: 100% !important; padding: 0 !important; }
+  }
+`;
 
 function PrintContent() {
   const params = useSearchParams();
   const studentId = params.get("student_id") ?? "";
   const examId = params.get("exam_id") ?? "";
   const academicYearId = params.get("academic_year_id") ?? "";
+  const classId = params.get("class_id") ?? "";
+  const sectionId = params.get("section_id") ?? "";
 
-  const [data, setData] = useState<AdmitCardData | null>(null);
-  const [error, setError] = useState("");
+  const [cards, setCards] = useState<AdmitCardData[] | null>(null);
+  const [loadError, setError] = useState("");
+  const error = !examId || !academicYearId ? "Missing exam or academic year." : loadError;
 
   useEffect(() => {
-    if (!studentId || !examId || !academicYearId) {
-      setError("Missing parameters.");
-      return;
-    }
-    AdmitCardService.getData({ student_id: studentId, exam_id: examId, academic_year_id: academicYearId })
-      .then((d) => {
-        setData(d);
-        // give DOM time to render before printing
-        setTimeout(() => window.print(), 400);
+    if (!examId || !academicYearId) return;
+    const load = studentId
+      ? AdmitCardService.getData({ student_id: studentId, exam_id: examId, academic_year_id: academicYearId }).then((d) => [d])
+      : AdmitCardService.getBulk({ exam_id: examId, academic_year_id: academicYearId, class_id: classId, section_id: sectionId });
+    load
+      .then(async (data) => {
+        if (data.length === 0) {
+          setError("No students found for this exam, class and section.");
+          return;
+        }
+        setCards(data);
+        await waitForPaint();
+        window.print();
       })
-      .catch((e) => setError(e?.message ?? "Failed to load admit card."));
-  }, [studentId, examId, academicYearId]);
+      .catch((e: unknown) => setError(e instanceof Error ? e.message : "Failed to load admit cards."));
+  }, [studentId, examId, academicYearId, classId, sectionId]);
 
-  if (error) {
+  if (error || !cards) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <p className="text-red-600 text-sm">{error}</p>
-      </div>
-    );
-  }
-
-  if (!data) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <p className="text-gray-500 text-sm">Preparing admit card…</p>
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <p className={error ? "text-sm text-red-600" : "text-sm text-muted-foreground"}>
+          {error || "Preparing admit cards…"}
+        </p>
       </div>
     );
   }
 
   return (
-    <div className="admit-card-print p-8 max-w-2xl mx-auto font-sans text-sm text-gray-900">
-      {/* Header */}
-      <div className="text-center border-b-2 border-gray-800 pb-4 mb-4">
-        <h1 className="text-xl font-bold uppercase">{data.school.name}</h1>
-        <p className="text-base font-semibold mt-1">Admit Card</p>
-        <p className="text-gray-600">{data.exam.name} &nbsp;|&nbsp; {data.exam.term}</p>
-        <p className="text-gray-600 text-xs">{data.exam.startDate} – {data.exam.endDate}</p>
+    <div id="admit-card-print" className="flex flex-col gap-6">
+      <style>{PRINT_CSS}</style>
+      <div className="flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3 print:hidden">
+        <p className="text-sm text-muted-foreground">
+          {`${cards.length} admit card${cards.length > 1 ? "s" : ""} ready — use your browser's print dialog to print or save as PDF.`}
+        </p>
+        <button type="button" className="text-sm font-semibold text-primary hover:underline" onClick={() => window.print()}>
+          Print again
+        </button>
       </div>
-
-      {/* Student details */}
-      <div className="grid grid-cols-2 gap-x-8 gap-y-1.5 mb-5 border border-gray-300 rounded p-4">
-        {([
-          ["Student", data.student.name],
-          ["Admission No.", data.student.admissionNumber],
-          ["Roll No.", data.student.rollNumber ?? "—"],
-          ["Class", data.student.className],
-          ["Section", data.student.sectionName ?? "—"],
-        ] as [string, string][]).map(([label, value]) => (
-          <div key={label} className="flex gap-2">
-            <span className="text-gray-500 shrink-0 w-28">{label}:</span>
-            <span className="font-medium">{value}</span>
-          </div>
-        ))}
-      </div>
-
-      {/* Timetable */}
-      <h2 className="font-semibold text-xs uppercase tracking-wider text-gray-500 mb-2">Exam Timetable</h2>
-      <table className="w-full border-collapse text-xs">
-        <thead>
-          <tr className="bg-gray-100">
-            {["Subject", "Date", "Time", "Max Marks", "Pass Marks"].map((h) => (
-              <th key={h} className="border border-gray-300 px-3 py-1.5 text-left font-semibold">{h}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {data.schedules.map((s, i) => (
-            <tr key={i} className={i % 2 === 0 ? "" : "bg-gray-50"}>
-              <td className="border border-gray-300 px-3 py-1.5 font-medium">{s.subjectName}</td>
-              <td className="border border-gray-300 px-3 py-1.5">{s.examDate}</td>
-              <td className="border border-gray-300 px-3 py-1.5">{s.startTime} – {s.endTime}</td>
-              <td className="border border-gray-300 px-3 py-1.5">{s.examMarks}</td>
-              <td className="border border-gray-300 px-3 py-1.5">{s.passingMarks ?? "—"}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-
-      {/* Signatures */}
-      <div className="flex justify-between mt-12 pt-4 border-t border-gray-300">
-        <div className="text-center">
-          <div className="w-36 border-b border-gray-400 mb-1" />
-          <p className="text-xs text-gray-500">Principal's Signature</p>
+      {cards.map((card) => (
+        <div key={card.student.id} className="admit-card-page rounded-xl border border-border print:rounded-none print:border-0">
+          <AdmitCardDocument data={card} />
         </div>
-        <div className="text-center">
-          <div className="w-36 border-b border-gray-400 mb-1" />
-          <p className="text-xs text-gray-500">Student's Signature</p>
-        </div>
-      </div>
-
-      <style>{`
-        @media print {
-          body { margin: 0; }
-          .admit-card-print { padding: 1.5cm; max-width: 100%; }
-          @page { size: A4; margin: 1cm; }
-        }
-      `}</style>
+      ))}
     </div>
   );
 }
 
 export default function AdmitCardPdfPage() {
   return (
-    <Suspense fallback={
-      <div className="flex items-center justify-center min-h-screen">
-        <p className="text-gray-500 text-sm">Loading…</p>
-      </div>
-    }>
+    <Suspense
+      fallback={
+        <div className="flex min-h-[60vh] items-center justify-center">
+          <p className="text-sm text-muted-foreground">Loading…</p>
+        </div>
+      }
+    >
       <PrintContent />
     </Suspense>
   );

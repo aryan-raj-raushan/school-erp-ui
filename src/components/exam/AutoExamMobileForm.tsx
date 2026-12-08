@@ -18,6 +18,7 @@ import {
 import { useStepper } from "@/hooks/useStepper";
 import type { useAutoGenerateExam } from "@/hooks/exam/useAutoGenerateExam";
 import { EXAM_TERM_OPTIONS } from "@/constants/exam.constants";
+import { NoExamRoomsNotice } from "./NoExamRoomsNotice";
 
 const STEPS = [
   { id: "basics", label: "Basics" },
@@ -233,7 +234,8 @@ export function AutoExamMobileForm({ state }: { state: AutoExamState }) {
             checked={state.autoAssignSeating}
             onChange={state.setAutoAssignSeating}
           />
-          {state.autoAssignSeating && (
+          {state.autoAssignSeating && state.hallRooms.length === 0 && <NoExamRoomsNotice />}
+          {state.autoAssignSeating && state.hallRooms.length > 0 && (
             <MobileMultiSelectField
               label="Rooms"
               required

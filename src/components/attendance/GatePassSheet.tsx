@@ -114,11 +114,10 @@ export function GatePassSheet({
           />
           <MobileTextField
             label="Return"
-            required
             type="time"
+            placeholder="Not returning"
             value={returnTime}
             onChange={(e) => onReturnTimeChange(e.target.value)}
-            error={missing(returnTime)}
           />
         </FieldRow>
       </form>

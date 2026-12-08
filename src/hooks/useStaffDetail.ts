@@ -2,11 +2,13 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { usePlatformFilePicker } from './usePlatformFilePicker';
+import { usePincodeAutofill } from './usePincodeLookup';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
-import { StaffService } from '@/services/staff.service';
+import { StaffService, type StaffProfileDetails } from '@/services/staff.service';
+import { UploadsService, documentFileError } from '@/services/uploads.service';
 import { RolesService, type Role } from '@/services/roles.service';
 import { ROUTES, REGEX, formatPersonName } from '@/constants';
 import { FORM_STORAGE_KEYS } from '@/constants/form-storage-keys.constants';
@@ -31,6 +33,30 @@ export function getStaffRoleLabel(staff: Staff | null | undefined, roles: Role[]
   return undefined;
 }
 
+export type StaffDocumentKind = 'aadhaar' | 'pan';
+
+const DOCUMENT_FIELD: Record<StaffDocumentKind, 'aadhaar_document_url' | 'pan_document_url'> = {
+  aadhaar: 'aadhaar_document_url',
+  pan: 'pan_document_url',
+};
+
+const blankToUndefined = (value?: string) => (value?.trim() ? value.trim() : undefined);
+
+function profileDetailsPayload(values: StaffFormValues): StaffProfileDetails {
+  return {
+    state: blankToUndefined(values.state),
+    pincode: blankToUndefined(values.pincode),
+    bank_account_holder: blankToUndefined(values.bank_account_holder),
+    bank_name: blankToUndefined(values.bank_name),
+    bank_account_number: blankToUndefined(values.bank_account_number),
+    bank_ifsc: blankToUndefined(values.bank_ifsc)?.toUpperCase(),
+    aadhaar_number: blankToUndefined(values.aadhaar_number),
+    pan_number: blankToUndefined(values.pan_number)?.toUpperCase(),
+    aadhaar_document_url: blankToUndefined(values.aadhaar_document_url),
+    pan_document_url: blankToUndefined(values.pan_document_url),
+  };
+}
+
 export function useStaffDetail(id: string | undefined) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -53,6 +79,10 @@ export function useStaffDetail(id: string | undefined) {
     resolver: zodResolver(isNew ? createStaffSchema : updateStaffSchema) as any,
     defaultValues: { dial_code: '+91', is_active: true },
   });
+
+  const pincodeLookup = usePincodeAutofill(form, { pincode: 'pincode', city: 'city', state: 'state' });
+  const [pendingDocuments, setPendingDocuments] = useState<Partial<Record<StaffDocumentKind, File>>>({});
+  const [uploadingDocument, setUploadingDocument] = useState<StaffDocumentKind | null>(null);
 
   const savedForm = useSavedForm<StaffFormValues>({
     key: FORM_STORAGE_KEYS.STAFF_CREATE,
@@ -140,6 +170,45 @@ export function useStaffDetail(id: string | undefined) {
     }
   }
 
+  async function uploadDocument(kind: StaffDocumentKind, file: File, targetStaffId: string): Promise<string> {
+    const { url } = await UploadsService.uploadDocument(file, {
+      reference_id: targetStaffId,
+      reference_type: 'staff',
+      document_type: `${kind}_card`,
+    });
+    return url;
+  }
+
+  async function onDocumentSelected(kind: StaffDocumentKind, file: File) {
+    const invalid = documentFileError(file);
+    if (invalid) {
+      toast.error(invalid);
+      return;
+    }
+    if (isNew) {
+      setPendingDocuments((prev) => ({ ...prev, [kind]: file }));
+      return;
+    }
+    setUploadingDocument(kind);
+    try {
+      const url = await uploadDocument(kind, file, staffId ?? staff!.id);
+      form.setValue(DOCUMENT_FIELD[kind], url, { shouldDirty: true });
+      toast.success(`${kind === 'aadhaar' ? 'Aadhaar' : 'PAN'} card uploaded — save to keep it`);
+    } catch (err) {
+      toast.error(errorMessage(err, 'Failed to upload document'));
+    } finally {
+      setUploadingDocument(null);
+    }
+  }
+
+  async function uploadPendingDocuments(createdId: string): Promise<Partial<StaffProfileDetails>> {
+    const uploaded: Partial<StaffProfileDetails> = {};
+    for (const [kind, file] of Object.entries(pendingDocuments) as [StaffDocumentKind, File][]) {
+      uploaded[DOCUMENT_FIELD[kind]] = await uploadDocument(kind, file, createdId);
+    }
+    return uploaded;
+  }
+
   async function handleNativeImagePick() {
     const file = await pickImage();
     if (!file) return;
@@ -201,6 +270,7 @@ export function useStaffDetail(id: string | undefined) {
         total_experience: values.total_experience || undefined,
         password: values.password || undefined,
         is_active: values.is_active ?? true,
+        ...profileDetailsPayload(values),
       };
 
       if (isNew) {
@@ -209,6 +279,13 @@ export function useStaffDetail(id: string | undefined) {
         const pendingFile = (imageInputRef as any)._pendingFile as File | undefined;
         if (pendingFile) {
           await handleImageUpload(pendingFile, created.id);
+        }
+        if (Object.keys(pendingDocuments).length > 0) {
+          try {
+            await StaffService.update(created.id, await uploadPendingDocuments(created.id));
+          } catch (err) {
+            toast.error(errorMessage(err, 'Employee saved, but the documents could not be uploaded'));
+          }
         }
         savedForm.clearSavedForm();
         toast.success(`${created.first_name} added successfully`);
@@ -247,13 +324,26 @@ export function useStaffDetail(id: string | undefined) {
       phone_number: data.phone_number ?? '',
       email: data.email ?? '',
       role: data.role ?? '',
-      role_id: data.custom_role_id ?? '',
+      role_id:
+        data.custom_role_id ??
+        allRoles.find((r) => r.is_system && r.slug.toUpperCase() === data.role)?.id ??
+        '',
       gender: (data.gender as StaffFormValues['gender']) ?? undefined,
       date_of_birth: toDate(data.date_of_birth),
       blood_group: (data.blood_group as StaffFormValues['blood_group']) ?? '',
       address: data.address ?? '',
       permanent_address: data.permanent_address ?? '',
       city: data.city ?? '',
+      state: data.state ?? '',
+      pincode: data.pincode ?? '',
+      bank_account_holder: data.bank_account_holder ?? '',
+      bank_name: data.bank_name ?? '',
+      bank_account_number: data.bank_account_number ?? '',
+      bank_ifsc: data.bank_ifsc ?? '',
+      aadhaar_number: data.aadhaar_number ?? '',
+      pan_number: data.pan_number ?? '',
+      aadhaar_document_url: data.aadhaar_document_url ?? '',
+      pan_document_url: data.pan_document_url ?? '',
       joining_date: toDate(data.joining_date),
       employee_code: data.employee_code ?? '',
       custom_role_id: data.custom_role_id ?? '',
@@ -296,6 +386,12 @@ export function useStaffDetail(id: string | undefined) {
     hasSavedDraft: savedForm.hasDraft,
     restoreSavedDraft: savedForm.restoreDraft,
     discardSavedDraft: savedForm.discardDraft,
+    pincodeLookup,
+    documents: {
+      pending: pendingDocuments,
+      uploading: uploadingDocument,
+      onSelect: onDocumentSelected,
+    },
     issuedCredentials,
     closeIssuedCredentials: () => {
       setIssuedCredentials([]);

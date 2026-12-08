@@ -6,6 +6,7 @@ import { useAutoGenerateExam } from "@/hooks/exam/useAutoGenerateExam";
 import { ExamFormContent } from "../exam-form";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { AutoExamMobileForm } from "@/components/exam/AutoExamMobileForm";
+import { NoExamRoomsNotice } from "@/components/exam/NoExamRoomsNotice";
 import {
   Div,
   Button,
@@ -272,14 +273,18 @@ function AutoGenerateExamForm() {
             </label>
           </Div>
           {autoAssignSeating ? (
-            <FormField label="Rooms to seat students in *">
-              <MultiSelect
-                options={hallRooms.map((r) => ({ value: r.id, label: r.room_name }))}
-                value={seatingHallIds}
-                onChange={setSeatingHallIds}
-                placeholder="Select room(s)..."
-              />
-            </FormField>
+            hallRooms.length === 0 ? (
+              <NoExamRoomsNotice />
+            ) : (
+              <FormField label="Rooms to seat students in *">
+                <MultiSelect
+                  options={hallRooms.map((r) => ({ value: r.id, label: r.room_name }))}
+                  value={seatingHallIds}
+                  onChange={setSeatingHallIds}
+                  placeholder="Select room(s)..."
+                />
+              </FormField>
+            )
           ) : (
             <P size="sm" className="text-muted-foreground">
               Leave unchecked to assign seating manually later from the Sitting Plan page.

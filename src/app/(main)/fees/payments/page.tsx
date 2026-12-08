@@ -40,6 +40,7 @@ import {
   StackedTable,
   ResponsiveSelect,
   ResponsiveModalContainer,
+  SegmentedControl,
 } from '@/components/ui';
 import { Tabs } from '@/components/ui/tabs';
 import { useFeesPayments } from '@/hooks/useFeesPayments';
@@ -94,6 +95,7 @@ export default function FeePaymentsPage() {
     monthlyFilter, setMonthlyFilter,
     payingDue,
     createForm, setCreateForm,
+    createScope, setCreateScope,
     createClassId,
     structFilter, setStructFilter,
     receiptFilter, setReceiptFilter,
@@ -104,7 +106,7 @@ export default function FeePaymentsPage() {
     openPayBillModal, openPayDueModal, closePayModal, openAddFeeModal,
     handleSessionChange, handleClassChange, handleStudentChange,
     handleCreateSessionChange, handleCreateClassChange,
-    handlePayBill, handleAddFee, handleMonthlyPay, handleCreateBill,
+    handlePayBill, handleAddFee, handleMonthlyPay, handleCreateBill, handleGenerateClassBills,
     handleBulkDiscount, handleBulkExtra,
     classStudents, loadingClassStudents,
     selectedStudent, studentParents,
@@ -509,7 +511,22 @@ export default function FeePaymentsPage() {
 
       {/* ─── Create Bill ──────────────────────────────────────────────────── */}
       {tab === 'create' && (
-        <FormCard title="Create Manual Fee Bill">
+        <FormCard title={createScope === 'class' ? 'Generate Bills for a Class' : 'Create Manual Fee Bill'}>
+          <SegmentedControl
+            ariaLabel="Bill for"
+            className="mb-4 w-full sm:w-80"
+            value={createScope}
+            onChange={setCreateScope}
+            options={[
+              { value: 'student', label: 'One student' },
+              { value: 'class', label: 'Whole class' },
+            ]}
+          />
+          {createScope === 'class' && (
+            <P size="xs" className="mb-4">
+              Bills every active student in the class using the amount set for this fee type in the Class Fee Structure. Students already billed for the same fee and month are skipped.
+            </P>
+          )}
           <Div type="grid" cols={1} gap="md" className="sm:grid-cols-2">
             <FormField label="Academic Year" required>
               <ResponsiveSelect value={createForm.academic_year_id}
@@ -525,6 +542,7 @@ export default function FeePaymentsPage() {
                 options={(classes as any[]).map(c => ({ value: c.id, label: c.name ?? c.class_name }))}
               />
             </FormField>
+            {createScope === 'student' && (
             <FormField label="Student" required>
               <ResponsiveSelect value={createForm.student_id} disabled={!createClassId || loadingCreateStudents}
                 onChange={e => setCreateForm(f => ({ ...f, student_id: e.target.value }))}
@@ -532,21 +550,24 @@ export default function FeePaymentsPage() {
                 options={createStudents.map(s => ({ value: s.id, label: `${s.first_name}${s.last_name ? ` ${s.last_name}` : ''} [${s.admission_number}]` }))}
               />
             </FormField>
+            )}
             <FormField label="Fee Type" required>
               <ResponsiveSelect value={createForm.fee_type_id} onChange={e => setCreateForm(f => ({ ...f, fee_type_id: e.target.value }))}
                 customPlaceholder="Select Fee Type"
                 options={allFeeTypes.map(t => ({ value: t.id, label: t.name }))}
               />
             </FormField>
-            <FormField label="Fee Plan">
+            <FormField label="Fee Plan" required={createScope === 'class'}>
               <ResponsiveSelect value={createForm.fee_plan_id} onChange={e => setCreateForm(f => ({ ...f, fee_plan_id: e.target.value }))}
-                customPlaceholder="No specific plan"
+                customPlaceholder={createScope === 'class' ? 'Regular plan' : 'No specific plan'}
                 options={feePlans.map(p => ({ value: p.id, label: p.name }))}
               />
             </FormField>
+            {createScope === 'student' && (
             <FormField label="Amount (₹)" required>
               <Input type="number" value={createForm.total_amount} onChange={e => setCreateForm(f => ({ ...f, total_amount: e.target.value }))} placeholder="0.00" min="0" step="0.01" />
             </FormField>
+            )}
             <FormField label="Bill Month">
               <ResponsiveSelect value={createForm.bill_month} disabled={!createForm.academic_year_id}
                 onChange={e => setCreateForm(f => ({ ...f, bill_month: e.target.value }))}
@@ -559,12 +580,21 @@ export default function FeePaymentsPage() {
             </FormField>
           </Div>
           <Div type="row" justify="end" padding="mt-5">
-            <Button
-              onClick={handleCreateBill}
-              disabled={!createForm.student_id || !createForm.academic_year_id || !createForm.fee_type_id || !createForm.total_amount}
-            >
-              <FilePlus className="w-3.5 h-3.5 mr-1" /> Create Bill
-            </Button>
+            {createScope === 'class' ? (
+              <Button
+                onClick={handleGenerateClassBills}
+                disabled={!createForm.academic_year_id || !createClassId || !createForm.fee_type_id}
+              >
+                <Zap className="w-3.5 h-3.5 mr-1" /> Generate for Class
+              </Button>
+            ) : (
+              <Button
+                onClick={handleCreateBill}
+                disabled={!createForm.student_id || !createForm.academic_year_id || !createForm.fee_type_id || !createForm.total_amount}
+              >
+                <FilePlus className="w-3.5 h-3.5 mr-1" /> Create Bill
+              </Button>
+            )}
           </Div>
         </FormCard>
       )}

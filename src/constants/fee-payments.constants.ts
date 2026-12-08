@@ -3,7 +3,7 @@ export type PaymentsTab = 'student' | 'monthly' | 'create' | 'structure' | 'rece
 export const FEE_PAYMENTS_TABS: { value: PaymentsTab; label: string }[] = [
   { value: 'student',   label: 'Student Payment' },
   { value: 'monthly',   label: 'Monthly Payment' },
-  { value: 'create',    label: 'Create Bill' },
+  { value: 'create',    label: 'Create / Generate Bills' },
   { value: 'structure', label: 'Structure View' },
   { value: 'receipt',   label: 'Demand Receipt' },
   { value: 'discount',  label: 'Bulk Discount' },

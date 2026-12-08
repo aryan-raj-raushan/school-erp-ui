@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useMemo } from "react";
 import { openExternal } from "@/lib/external-link";
-import { Download, FileText, Search } from "lucide-react";
+import { FileText, Printer, Search } from "lucide-react";
 import { useAdmitCard } from "@/hooks/exam/useExamSittingAndAdmit";
 import { useAdmitCardSelectors } from "@/hooks/exam/useAdmitCardSelectors";
 import { useAcademicClassSection } from "@/hooks/useAcademicClassSection";
@@ -19,6 +19,9 @@ import {
   MobileSelectField,
 } from "@/components/ui";
 import { ADMIT_CARD_PAGE } from "@/constants/exam.constants";
+import { AdmitCardBulkActions } from "@/components/exam/AdmitCardBulkActions";
+import { formatClock } from "@/components/exam/AdmitCardDocument";
+import { formatDate } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 // ── Admit Card Preview ────────────────────────────────────────────────────────
@@ -49,8 +52,8 @@ function AdmitCardPreview({
           {data.exam.name}
         </P>
         <P color="muted" className="text-xs">
-          {data.exam.term} &nbsp;|&nbsp; {data.exam.startDate} –{" "}
-          {data.exam.endDate}
+          {data.exam.term} &nbsp;|&nbsp; {formatDate(data.exam.startDate)} –{" "}
+          {formatDate(data.exam.endDate)}
         </P>
       </Div>
 
@@ -89,7 +92,7 @@ function AdmitCardPreview({
             <li key={i} className="rounded-xl border border-border p-3 text-xs">
               <P className="text-sm font-semibold text-foreground">{s.subjectName}</P>
               <P className="mt-0.5 text-muted-foreground">
-                {s.examDate} · {s.startTime} – {s.endTime}
+                {formatDate(s.examDate)} · {formatClock(s.startTime)} – {formatClock(s.endTime)}
               </P>
               <P className="text-muted-foreground">
                 Max {s.examMarks} · Pass {s.passingMarks}
@@ -126,11 +129,11 @@ function AdmitCardPreview({
                   <td className="px-3 py-2 font-medium text-foreground">
                     {s.subjectName}
                   </td>
-                  <td className="px-3 py-2 text-muted-foreground">
-                    {s.examDate}
+                  <td className="px-3 py-2 whitespace-nowrap text-muted-foreground">
+                    {formatDate(s.examDate)}
                   </td>
-                  <td className="px-3 py-2 text-muted-foreground">
-                    {s.startTime} – {s.endTime}
+                  <td className="px-3 py-2 whitespace-nowrap text-muted-foreground">
+                    {formatClock(s.startTime)} – {formatClock(s.endTime)}
                   </td>
                   <td className="px-3 py-2 text-muted-foreground">
                     {s.examMarks}
@@ -409,9 +412,17 @@ function AdmitCardContent() {
                 variant="outline"
                 onClick={() => void openExternal(getPdfUrl())}
               >
-                <Download size={14} /> {ADMIT_CARD_PAGE.buttons.download}
+                <Printer size={14} /> {ADMIT_CARD_PAGE.buttons.download}
               </Button>
             )}
+
+            <AdmitCardBulkActions
+              examName={deduplicatedExams.find((e) => e.id === examId)?.exam_name ?? "exam"}
+              exam_id={examId}
+              academic_year_id={selectedAcademicYearId}
+              class_id={classId}
+              section_id={sectionId}
+            />
           </Div>
         </Div>
 

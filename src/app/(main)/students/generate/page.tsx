@@ -120,7 +120,7 @@ function GenerateDesktop() {
     const name =
       cardMode === "student"
         ? `${idCardData?.first_name ?? "student"}-id-card`
-        : `${pickupCardData?.student?.first_name ?? "student"}-pickup-card`;
+        : `${pickupCardData?.student?.first_name ?? "student"}-gate-pass-card`;
     try {
       if (!(await exportCardAsPng(printRef.current, name))) toast.error("Could not create the card image");
     } catch {
@@ -165,7 +165,7 @@ function GenerateDesktop() {
               .join("-"),
           };
         }),
-        `${bulkScopeLabel}-${cardMode === "student" ? "id-cards" : "pickup-cards"}`,
+        `${bulkScopeLabel}-${cardMode === "student" ? "id-cards" : "gate-pass-cards"}`,
         (done, total) => setBulkProgress({ done, total }),
       );
       toast.success(`${count} cards downloaded as a ZIP file`);
@@ -353,7 +353,7 @@ function GenerateDesktop() {
               {savedTemplate ? (
                 <>
                   This school uses <Span className="font-semibold">{templateLabel(savedTemplate)}</Span> for{" "}
-                  {cardMode === "student" ? "ID cards" : "pickup cards"}. Want to change it?
+                  {cardMode === "student" ? "ID cards" : "gate pass cards"}. Want to change it?
                 </>
               ) : (
                 <>No template saved for this school yet — the one you pick is remembered for every card.</>
@@ -476,7 +476,7 @@ function GenerateDesktop() {
       >
         <Div className="px-4 py-4">
           <P color="muted" className="text-xs mb-3">
-            Pick a design for the {cardMode === "student" ? "Student ID Card" : "Pickup Card"}. Previews use sample data.
+            Pick a design for the {cardMode === "student" ? "Student ID Card" : "Gate Pass Card"}. Previews use sample data.
           </P>
           <Div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {CARD_TEMPLATES.map((t) => (

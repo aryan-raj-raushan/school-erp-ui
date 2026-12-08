@@ -1,3 +1,4 @@
+import { PERMISSIONS } from '@/constants/permissions.registry';
 import {
   UserPlus,
   UserCog,
@@ -42,11 +43,11 @@ export const DASH_CHART_COLORS = [
 ];
 
 export const SCHOOL_ADMIN_ACTIONS: DashAction[] = [
-  { label: 'Add student', icon: UserPlus, href: '/students/create-new', accent: 'violet' },
-  { label: 'Attendance', icon: ClipboardCheck, href: '/attendance/students', accent: 'emerald' },
-  { label: 'Collect fee', icon: Receipt, href: '/fees/payments', accent: 'amber' },
-  { label: 'Leave', icon: CalendarOff, href: '/leave/applications', accent: 'rose' },
-  { label: 'Add staff', icon: UserCog, href: ROUTES.staffNew, accent: 'blue' },
+  { label: 'Add student', icon: UserPlus, href: '/students/create-new', accent: 'violet', permission: PERMISSIONS.students.create },
+  { label: 'Attendance', icon: ClipboardCheck, href: '/attendance/students', accent: 'emerald', permission: PERMISSIONS.attendance.view },
+  { label: 'Collect fee', icon: Receipt, href: '/fees/payments', accent: 'amber', permission: PERMISSIONS.fees.create },
+  { label: 'Leave', icon: CalendarOff, href: '/leave/applications', accent: 'rose', permission: PERMISSIONS.leave.approve },
+  { label: 'Add staff', icon: UserCog, href: ROUTES.staffNew, accent: 'blue', permission: PERMISSIONS.staff.create },
   { label: 'Holidays', icon: Megaphone, href: '/school/holidays-events', accent: 'pink' },
 ];
 

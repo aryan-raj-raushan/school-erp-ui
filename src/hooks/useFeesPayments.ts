@@ -53,6 +53,7 @@ export function useFeesPayments() {
     student_id: '', academic_year_id: '', fee_type_id: '',
     total_amount: '', bill_month: '', due_date: '', fee_plan_id: '',
   });
+  const [createScope, setCreateScope] = useState<'student' | 'class'>('student');
   const [createClassId, setCreateClassId] = useState('');
 
   // ─── Structure view tab ──────────────────────────────────────────────────────
@@ -480,6 +481,18 @@ export function useFeesPayments() {
     setCreateClassId('');
   };
 
+  /** Class-wide bills take their amount from the class fee structure, so only the plan/type/month are needed. */
+  const handleGenerateClassBills = async () => {
+    await generateClassBills({
+      academic_year_id: createForm.academic_year_id,
+      class_id: createClassId,
+      fee_plan_id: createForm.fee_plan_id || regularPlanId,
+      fee_type_id: createForm.fee_type_id,
+      bill_month: createForm.bill_month || undefined,
+      due_date: createForm.due_date || undefined,
+    });
+  };
+
   const handleBulkDiscount = async () => {
     await applyBulkDiscount({
       academic_year_id: discountForm.academic_year_id,
@@ -520,6 +533,7 @@ export function useFeesPayments() {
     payingDue, setPayingDue,
     // Create tab state
     createForm, setCreateForm,
+    createScope, setCreateScope,
     createClassId, setCreateClassId,
     // Structure view tab state
     structFilter, setStructFilter,
@@ -536,7 +550,7 @@ export function useFeesPayments() {
     handleSessionChange, handleClassChange, handleStudentChange,
     handleCreateSessionChange, handleCreateClassChange,
     // Submit handlers
-    handlePayBill, handleAddFee, handleMonthlyPay, handleCreateBill,
+    handlePayBill, handleAddFee, handleMonthlyPay, handleCreateBill, handleGenerateClassBills,
     handleBulkDiscount, handleBulkExtra,
     // Student payment — class-based
     classStudents, loadingClassStudents, fetchClassStudents,
@@ -559,7 +573,7 @@ export function useFeesPayments() {
     // Derived
     regularPlanId, classFeeTypes,
     // Create payment
-    createManualBill, generateClassBills,
+    createManualBill,
     // Monthly dues
     monthlyDues, loadingMonthlyDues, fetchMonthlyDues,
     // Structure view

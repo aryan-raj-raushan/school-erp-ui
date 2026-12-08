@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { AuthService, type OtpChannel } from '@/services/auth.service';
+import { AuthService, type OtpChannel, type OtpPurpose } from '@/services/auth.service';
 import { errorMessage } from '@/lib/api-error';
 
 type OtpStatus = 'idle' | 'sent' | 'verified';
@@ -12,7 +12,7 @@ interface OtpTarget {
   email?: string;
 }
 
-export function useOtpVerification(channel: OtpChannel, target: OtpTarget) {
+export function useOtpVerification(channel: OtpChannel, target: OtpTarget, purpose: OtpPurpose = 'SIGNUP') {
   const targetKey = channel === 'PHONE' ? `${target.dial_code}${target.phone_number}` : (target.email ?? '').toLowerCase();
   const [verifiedFor, setVerifiedFor] = useState<string | null>(null);
   const [sentFor, setSentFor] = useState<string | null>(null);
@@ -36,12 +36,12 @@ export function useOtpVerification(channel: OtpChannel, target: OtpTarget) {
   const payload = useCallback(
     () => ({
       channel,
-      purpose: 'SIGNUP' as const,
+      purpose,
       ...(channel === 'PHONE'
         ? { dial_code: target.dial_code, phone_number: target.phone_number }
         : { email: target.email?.trim().toLowerCase() }),
     }),
-    [channel, target.dial_code, target.phone_number, target.email],
+    [channel, purpose, target.dial_code, target.phone_number, target.email],
   );
 
   const send = useCallback(async () => {

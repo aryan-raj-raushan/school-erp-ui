@@ -177,7 +177,8 @@ export const SCHOOL_NAV_MAIN: NavItemConfig[] = [
       { title: "Admission Enquiries", url: "/admissions", permissions: [PERMISSIONS.admissions.view] },
       { title: "Add Enquiry", url: "/admissions/create-new", permissions: [PERMISSIONS.admissions.create], hidden: true },
       { title: "Today's Follow-ups", url: "/admissions/follow-up", permissions: [PERMISSIONS.admissions.view] },
-      { title: "ID / Pick-Up Cards", url: "/students/generate", permissions: [PERMISSIONS.students.view] },
+      { title: "Enquiry Sources", url: "/admissions/source", permissions: [PERMISSIONS.admissions.view] },
+      { title: "ID / Gate Pass Cards", url: "/students/generate", permissions: [PERMISSIONS.students.view] },
     ],
   },
   {
@@ -239,6 +240,7 @@ export const SCHOOL_NAV_MAIN: NavItemConfig[] = [
       { title: "Exam List", url: "/exam/exams", permissions: [PERMISSIONS.exams.view] },
       { title: "Exam Schedule", url: "/exam/schedule", permissions: [PERMISSIONS.exams.view] },
       { title: "Exam Attendance", url: "/exam/attendance", permissions: [PERMISSIONS.exams.view] },
+      { title: "Exam Rooms", url: "/exam/hall-details", permissions: [PERMISSIONS.exams.view] },
       { title: "Sitting Plan", url: "/exam/sitting-plan", permissions: [PERMISSIONS.exams.view] },
       { title: "Marks Entry", url: "/result/marks", permissions: [PERMISSIONS.exams.create] },
       { title: "Report Cards", url: "/result/report-cards", permissions: [PERMISSIONS.exams.view] },
@@ -260,6 +262,7 @@ export const SCHOOL_NAV_MAIN: NavItemConfig[] = [
     ],
     items: [
       { title: "Fee Payments", url: "/fees/payments", permissions: [PERMISSIONS.fees.view] },
+      { title: "Fee Types & Structure", url: "/fees/setup", permissions: [PERMISSIONS.fees.view] },
       { title: "Online Payments & Reminders", url: "/fees/online", permissions: [PERMISSIONS.fees.view] },
       { title: "Ledger", url: "/finance/ledger", permissions: [PERMISSIONS.finance.view] },
       { title: "Salary & Payroll", url: "/hr/salary", permissions: [PERMISSIONS.salary.view] },

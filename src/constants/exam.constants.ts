@@ -402,7 +402,7 @@ export const ADMIT_CARD_PAGE = {
   pageHeading: { title: 'Student Admit Cards', subtitle: 'Generate and download admit cards' },
   buttons: {
     generate: 'Generate',
-    download: 'Download PDF',
+    download: 'Print / Save PDF',
     back: 'Back',
   },
   labels: {

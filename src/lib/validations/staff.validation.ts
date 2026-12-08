@@ -5,9 +5,15 @@ import {
   indianPhoneSchema,
   dialCodeSchema,
   optionalEmailSchema,
+  optionalAadhaarSchema,
 } from './common.validation';
+import { REGEX } from '@/constants/regex.constants';
 import { SALUTATIONS } from '@/constants/person.constants';
 import { strongPasswordRegex } from './auth.validation';
+
+function optionalPattern(pattern: RegExp, message: string) {
+  return z.string().regex(pattern, message).optional().or(z.literal(''));
+}
 
 export const staffBaseSchema = z.object({
   salutation: z.enum(SALUTATIONS).optional().or(z.literal('')),
@@ -28,6 +34,16 @@ export const staffBaseSchema = z.object({
   address: z.string().optional(),
   permanent_address: z.string().optional(),
   city: z.string().max(100).optional(),
+  state: z.string().max(100).optional(),
+  pincode: optionalPattern(REGEX.pincodeIn, 'Enter a valid 6-digit pincode'),
+  bank_account_holder: z.string().max(150).optional(),
+  bank_name: z.string().max(150).optional(),
+  bank_account_number: optionalPattern(REGEX.bankAccountNo, 'Account number must be 9 to 18 digits'),
+  bank_ifsc: optionalPattern(REGEX.ifsc, 'Invalid IFSC code (e.g. SBIN0001234)'),
+  aadhaar_number: optionalAadhaarSchema,
+  pan_number: optionalPattern(REGEX.pan, 'Invalid PAN (e.g. ABCDE1234F)'),
+  aadhaar_document_url: z.string().optional(),
+  pan_document_url: z.string().optional(),
   joining_date: z.string().optional(),
   employee_code: z.string().max(50).optional(),
   // Picker value only — the id of the selected row in the /roles list (system or

@@ -4,9 +4,14 @@ import * as React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Div } from "./layout";
-import { P } from "./typography";
 
 const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** Year dropdown range when no min/max is given — wide enough for dates of birth. */
+const YEARS_BACK = 80;
+const YEARS_AHEAD = 10;
+const captionSelect =
+  "h-7 cursor-pointer rounded-md border border-border bg-transparent px-1.5 text-sm font-medium text-foreground outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50";
 
 function isSameDay(a?: Date, b?: Date) {
   if (!a || !b) return false;
@@ -48,6 +53,9 @@ export function Calendar({ selected, onSelect, minDate, maxDate, className }: Ca
   const firstWeekday = new Date(year, month, 1).getDay();
   const totalDays = new Date(year, month + 1, 0).getDate();
   const today = startOfDay(new Date());
+  const firstYear = Math.min(minDate?.getFullYear() ?? today.getFullYear() - YEARS_BACK, year);
+  const lastYear = Math.max(maxDate?.getFullYear() ?? today.getFullYear() + YEARS_AHEAD, year);
+  const years = Array.from({ length: lastYear - firstYear + 1 }, (_, i) => lastYear - i);
 
   const cells: (Date | null)[] = [
     ...Array.from({ length: firstWeekday }, () => null),
@@ -79,9 +87,32 @@ export function Calendar({ selected, onSelect, minDate, maxDate, className }: Ca
         >
           <ChevronLeft size={15} />
         </button>
-        <P weight="medium" color="default" className="text-sm">
-          {viewDate.toLocaleDateString("en-IN", { month: "long", year: "numeric" })}
-        </P>
+        <Div type="row" align="center" gap="xs">
+          <select
+            aria-label="Month"
+            value={month}
+            onChange={(e) => setViewDate(new Date(year, Number(e.target.value), 1))}
+            className={captionSelect}
+          >
+            {MONTHS.map((name, index) => (
+              <option key={name} value={index}>
+                {name}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Year"
+            value={year}
+            onChange={(e) => setViewDate(new Date(Number(e.target.value), month, 1))}
+            className={captionSelect}
+          >
+            {years.map((y) => (
+              <option key={y} value={y}>
+                {y}
+              </option>
+            ))}
+          </select>
+        </Div>
         <button
           type="button"
           onClick={goNextMonth}

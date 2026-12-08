@@ -1,7 +1,7 @@
 "use client";
 
 import type { UseFormReturn } from "react-hook-form";
-import { Briefcase, History, KeyRound, MapPin, User } from "lucide-react";
+import { Briefcase, History, KeyRound, Landmark, MapPin, User } from "lucide-react";
 import {
   ControlledChoiceChips,
   ControlledSelectField,
@@ -19,6 +19,8 @@ import { useMultiStepForm, type FormStep } from "@/hooks/useMultiStepForm";
 import type { StaffFormValues } from "@/lib/validations/staff.validation";
 import { BLOOD_GROUPS, SALUTATION_OPTIONS } from "@/constants";
 import type { Staff } from "@/types";
+import type { StaffDocumentKind } from "@/hooks/useStaffDetail";
+import { StaffDocumentField } from "./StaffDocumentField";
 
 const GENDER_OPTIONS = [
   { value: "MALE", label: "Male" },
@@ -36,7 +38,7 @@ const BASE_STEPS: ReadonlyArray<FormStep<StaffFormValues>> = [
     id: "contact",
     label: "Contact",
     fields: [
-      "dial_code", "phone_number", "email", "city", "address",
+      "dial_code", "phone_number", "email", "address", "pincode", "city", "state",
       "permanent_address", "father_name", "husband_name",
     ],
   },
@@ -51,6 +53,11 @@ const BASE_STEPS: ReadonlyArray<FormStep<StaffFormValues>> = [
     id: "experience",
     label: "Experience",
     fields: ["previous_employer", "previous_role", "total_experience"],
+  },
+  {
+    id: "bank",
+    label: "Bank & IDs",
+    fields: ["bank_account_holder", "bank_name", "bank_account_number", "bank_ifsc", "aadhaar_number", "pan_number"],
   },
 ];
 
@@ -72,6 +79,12 @@ export interface StaffMobileFormProps {
   managers: ReadonlyArray<Pick<Staff, "id" | "first_name" | "last_name">>;
   currentStaffId?: string;
   banner?: React.ReactNode;
+  pincodeLookup: { isLooking: boolean; lookupError?: string };
+  documents: {
+    pending: Partial<Record<StaffDocumentKind, File>>;
+    uploading: StaffDocumentKind | null;
+    onSelect: (kind: StaffDocumentKind, file: File) => Promise<void>;
+  };
 }
 
 export function StaffMobileForm({
@@ -86,6 +99,8 @@ export function StaffMobileForm({
   managers,
   currentStaffId,
   banner,
+  pincodeLookup,
+  documents,
 }: StaffMobileFormProps) {
   const { control, register, watch, formState } = form;
   const errors = formState.errors;
@@ -203,12 +218,21 @@ export function StaffMobileForm({
             placeholder="House no., street, area"
             {...register("address")}
           />
+          <MobileTextField
+            label="Pincode"
+            inputMode="numeric"
+            maxLength={6}
+            placeholder="411001"
+            error={errors.pincode?.message ?? pincodeLookup.lookupError}
+            {...register("pincode")}
+          />
+          <MobileTextField label="City" placeholder={pincodeLookup.isLooking ? "Looking up…" : undefined} {...register("city")} />
+          <MobileTextField label="State" placeholder={pincodeLookup.isLooking ? "Looking up…" : undefined} {...register("state")} />
           <MobileTextArea
             label="Permanent address"
             placeholder="Same as current if unchanged"
             {...register("permanent_address")}
           />
-          <MobileTextField label="City" {...register("city")} />
         </FormGroup>
         <FormGroup title="Family">
           <MobileTextField label="Father's name" {...register("father_name")} />
@@ -268,6 +292,64 @@ export function StaffMobileForm({
             label="Total experience"
             placeholder="e.g. 5 years"
             {...register("total_experience")}
+          />
+        </FormGroup>
+      </StepPanel>
+
+      <StepPanel id="bank">
+        <StepHeader
+          icon={<Landmark size={22} />}
+          title="Bank & identity"
+          description="Used for payroll and records."
+        />
+        <FormGroup title="Bank account">
+          <MobileTextField label="Account holder name" error={errors.bank_account_holder?.message} {...register("bank_account_holder")} />
+          <MobileTextField label="Bank name" error={errors.bank_name?.message} {...register("bank_name")} />
+          <MobileTextField
+            label="Account number"
+            inputMode="numeric"
+            maxLength={18}
+            error={errors.bank_account_number?.message}
+            {...register("bank_account_number")}
+          />
+          <MobileTextField
+            label="IFSC code"
+            maxLength={11}
+            autoCapitalize="characters"
+            placeholder="SBIN0001234"
+            error={errors.bank_ifsc?.message}
+            {...register("bank_ifsc", { setValueAs: (v?: string) => (v ?? "").toUpperCase() })}
+          />
+        </FormGroup>
+        <FormGroup title="Identity documents">
+          <MobileTextField
+            label="Aadhaar number"
+            inputMode="numeric"
+            maxLength={12}
+            error={errors.aadhaar_number?.message}
+            {...register("aadhaar_number")}
+          />
+          <StaffDocumentField
+            label="Aadhaar card"
+            url={watch("aadhaar_document_url")}
+            pendingFile={documents.pending.aadhaar}
+            isUploading={documents.uploading === "aadhaar"}
+            onSelect={(file) => void documents.onSelect("aadhaar", file)}
+          />
+          <MobileTextField
+            label="PAN number"
+            maxLength={10}
+            autoCapitalize="characters"
+            placeholder="ABCDE1234F"
+            error={errors.pan_number?.message}
+            {...register("pan_number", { setValueAs: (v?: string) => (v ?? "").toUpperCase() })}
+          />
+          <StaffDocumentField
+            label="PAN card"
+            url={watch("pan_document_url")}
+            pendingFile={documents.pending.pan}
+            isUploading={documents.uploading === "pan"}
+            onSelect={(file) => void documents.onSelect("pan", file)}
           />
         </FormGroup>
       </StepPanel>

@@ -1,3 +1,4 @@
+import type { AppPermission } from '@/constants/permissions.registry';
 import type { LucideIcon } from 'lucide-react';
 
 export type DashAccent =
@@ -27,6 +28,8 @@ export interface DashAction {
   icon: LucideIcon;
   href: string;
   accent: DashAccent;
+  /** Hide the action from users without this permission. */
+  permission?: AppPermission;
 }
 
 export interface DashAgendaItem {

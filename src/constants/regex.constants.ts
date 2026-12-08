@@ -19,4 +19,10 @@ export const REGEX = {
   personName: /^[A-Za-z][A-Za-z .'-]*$/,
   /** Backend-enforced Indian pincode: 6 digits, not starting with 0 */
   pincodeIn: /^[1-9][0-9]{5}$/,
+  /** Backend-enforced PAN, e.g. ABCDE1234F */
+  pan: /^[A-Z]{5}[0-9]{4}[A-Z]$/,
+  /** Backend-enforced IFSC, e.g. SBIN0001234 */
+  ifsc: /^[A-Z]{4}0[A-Z0-9]{6}$/,
+  /** Backend-enforced bank account number: 9 to 18 digits */
+  bankAccountNo: /^\d{9,18}$/,
 } as const;

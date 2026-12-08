@@ -2,6 +2,15 @@ import { create } from 'zustand';
 
 export type ThemeMode = 'light' | 'dark';
 export type TemplateId = 'amber' | 'ocean' | 'forest' | 'violet' | 'custom';
+export type TextSize = 'sm' | 'md' | 'lg' | 'xl';
+
+/** Root font-size per option — every rem-based size in the app scales with it. */
+export const TEXT_SIZE_OPTIONS: { id: TextSize; label: string; percent: number }[] = [
+  { id: 'sm', label: 'Small', percent: 87.5 },
+  { id: 'md', label: 'Default', percent: 100 },
+  { id: 'lg', label: 'Large', percent: 112.5 },
+  { id: 'xl', label: 'Extra large', percent: 125 },
+];
 
 export interface ThemeOption {
   id: Exclude<TemplateId, 'custom'>;
@@ -106,7 +115,20 @@ function applyTheme(mode: ThemeMode, templateId: TemplateId, customColor?: strin
   if (customColor) localStorage.setItem('theme-custom-color', customColor);
 }
 
+function applyTextSize(size: TextSize) {
+  if (typeof document === 'undefined') return;
+  const option = TEXT_SIZE_OPTIONS.find((o) => o.id === size) ?? TEXT_SIZE_OPTIONS[1];
+  document.documentElement.style.fontSize = option.percent === 100 ? '' : `${option.percent}%`;
+  localStorage.setItem('theme-text-size', option.id);
+}
+
 /* ─── Persistence helpers ─────────────────────────────────────────────── */
+
+function readStoredTextSize(): TextSize {
+  if (typeof localStorage === 'undefined') return 'md';
+  const v = localStorage.getItem('theme-text-size') as TextSize;
+  return TEXT_SIZE_OPTIONS.some((o) => o.id === v) ? v : 'md';
+}
 
 function readStoredMode(): ThemeMode {
   if (typeof localStorage === 'undefined') return 'light';
@@ -131,7 +153,9 @@ interface ThemeState {
   mode: ThemeMode;
   templateId: TemplateId;
   customColor: string | undefined;
+  textSize: TextSize;
   setMode: (mode: ThemeMode) => void;
+  setTextSize: (size: TextSize) => void;
   toggleMode: () => void;
   setTemplate: (id: TemplateId) => void;
   setCustomColor: (hex: string) => void;
@@ -141,6 +165,12 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
   mode: 'light',
   templateId: 'amber',
   customColor: undefined,
+  textSize: 'md',
+
+  setTextSize: (textSize) => {
+    applyTextSize(textSize);
+    set({ textSize });
+  },
 
   setMode: (mode) => {
     set((s) => { applyTheme(mode, s.templateId, s.customColor); return { mode }; });
@@ -173,6 +203,8 @@ export function initTheme() {
   const mode = readStoredMode();
   const templateId = readStoredTemplate();
   const customColor = readStoredCustomColor();
+  const textSize = readStoredTextSize();
   applyTheme(mode, templateId, customColor);
-  useThemeStore.setState({ mode, templateId, customColor });
+  applyTextSize(textSize);
+  useThemeStore.setState({ mode, templateId, customColor, textSize });
 }

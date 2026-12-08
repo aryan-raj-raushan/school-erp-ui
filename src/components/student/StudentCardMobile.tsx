@@ -25,7 +25,7 @@ import { haptic } from "@/lib/haptics";
 
 const MODE_OPTIONS: ReadonlyArray<SegmentOption<CardMode>> = [
   { value: "student", label: "ID card" },
-  { value: "pickup", label: "Pick-up card" },
+  { value: "pickup", label: "Gate pass card" },
 ];
 
 export function StudentCardMobile() {

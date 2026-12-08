@@ -1,12 +1,13 @@
 "use client";
 
 import { HexColorPicker, HexColorInput } from "react-colorful";
-import { Check, Moon, Sun } from "lucide-react";
+import { Check, Moon, Sun, Type } from "lucide-react";
 import {
   useThemeStore,
   THEME_OPTIONS,
   THEME_PALETTE,
   THEME_FALLBACK_COLOR,
+  TEXT_SIZE_OPTIONS,
   isLightColor,
   type TemplateId,
 } from "@/store/theme.store";
@@ -24,6 +25,8 @@ export default function AppearancePage() {
     setTemplate,
     setCustomColor,
     setMode,
+    textSize,
+    setTextSize,
   } = useThemeStore();
 
   const isCustom = templateId === "custom";
@@ -64,6 +67,28 @@ export default function AppearancePage() {
                 <Moon size={15} />
                 Dark
               </Button>
+            </Div>
+          </Div>
+
+          {/* Text size */}
+          <Div variant="glass" padding="p-5" type="col" gap="md">
+            <Div type="col" gap="xs">
+              <H2>Text Size</H2>
+              <P>Make text and controls larger or smaller across the app. Saved on this device.</P>
+            </Div>
+            <Div type="row" gap="sm" className="flex-wrap">
+              {TEXT_SIZE_OPTIONS.map((option) => (
+                <Button
+                  key={option.id}
+                  variant={textSize === option.id ? "default" : "outline"}
+                  size="sm"
+                  aria-pressed={textSize === option.id}
+                  onClick={() => setTextSize(option.id)}
+                >
+                  <Type size={12 + TEXT_SIZE_OPTIONS.indexOf(option) * 2} />
+                  {option.label}
+                </Button>
+              ))}
             </Div>
           </Div>
 

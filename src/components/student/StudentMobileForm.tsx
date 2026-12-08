@@ -588,7 +588,7 @@ export function StudentMobileForm({
               />
             </FieldRow>
             <MobileTextField
-              label="Joining date"
+              label="Admission date"
               type="date"
               {...register("academic_info.joining_date")}
             />

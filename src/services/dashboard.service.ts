@@ -79,20 +79,22 @@ export interface AdminDashboard {
     absent: number;
     trend: AttendanceTrendRow[];
   };
+  /** Null when the signed-in user lacks fees.view. */
   fees: {
     totalBilled: number;
     totalCollected: number;
     totalPending: number;
     pendingCount: number;
     byStatus: FeeStatusRow[];
-  };
+  } | null;
   admissions: { byStatus: AdmissionStatusRow[] };
   students: { byGender: GenderRow[]; byClass: ClasswiseStudentRow[] };
   leave: { pending: { teacher: number; student: number } };
   events: { upcoming: UpcomingEvent[] };
   homework: { byStatus: HomeworkStatusRow[]; recent: RecentHomework[] };
   exams: { upcoming: UpcomingExam[] };
-  finance: { totalIncome: number; totalExpenses: number; pendingSalaryCount: number };
+  /** Null when the signed-in user lacks finance.view. */
+  finance: { totalIncome: number; totalExpenses: number; pendingSalaryCount: number } | null;
 }
 
 export interface TeacherDashboard {
