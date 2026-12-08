@@ -31,8 +31,6 @@ export function RouteGuard({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!isAuthenticated || pathname === ROUTES.unauthorized) return;
 
-    // A context switch (Super Admin entering or leaving a school) updates auth before its own
-    // navigation lands; checking the old page against the new context would bounce to /unauthorized.
     if (lastContext.current !== context) {
       lastContext.current = context;
       return;
