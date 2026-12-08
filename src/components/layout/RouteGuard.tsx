@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/auth.store';
 import { ROUTES } from '@/constants';
@@ -26,9 +26,17 @@ export function RouteGuard({ children }: { children: React.ReactNode }) {
   const user = useAuthStore((s) => s.user);
   const context = useAuthStore((s) => s.context);
   const permissions = useAuthStore((s) => s.permissions);
+  const lastContext = useRef(context);
 
   useEffect(() => {
     if (!isAuthenticated || pathname === ROUTES.unauthorized) return;
+
+    // A context switch (Super Admin entering or leaving a school) updates auth before its own
+    // navigation lands; checking the old page against the new context would bounce to /unauthorized.
+    if (lastContext.current !== context) {
+      lastContext.current = context;
+      return;
+    }
 
     if (context !== AuthContext.COMPANY && isCompanyOnlyPath(pathname)) {
       router.replace(ROUTES.unauthorized);
