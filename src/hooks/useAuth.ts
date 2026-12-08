@@ -17,6 +17,7 @@ import { TokenStorage } from '@/lib/api-gateway/token.storage';
 import { ImpersonationStorage } from '@/lib/impersonation.storage';
 import { useAuthStore } from '@/store/auth.store';
 import { useParentStore } from '@/store/parent.store';
+import { useSchoolBrandStore } from '@/store/school.store';
 import { PhoneVerificationStorage } from '@/lib/phone-verification.storage';
 
 const HOME_BY_CONTEXT: Record<AuthContext, string> = {
@@ -160,6 +161,7 @@ export function useAuth() {
     const origin = ImpersonationStorage.read();
     if (origin) {
       ImpersonationStorage.clear();
+      useSchoolBrandStore.getState().clearBrand();
       TokenStorage.save({ accessToken: origin.accessToken, refreshToken: origin.refreshToken }, origin.context);
       setAuth(origin.user, origin.context);
       setPermissions(origin.permissions);

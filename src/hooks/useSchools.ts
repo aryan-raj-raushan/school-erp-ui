@@ -19,6 +19,7 @@ import { AuthService } from '@/services/auth.service';
 import { AuthContext, TokenStorage } from '@/lib/api-gateway/token.storage';
 import { ImpersonationStorage } from '@/lib/impersonation.storage';
 import { useAuthStore } from '@/store/auth.store';
+import { useSchoolBrandStore } from '@/store/school.store';
 import { ROUTES } from '@/constants';
 import {
   createSchoolSchema,
@@ -226,6 +227,7 @@ export function useSchools(initialFilters: SchoolFilters = {}) {
 
       const result = await AuthService.switchSchool(school.id);
       const profile = await AuthService.getMe();
+      useSchoolBrandStore.getState().clearBrand();
       setAuth(profile, AuthContext.SCHOOL);
       setPermissions(profile.permissions ?? []);
       void result;
