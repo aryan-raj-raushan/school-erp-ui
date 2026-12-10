@@ -2,7 +2,11 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { PanelLeft, PanelRight, Search, LogOut } from "lucide-react";
+import Link from "next/link";
+import { PanelLeft, PanelRight, Search, LogOut, UserCircle } from "lucide-react";
+import { ROUTES } from "@/constants";
+import { AuthContext } from "@/types";
+import { useAuthStore } from "@/store/auth.store";
 import { useSidebar } from "@/components/ui/sidebar";
 import { useDashboardLayout } from "@/hooks";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -25,6 +29,7 @@ const SPRING = { type: "spring" as const, stiffness: 280, damping: 26, mass: 0.9
 export function AppHeader() {
   const { state, toggleSidebar } = useSidebar();
   const { userInfo, logout } = useDashboardLayout();
+  const isCompanyContext = useAuthStore((s) => s.context) === AuthContext.COMPANY;
   const [searchOpen, setSearchOpen] = useState(false);
   const isCollapsed = state === "collapsed";
 
@@ -163,6 +168,14 @@ export function AppHeader() {
               </Div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
+            {isCompanyContext && (
+              <DropdownMenuItem asChild>
+                <Link href={ROUTES.account}>
+                  <UserCircle size={14} />
+                  My profile
+                </Link>
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem onClick={logout}>
               <LogOut size={14} />
               Log out

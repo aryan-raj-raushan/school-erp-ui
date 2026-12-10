@@ -13,6 +13,7 @@ import {
   type SchoolAdminCredentials,
 } from '@/services/schools.service';
 import { BackupService } from '@/services/backup.service';
+import { SubscriptionsService } from '@/services/subscriptions.service';
 import { saveBlob } from '@/lib/save-blob';
 import type { IssuedCredential } from '@/components/shared/CredentialsDialog';
 import { AuthService } from '@/services/auth.service';
@@ -200,6 +201,16 @@ export function useSchools(initialFilters: SchoolFilters = {}) {
     }
   }
 
+  async function startFreeTrial(school: School) {
+    try {
+      await SubscriptionsService.startFreeTrial(school.id);
+      toast.success(`Free trial started for ${school.name}`);
+      await fetchSchools();
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to start the free trial');
+    }
+  }
+
   function deleteSchool(school: School) {
     setDeletingSchool(school);
   }
@@ -325,6 +336,7 @@ export function useSchools(initialFilters: SchoolFilters = {}) {
     deleteSchool,
     approveSchool: (school: School) => setApproval(school, 'APPROVED'),
     rejectSchool: (school: School) => setApproval(school, 'REJECTED'),
+    startFreeTrial,
     loginAsSchool,
     resetAdminPassword,
     downloadBackup,

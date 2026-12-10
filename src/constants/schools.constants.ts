@@ -12,8 +12,12 @@ export const SCHOOLS_PAGE = {
     board: 'Board',
     city: 'City',
     status: 'Status',
+    subscription: 'Subscription',
     created: 'Onboarded',
   },
+  noSubscription: 'None',
+  startTrialAction: 'Start free trial',
+  startTrialConfirm: (school: string) => `Start a 7-day free trial for ${school}?`,
   status: {
     active: 'Active',
     inactive: 'Inactive',

@@ -3,23 +3,21 @@
 import * as React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Div } from "./layout";
 
 const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-/** Year dropdown range when no min/max is given — wide enough for dates of birth. */
-const YEARS_BACK = 80;
-const YEARS_AHEAD = 10;
-const captionSelect =
-  "h-7 cursor-pointer rounded-md border border-border bg-transparent px-1.5 text-sm font-medium text-foreground outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50";
+const MONTH_NAMES = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+const YEARS_PER_PAGE = 12;
+const GRID_CELLS = 42;
+
+type CalendarView = "days" | "months" | "years";
 
 function isSameDay(a?: Date, b?: Date) {
   if (!a || !b) return false;
-  return (
-    a.getFullYear() === b.getFullYear() &&
-    a.getMonth() === b.getMonth() &&
-    a.getDate() === b.getDate()
-  );
+  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 }
 
 function startOfDay(d: Date) {
@@ -34,130 +32,183 @@ export interface CalendarProps {
   className?: string;
 }
 
+const navButton =
+  "flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-30";
+
 /**
- * Simple, dependency-free single-month date grid — no react-day-picker,
- * just a controlled `selected`/`onSelect` pair so it drops into any form
- * or popover. Styled to match the rest of the design system (rounded-lg
- * surfaces, muted/primary states).
+ * Dependency-free date grid with day, month and year views. Controlled via
+ * `selected`/`onSelect` so it drops into any form, popover or sheet.
  */
 export function Calendar({ selected, onSelect, minDate, maxDate, className }: CalendarProps) {
   const [viewDate, setViewDate] = React.useState(() => selected ?? new Date());
-
-  React.useEffect(() => {
+  const [view, setView] = React.useState<CalendarView>("days");
+  const selectedTime = selected?.getTime();
+  const [syncedTime, setSyncedTime] = React.useState(selectedTime);
+  if (selectedTime !== syncedTime) {
+    setSyncedTime(selectedTime);
     if (selected) setViewDate(selected);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selected ? selected.getTime() : undefined]);
+  }
 
   const year = viewDate.getFullYear();
   const month = viewDate.getMonth();
-  const firstWeekday = new Date(year, month, 1).getDay();
-  const totalDays = new Date(year, month + 1, 0).getDate();
   const today = startOfDay(new Date());
-  const firstYear = Math.min(minDate?.getFullYear() ?? today.getFullYear() - YEARS_BACK, year);
-  const lastYear = Math.max(maxDate?.getFullYear() ?? today.getFullYear() + YEARS_AHEAD, year);
-  const years = Array.from({ length: lastYear - firstYear + 1 }, (_, i) => lastYear - i);
+  const min = minDate ? startOfDay(minDate) : undefined;
+  const max = maxDate ? startOfDay(maxDate) : undefined;
 
-  const cells: (Date | null)[] = [
-    ...Array.from({ length: firstWeekday }, () => null),
-    ...Array.from({ length: totalDays }, (_, i) => new Date(year, month, i + 1)),
-  ];
+  const isDayDisabled = (date: Date) => (!!min && date < min) || (!!max && date > max);
+  const isMonthDisabled = (y: number, m: number) =>
+    (!!min && new Date(y, m + 1, 0) < min) || (!!max && new Date(y, m, 1) > max);
+  const isYearDisabled = (y: number) => (!!min && y < min.getFullYear()) || (!!max && y > max.getFullYear());
 
-  function goPrevMonth() {
-    setViewDate(new Date(year, month - 1, 1));
+  const firstWeekday = new Date(year, month, 1).getDay();
+  const days = Array.from({ length: GRID_CELLS }, (_, i) => new Date(year, month, i - firstWeekday + 1));
+  const pageStart = year - (year % YEARS_PER_PAGE);
+  const years = Array.from({ length: YEARS_PER_PAGE }, (_, i) => pageStart + i);
+
+  function shift(direction: 1 | -1) {
+    if (view === "days") setViewDate(new Date(year, month + direction, 1));
+    else if (view === "months") setViewDate(new Date(year + direction, month, 1));
+    else setViewDate(new Date(year + direction * YEARS_PER_PAGE, month, 1));
   }
 
-  function goNextMonth() {
-    setViewDate(new Date(year, month + 1, 1));
-  }
+  const canGoBack =
+    view === "days"
+      ? !isMonthDisabled(year, month - 1)
+      : view === "months"
+        ? !isYearDisabled(year - 1)
+        : !isYearDisabled(pageStart - 1);
+  const canGoForward =
+    view === "days"
+      ? !isMonthDisabled(year, month + 1)
+      : view === "months"
+        ? !isYearDisabled(year + 1)
+        : !isYearDisabled(pageStart + YEARS_PER_PAGE);
 
-  function isDisabled(date: Date) {
-    if (minDate && date < startOfDay(minDate)) return true;
-    if (maxDate && date > startOfDay(maxDate)) return true;
-    return false;
-  }
+  const caption =
+    view === "days"
+      ? `${MONTH_NAMES[month]} ${year}`
+      : view === "months"
+        ? String(year)
+        : `${pageStart} – ${pageStart + YEARS_PER_PAGE - 1}`;
 
   return (
-    <Div className={cn("w-64 select-none", className)}>
-      <Div type="row" align="center" justify="between" className="mb-2 px-1">
+    <div className={cn("w-[17.5rem] select-none", className)}>
+      <div className="mb-3 flex items-center justify-between gap-1">
+        <button type="button" onClick={() => shift(-1)} disabled={!canGoBack} className={navButton} aria-label="Previous">
+          <ChevronLeft size={16} />
+        </button>
         <button
           type="button"
-          onClick={goPrevMonth}
-          className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          aria-label="Previous month"
+          onClick={() => setView(view === "days" ? "months" : "years")}
+          disabled={view === "years"}
+          className="rounded-full px-3 py-1 text-sm font-semibold tracking-tight text-foreground transition-colors hover:bg-muted disabled:pointer-events-none"
         >
-          <ChevronLeft size={15} />
+          {caption}
         </button>
-        <Div type="row" align="center" gap="xs">
-          <select
-            aria-label="Month"
-            value={month}
-            onChange={(e) => setViewDate(new Date(year, Number(e.target.value), 1))}
-            className={captionSelect}
-          >
-            {MONTHS.map((name, index) => (
-              <option key={name} value={index}>
-                {name}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="Year"
-            value={year}
-            onChange={(e) => setViewDate(new Date(Number(e.target.value), month, 1))}
-            className={captionSelect}
-          >
-            {years.map((y) => (
-              <option key={y} value={y}>
-                {y}
-              </option>
-            ))}
-          </select>
-        </Div>
-        <button
-          type="button"
-          onClick={goNextMonth}
-          className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          aria-label="Next month"
-        >
-          <ChevronRight size={15} />
+        <button type="button" onClick={() => shift(1)} disabled={!canGoForward} className={navButton} aria-label="Next">
+          <ChevronRight size={16} />
         </button>
-      </Div>
-
-      <div className="grid grid-cols-7 gap-1 px-1">
-        {WEEKDAYS.map((day) => (
-          <span key={day} className="text-center text-xs font-medium text-muted-foreground">
-            {day}
-          </span>
-        ))}
       </div>
 
-      <div className="grid grid-cols-7 gap-1 px-1 pt-1">
-        {cells.map((date, index) => {
-          if (!date) return <div key={index} />;
-          const disabled = isDisabled(date);
-          const isSelected = isSameDay(date, selected);
-          const isToday = isSameDay(date, today);
-          return (
+      {view === "days" && (
+        <>
+          <div className="grid grid-cols-7">
+            {WEEKDAYS.map((day) => (
+              <span key={day} className="pb-1.5 text-center text-[11px] font-medium uppercase tracking-wide text-muted-foreground/80">
+                {day}
+              </span>
+            ))}
+          </div>
+          <div className="grid grid-cols-7 gap-y-0.5">
+            {days.map((date) => {
+              const outside = date.getMonth() !== month;
+              const disabled = isDayDisabled(date);
+              const isSelected = isSameDay(date, selected);
+              const isToday = isSameDay(date, today);
+              return (
+                <button
+                  key={date.toISOString()}
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => onSelect?.(date)}
+                  aria-pressed={isSelected}
+                  aria-current={isToday ? "date" : undefined}
+                  className={cn(
+                    "relative mx-auto flex h-9 w-9 items-center justify-center rounded-full text-sm tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+                    isSelected
+                      ? "bg-primary font-semibold text-primary-foreground shadow-sm"
+                      : cn("hover:bg-muted", outside ? "text-muted-foreground/45" : "text-foreground"),
+                    isToday && !isSelected && "font-semibold text-primary",
+                    disabled && "pointer-events-none opacity-25",
+                  )}
+                >
+                  {date.getDate()}
+                  {isToday && !isSelected && <span className="absolute bottom-1 h-1 w-1 rounded-full bg-primary" />}
+                </button>
+              );
+            })}
+          </div>
+          {!isDayDisabled(today) && (
+            <div className="mt-2 flex justify-end border-t border-border/50 pt-2">
+              <button
+                type="button"
+                onClick={() => onSelect?.(today)}
+                className="rounded-full px-3 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
+              >
+                Today
+              </button>
+            </div>
+          )}
+        </>
+      )}
+
+      {view === "months" && (
+        <div className="grid grid-cols-3 gap-2">
+          {MONTHS.map((name, index) => {
+            const isCurrent = selected?.getFullYear() === year && selected.getMonth() === index;
+            return (
+              <button
+                key={name}
+                type="button"
+                disabled={isMonthDisabled(year, index)}
+                onClick={() => {
+                  setViewDate(new Date(year, index, 1));
+                  setView("days");
+                }}
+                className={cn(
+                  "h-11 rounded-xl text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-30",
+                  isCurrent ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-muted",
+                )}
+              >
+                {name}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {view === "years" && (
+        <div className="grid grid-cols-3 gap-2">
+          {years.map((y) => (
             <button
-              key={date.toISOString()}
+              key={y}
               type="button"
-              disabled={disabled}
-              onClick={() => onSelect?.(date)}
+              disabled={isYearDisabled(y)}
+              onClick={() => {
+                setViewDate(new Date(y, month, 1));
+                setView("months");
+              }}
               className={cn(
-                "flex h-8 w-8 items-center justify-center rounded-md text-sm transition-colors",
-                isSelected
-                  ? "bg-primary text-primary-foreground font-medium"
-                  : isToday
-                    ? "border border-primary/50 text-foreground"
-                    : "text-foreground hover:bg-muted",
-                disabled && "pointer-events-none opacity-30",
+                "h-11 rounded-xl text-sm font-medium tabular-nums transition-colors disabled:pointer-events-none disabled:opacity-30",
+                selected?.getFullYear() === y ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-muted",
+                y === today.getFullYear() && selected?.getFullYear() !== y && "text-primary",
               )}
             >
-              {date.getDate()}
+              {y}
             </button>
-          );
-        })}
-      </div>
-    </Div>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

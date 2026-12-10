@@ -4,6 +4,7 @@ import {
   SUPER_ADMIN_NAV_MAIN,
   PLATFORM_ROLE_NAV_MAIN,
   SCHOOL_NAV_SECONDARY,
+  COMPANY_NAV_SECONDARY,
 } from '@/constants/layout/app-sidebar.constants';
 import type { NavItemConfig } from '@/types/layout/app-sidebar';
 
@@ -31,7 +32,7 @@ function matchesAny(pathname: string, urls: string[]): boolean {
   return urls.some((url) => pathname === url || pathname.startsWith(`${url}/`));
 }
 
-const COMPANY_NAVS = [SUPER_ADMIN_NAV_MAIN, PLATFORM_ROLE_NAV_MAIN];
+const COMPANY_NAVS = [SUPER_ADMIN_NAV_MAIN, PLATFORM_ROLE_NAV_MAIN, COMPANY_NAV_SECONDARY];
 
 export function isPathInNav(pathname: string, navMain: NavItemConfig[]): boolean {
   return matchesAny(pathname, navUrls(navMain));
@@ -89,7 +90,7 @@ export function isPathBlocked(
     return !!required?.length && !required.some((p) => permissions.includes(p));
   }
   const navMain = selectNavMain(user, context);
-  if (companyOnly && !isPathInNav(pathname, navMain)) return true;
+  if (companyOnly && !isPathInNav(pathname, [...navMain, ...COMPANY_NAV_SECONDARY])) return true;
   const required = getRequiredPermissionsForPath(pathname, navMain);
   return !!required?.length && !required.some((p) => permissions.includes(p));
 }

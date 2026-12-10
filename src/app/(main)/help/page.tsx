@@ -17,7 +17,7 @@ interface QuickHelpItem {
 }
 
 const PLATFORM_QUICK_HELP: QuickHelpItem[] = [
-  { title: "Approve a new school", description: "Open Schools, filter by awaiting approval and approve the registration.", href: "/schools", permission: PLATFORM_PERMISSIONS.schoolsManage },
+  { title: "Approve a new school", description: "Open Schools, filter by awaiting approval and approve the registration.", href: "/schools", permission: PLATFORM_PERMISSIONS.schoolsApprove },
   { title: "Log in as a school", description: "Use the row menu on Schools to open that school's panel and help them directly.", href: "/schools", permission: PLATFORM_PERMISSIONS.schoolsLoginAs },
   { title: "Assign or cancel a subscription", description: "Pick the school and plan; cancel from the row menu with a reason.", href: "/subscriptions", permission: PLATFORM_PERMISSIONS.subscriptionsManage },
   { title: "Check a school's subscription", description: "Filter Subscriptions by school or status to see trial, active and expired plans.", href: "/subscriptions", permission: PLATFORM_PERMISSIONS.subscriptions },

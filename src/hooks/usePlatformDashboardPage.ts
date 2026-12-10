@@ -47,7 +47,7 @@ async function loadCountsOnly(): Promise<PlatformDashboard> {
   return {
     generated_at: new Date().toISOString(),
     schools: { total, active: activeCount, inactive: Math.max(0, total - activeCount), pending_approval: 0, new_this_month: 0 },
-    subscriptions: { by_status: {}, active: subs.pagination.total, trial: 0, plan_mix: [], expiring_soon: [] },
+    subscriptions: { by_status: {}, active: subs.pagination.total, trial: 0, plan_mix: [], expiring_soon: [], expiring_count: 0 },
     invoices: { by_status: {}, overdue: overdue.pagination.total, outstanding_amount: 0, overdue_amount: 0 },
     payments: { pending_verification: 0, collected_this_month: 0, collected_last_month: 0, monthly: [] },
     recent_schools: [],
@@ -148,7 +148,7 @@ export function usePlatformDashboardPage() {
     ? [
         { key: 'overdue', label: 'Overdue invoices', detail: invoices?.overdue_amount ? `${fmtRupees(invoices.overdue_amount)} unpaid` : 'Past due date', count: overdue, href: '/invoices', tone: 'rose' },
         { key: 'verify', label: 'Payments to verify', detail: 'Manual payments awaiting review', count: payments?.pending_verification ?? 0, href: '/billing', tone: 'amber' },
-        { key: 'renewals', label: 'Renewals due', detail: 'Ending in the next 30 days', count: expiring.length, href: ROUTES.subscriptions, tone: 'sky' },
+        { key: 'renewals', label: 'Renewals due', detail: 'Ending in the next 30 days', count: subs?.expiring_count ?? expiring.length, href: ROUTES.subscriptions, tone: 'sky' },
         { key: 'approvals', label: 'Pending approval', detail: 'Schools waiting to be approved', count: schools.pending_approval, href: ROUTES.schools, tone: 'violet' },
       ]
     : [

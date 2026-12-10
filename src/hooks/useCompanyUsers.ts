@@ -10,8 +10,9 @@ import {
   type CreateCompanyUserPayload,
   type CompanyUser,
   type AssignedSchool,
+  type CompanyInviteDelivery,
 } from '@/services/company-users.service';
-import { SchoolsService } from '@/services/schools.service';
+import { SchoolsService, type SchoolOption } from '@/services/schools.service';
 import {
   createCompanyUserSchema,
   updateCompanyUserSchema,
@@ -21,7 +22,7 @@ import {
   type UpdateCompanyUserFormValues,
 } from '@/lib/validations/company-users.validation';
 import { CompanyRolesService, type CompanyRole } from '@/services/company-roles.service';
-import type { PaginationMeta, School } from '@/types';
+import type { PaginationMeta } from '@/types';
 import { confirmCreate } from '@/components/ui/confirm-dialog';
 import { errorMessage } from '@/lib/api-error';
 
@@ -34,11 +35,12 @@ export function useCompanyUsers(initialFilters: CompanyUserFilters = {}) {
 
   const [managingSchoolsFor, setManagingSchoolsFor] = useState<CompanyUser | null>(null);
   const [assignedSchools, setAssignedSchools] = useState<AssignedSchool[]>([]);
-  const [allSchools, setAllSchools] = useState<School[]>([]);
+  const [allSchools, setAllSchools] = useState<SchoolOption[]>([]);
   const [isSchoolsLoading, setIsSchoolsLoading] = useState(false);
 
   const [customRoles, setCustomRoles] = useState<CompanyRole[]>([]);
   const [editingUser, setEditingUser] = useState<CompanyUser | null>(null);
+  const [inviteLink, setInviteLink] = useState<{ name: string; url: string; reason?: string } | null>(null);
 
   const createForm = useForm<CreateCompanyUserFormValues>({
     mode: 'onTouched',
@@ -86,13 +88,14 @@ export function useCompanyUsers(initialFilters: CompanyUserFilters = {}) {
       first_name: values.first_name,
       ...(values.last_name && { last_name: values.last_name }),
       email: values.email,
-      password: values.password,
+      ...(values.password && { password: values.password }),
+      ...(values.phone_number && { dial_code: '+91', phone_number: values.phone_number }),
       ...roleFromChoice(values.role_choice),
     };
     try {
       if (!(await confirmCreate(`team member ${values.first_name}`))) return;
       const user = await CompanyUsersService.create(payload);
-      toast.success(`${user.first_name} created`);
+      reportInvite(user.first_name, user.invite, `${user.first_name} added`);
       await fetchUsers();
       setShowCreateModal(false);
       createForm.reset();
@@ -101,11 +104,31 @@ export function useCompanyUsers(initialFilters: CompanyUserFilters = {}) {
     }
   }
 
+  function reportInvite(name: string, invite: CompanyInviteDelivery, successMessage: string) {
+    if (invite.email_sent) {
+      toast.success(`${successMessage} — email sent`);
+    } else if (invite.invite_url) {
+      toast.success(successMessage);
+      setInviteLink({ name, url: invite.invite_url, reason: invite.error });
+    } else {
+      toast.success(`${successMessage} — welcome email not sent${invite.error ? ` (${invite.error})` : ''}`);
+    }
+  }
+
+  async function resendInvite(user: CompanyUser) {
+    try {
+      reportInvite(user.first_name, await CompanyUsersService.resendInvite(user.id), `Invite for ${user.first_name} renewed`);
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to resend the invite');
+    }
+  }
+
   function openEditModal(user: CompanyUser) {
     editForm.reset({
       first_name: user.first_name,
       last_name: user.last_name ?? '',
       email: user.email,
+      phone_number: user.phone_number ?? '',
       role_choice: choiceFromUser(user),
       is_active: user.is_active,
     });
@@ -124,6 +147,7 @@ export function useCompanyUsers(initialFilters: CompanyUserFilters = {}) {
         first_name: values.first_name,
         last_name: values.last_name || undefined,
         email: values.email,
+        ...(values.phone_number ? { dial_code: '+91', phone_number: values.phone_number } : {}),
         is_active: values.is_active,
         ...(editingUser.role === 'SUPER_ADMIN' ? {} : roleFromChoice(values.role_choice)),
       });
@@ -160,7 +184,7 @@ export function useCompanyUsers(initialFilters: CompanyUserFilters = {}) {
     try {
       const [schools, all] = await Promise.all([
         CompanyUsersService.listSchools(user.id),
-        allSchools.length ? Promise.resolve(allSchools) : SchoolsService.list({ limit: 100 }).then((r) => r.items),
+        allSchools.length ? Promise.resolve(allSchools) : SchoolsService.options(),
       ]);
       setAssignedSchools(schools);
       setAllSchools(all);
@@ -220,6 +244,9 @@ export function useCompanyUsers(initialFilters: CompanyUserFilters = {}) {
     isCreating: createForm.formState.isSubmitting,
     toggleActive,
     deleteUser,
+    resendInvite,
+    inviteLink,
+    closeInviteLink: () => setInviteLink(null),
     customRoles,
     loadCustomRoles,
     editingUser,

@@ -31,6 +31,8 @@ export const ENDPOINTS = {
   schools: {
     list: "/schools",
     options: "/schools/options",
+    statusLink: (id: string) => `/schools/${id}/status-link`,
+    publicStatus: (token: string) => `/public/school-status/${encodeURIComponent(token)}`,
     byId: (id: string) => `/schools/${id}`,
     deletionSummary: (id: string) => `/schools/${id}/deletion-summary`,
     admin: (id: string) => `/schools/${id}/admin`,
@@ -47,6 +49,13 @@ export const ENDPOINTS = {
     byId: (id: string) => `/company-users/${id}`,
     schools: (id: string) => `/company-users/${id}/schools`,
     schoolById: (id: string, schoolId: string) => `/company-users/${id}/schools/${schoolId}`,
+    invite: (id: string) => `/company-users/${id}/invite`,
+  },
+  companyAccount: {
+    me: "/company-account/me",
+    password: "/company-account/me/password",
+    invite: (token: string) => `/company-account/invite/${encodeURIComponent(token)}`,
+    acceptInvite: "/company-account/invite/accept",
   },
   companyRoles: {
     list: "/company-roles",
@@ -105,6 +114,9 @@ export const ENDPOINTS = {
     my: "/subscriptions/my",
     byId: (id: string) => `/subscriptions/${id}`,
     cancel: (id: string) => `/subscriptions/${id}/cancel`,
+    extend: (id: string) => `/subscriptions/${id}/extend`,
+    remind: (id: string) => `/subscriptions/${id}/remind`,
+    freeTrial: (schoolId: string) => `/subscriptions/free-trial/${schoolId}`,
     payments: (id: string) => `/subscriptions/${id}/payments`,
   },
   subscriptionPlans: {

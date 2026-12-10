@@ -1,12 +1,13 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { TEAM_PAGE, CREATE_TEAM_MEMBER_FORM } from '@/constants';
+import { TEAM_PAGE, CREATE_TEAM_MEMBER_FORM, TEAM_INVITE } from '@/constants';
+import { toast } from 'sonner';
 import { Role } from '@/types';
 import { useCompanyUsers } from '@/hooks/useCompanyUsers';
 import type { CompanyUser } from '@/services/company-users.service';
-import { Div, P, Button, Input, PageHeader, PageCol, FilterBar, DataTable, ResponsiveModalContainer, FormField, Badge, type ColumnDef, ResponsiveSelect, RowActions, MobileFormSheet, BottomSheet, MobileSelectField, Span, Tabs } from '@/components/ui';
-import { Building2, Pencil, Power, PowerOff, Trash2 } from 'lucide-react';
+import { Div, P, Button, Input, PageHeader, PageCol, FilterBar, DataTable, ResponsiveModalContainer, FormField, Badge, type ColumnDef, ResponsiveSelect, RowActions, MobileFormSheet, PhoneField, BottomSheet, MobileSelectField, Span, Tabs } from '@/components/ui';
+import { Building2, Copy, MailPlus, Pencil, Power, PowerOff, Trash2 } from 'lucide-react';
 import { CompanyRolesPanel } from '@/components/platform/CompanyRolesPanel';
 import { useCompanyRoles } from '@/hooks/useCompanyRoles';
 import { CUSTOM_ROLE_PREFIX } from '@/lib/validations/company-users.validation';
@@ -36,7 +37,7 @@ export default function TeamPage() {
   const {
     users, pagination, filters, isLoading,
     showCreateModal, openCreateModal, closeCreateModal, createForm, handleCreateSubmit, isCreating,
-    toggleActive, deleteUser, updateFilters,
+    toggleActive, deleteUser, updateFilters, resendInvite, inviteLink, closeInviteLink,
     managingSchoolsFor, assignedSchools, allSchools, isSchoolsLoading,
     openSchoolsModal, closeSchoolsModal, assignSchool, unassignSchool,
     customRoles, loadCustomRoles,
@@ -81,11 +82,14 @@ export default function TeamPage() {
       {
         accessorKey: 'is_active',
         header: TEAM_PAGE.table.status,
-        cell: ({ row }) => (
-          <Badge variant={row.original.is_active ? 'success' : 'default'}>
-            {row.original.is_active ? TEAM_PAGE.status.active : TEAM_PAGE.status.inactive}
-          </Badge>
-        ),
+        cell: ({ row }) =>
+          row.original.invite_pending ? (
+            <Badge variant="warning">{TEAM_INVITE.pending}</Badge>
+          ) : (
+            <Badge variant={row.original.is_active ? 'success' : 'default'}>
+              {row.original.is_active ? TEAM_PAGE.status.active : TEAM_PAGE.status.inactive}
+            </Badge>
+          ),
       },
       {
         id: 'lastLogin',
@@ -97,10 +101,6 @@ export default function TeamPage() {
         id: 'actions',
         header: 'Actions',
         cell: ({ row }) => {
-          const canManageSchools =
-            row.original.role === Role.SALES ||
-            row.original.role === Role.OPERATOR ||
-            !!row.original.company_role_id;
           const isSuperAdmin = row.original.role === Role.SUPER_ADMIN;
           return (
             <RowActions
@@ -111,9 +111,15 @@ export default function TeamPage() {
                   onClick: () => openEditModal(row.original),
                 },
                 {
+                  label: TEAM_INVITE.resend,
+                  icon: <MailPlus size={14} />,
+                  hidden: !row.original.invite_pending,
+                  onClick: () => resendInvite(row.original),
+                },
+                {
                   label: 'Schools',
                   icon: <Building2 size={14} />,
-                  hidden: !canManageSchools,
+                  hidden: isSuperAdmin,
                   onClick: () => openSchoolsModal(row.original),
                 },
                 {
@@ -138,7 +144,7 @@ export default function TeamPage() {
         },
       },
     ],
-    [toggleActive, deleteUser, openSchoolsModal, openEditModal],
+    [toggleActive, deleteUser, openSchoolsModal, openEditModal, resendInvite],
   );
 
   return (
@@ -240,11 +246,17 @@ export default function TeamPage() {
             },
             {
               kind: 'input',
+              type: 'tel',
+              name: 'phone_number',
+              label: CREATE_TEAM_MEMBER_FORM.labels.phone,
+              prefix: '+91',
+            },
+            {
+              kind: 'input',
               type: 'password',
               name: 'password',
               label: CREATE_TEAM_MEMBER_FORM.labels.password,
-              required: true,
-              placeholder: CREATE_TEAM_MEMBER_FORM.placeholders.password,
+              placeholder: CREATE_TEAM_MEMBER_FORM.passwordHint,
             },
             {
               kind: 'select',
@@ -274,7 +286,16 @@ export default function TeamPage() {
                 <FormField label={CREATE_TEAM_MEMBER_FORM.labels.email} error={createForm.formState.errors.email?.message}>
                   <Input type="email" placeholder={CREATE_TEAM_MEMBER_FORM.placeholders.email} {...createForm.register('email')} />
                 </FormField>
-                <FormField label={CREATE_TEAM_MEMBER_FORM.labels.password} error={createForm.formState.errors.password?.message}>
+                <PhoneField
+                  label={CREATE_TEAM_MEMBER_FORM.labels.phone}
+                  phoneProps={createForm.register('phone_number')}
+                  phoneError={createForm.formState.errors.phone_number?.message}
+                />
+                <FormField
+                  label={CREATE_TEAM_MEMBER_FORM.labels.password}
+                  hint={CREATE_TEAM_MEMBER_FORM.passwordHint}
+                  error={createForm.formState.errors.password?.message}
+                >
                   <Input type="password" placeholder={CREATE_TEAM_MEMBER_FORM.placeholders.password} {...createForm.register('password')} />
                 </FormField>
                 <FormField label={CREATE_TEAM_MEMBER_FORM.labels.role} error={createForm.formState.errors.role_choice?.message}>
@@ -313,6 +334,7 @@ export default function TeamPage() {
               ],
             },
             { kind: 'input', type: 'email', name: 'email', label: CREATE_TEAM_MEMBER_FORM.labels.email, required: true, autoCapitalize: 'none' },
+            { kind: 'input', type: 'tel', name: 'phone_number', label: CREATE_TEAM_MEMBER_FORM.labels.phone, prefix: '+91' },
             ...(editingUser?.role === Role.SUPER_ADMIN
               ? []
               : [{ kind: 'select' as const, name: 'role_choice' as const, label: CREATE_TEAM_MEMBER_FORM.labels.role, required: true, placeholder: 'Select role', options: roleOptions }]),
@@ -336,6 +358,11 @@ export default function TeamPage() {
                 <FormField label={CREATE_TEAM_MEMBER_FORM.labels.email} required hint="Used to log in" error={editForm.formState.errors.email?.message}>
                   <Input type="email" {...editForm.register('email')} />
                 </FormField>
+                <PhoneField
+                  label={CREATE_TEAM_MEMBER_FORM.labels.phone}
+                  phoneProps={editForm.register('phone_number')}
+                  phoneError={editForm.formState.errors.phone_number?.message}
+                />
                 {editingUser.role === Role.SUPER_ADMIN ? (
                   <P color="muted" className="text-xs">Super Admin access cannot be changed.</P>
                 ) : (
@@ -437,6 +464,30 @@ export default function TeamPage() {
                   </Div>
                 ))}
               </Div>
+            </Div>
+          </Div>
+        </ResponsiveModalContainer>
+      )}
+      {inviteLink && (
+        <ResponsiveModalContainer isOpen onClose={closeInviteLink} title={TEAM_INVITE.linkTitle(inviteLink.name)}>
+          <Div type="col" gap="md" className="px-4 py-4">
+            <P color="muted" className="text-sm">{TEAM_INVITE.linkDescription}</P>
+            {inviteLink.reason && <P color="muted" className="text-xs">{inviteLink.reason}</P>}
+            <Div type="row" gap="sm">
+              <Input readOnly value={inviteLink.url} onFocus={(e) => e.target.select()} />
+              <Button
+                type="button"
+                onClick={async () => {
+                  await navigator.clipboard.writeText(inviteLink.url);
+                  toast.success(TEAM_INVITE.copied);
+                }}
+              >
+                <Copy size={14} />
+                {TEAM_INVITE.copy}
+              </Button>
+            </Div>
+            <Div type="row" justify="end">
+              <Button type="button" variant="outline" onClick={closeInviteLink}>{TEAM_INVITE.close}</Button>
             </Div>
           </Div>
         </ResponsiveModalContainer>

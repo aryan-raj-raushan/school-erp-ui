@@ -28,7 +28,7 @@ export const TEAM_PAGE = {
   },
   schoolsModal: {
     title: 'Assigned Schools',
-    hint: 'Sales Executives, Operators and custom-role members only see schools assigned to them here.',
+    hint: 'Everyone except the Super Admin only sees the schools assigned to them here.',
     assign: 'Assign School',
     empty: 'No schools assigned yet',
     remove: 'Remove',
@@ -41,6 +41,7 @@ export const CREATE_TEAM_MEMBER_FORM = {
     first_name: 'First Name',
     last_name: 'Last Name',
     email: 'Email',
+    phone: 'Mobile number',
     password: 'Password',
     role: 'Role',
   },
@@ -48,11 +49,22 @@ export const CREATE_TEAM_MEMBER_FORM = {
     first_name: 'Ramesh',
     last_name: 'Kumar',
     email: 'ramesh@company.com',
-    password: 'Passw0rd!',
+    password: 'Optional',
   },
   submit: {
     idle: 'Create',
     loading: 'Creating…',
   },
+  passwordHint: 'Leave empty to email an invite link so they set their own password',
   cancel: 'Cancel',
+} as const;
+
+export const TEAM_INVITE = {
+  pending: 'Invite pending',
+  resend: 'Resend invite',
+  linkTitle: (name: string) => `Invite link for ${name}`,
+  linkDescription: 'The invite email could not be sent. Share this link with them directly — it lets them set a password and expires in 3 days.',
+  copy: 'Copy link',
+  copied: 'Invite link copied',
+  close: 'Done',
 } as const;

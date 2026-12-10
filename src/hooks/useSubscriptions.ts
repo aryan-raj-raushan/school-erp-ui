@@ -112,6 +112,24 @@ export function useSubscriptions(schoolId?: string) {
     }
   }
 
+  async function extendSubscription(id: string, days: number) {
+    try {
+      await SubscriptionsService.extend(id, days);
+      toast.success(`Subscription extended by ${days} day${days === 1 ? '' : 's'}`);
+      await fetchSubscriptions();
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to extend subscription');
+    }
+  }
+
+  async function sendReminder(id: string) {
+    try {
+      toast.success(await SubscriptionsService.remind(id));
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to send the reminder');
+    }
+  }
+
   function toggleArrayValue(field: 'restricted_resources' | 'payment_methods_allowed', value: string) {
     const current = form.getValues(field) ?? [];
     const next = current.includes(value) ? current.filter((v) => v !== value) : [...current, value];
@@ -133,6 +151,8 @@ export function useSubscriptions(schoolId?: string) {
     handleSubmit: form.handleSubmit(createSubscription),
     isSubmitting: form.formState.isSubmitting,
     cancelSubscription,
+    extendSubscription,
+    sendReminder,
     toggleArrayValue,
     refetch: fetchSubscriptions,
   };

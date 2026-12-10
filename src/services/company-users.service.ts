@@ -7,10 +7,13 @@ export interface CompanyUser {
   first_name: string;
   last_name: string | null;
   email: string;
+  dial_code: string;
+  phone_number: string | null;
   role: Role;
   company_role_id: string | null;
   company_role_name?: string | null;
   is_active: boolean;
+  invite_pending: boolean;
   last_login_at: string | null;
   created_at: string;
   updated_at: string | null;
@@ -41,16 +44,29 @@ export interface CreateCompanyUserPayload {
   first_name: string;
   last_name?: string;
   email: string;
-  password: string;
+  password?: string;
+  dial_code?: string;
+  phone_number?: string;
   role: Role;
   company_role_id?: string | null;
 }
 
 export type UpdateCompanyUserPayload = Partial<
-  Pick<CreateCompanyUserPayload, 'first_name' | 'last_name' | 'email' | 'role' | 'company_role_id'> & {
+  Pick<
+    CreateCompanyUserPayload,
+    'first_name' | 'last_name' | 'email' | 'dial_code' | 'phone_number' | 'role' | 'company_role_id'
+  > & {
     is_active: boolean;
   }
 >;
+
+export interface CompanyInviteDelivery {
+  email_sent: boolean;
+  invite_url: string | null;
+  error?: string;
+}
+
+export type CreatedCompanyUser = CompanyUser & { invite: CompanyInviteDelivery };
 
 export const CompanyUsersService = {
   async list(filters: CompanyUserFilters = {}): Promise<PaginatedCompanyUsers> {
@@ -63,8 +79,13 @@ export const CompanyUsersService = {
     return res.data;
   },
 
-  async create(payload: CreateCompanyUserPayload): Promise<CompanyUser> {
-    const res = await apiGateway.post<CompanyUser>(ENDPOINTS.companyUsers.list, payload);
+  async create(payload: CreateCompanyUserPayload): Promise<CreatedCompanyUser> {
+    const res = await apiGateway.post<CreatedCompanyUser>(ENDPOINTS.companyUsers.list, payload);
+    return res.data;
+  },
+
+  async resendInvite(id: string): Promise<CompanyInviteDelivery> {
+    const res = await apiGateway.post<CompanyInviteDelivery>(ENDPOINTS.companyUsers.invite(id));
     return res.data;
   },
 

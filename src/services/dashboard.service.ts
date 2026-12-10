@@ -176,6 +176,7 @@ export interface PlatformDashboard {
     trial: number;
     plan_mix: { plan_name: string; count: number }[];
     expiring_soon: PlatformExpiringSubscription[];
+    expiring_count: number;
   };
   invoices: {
     by_status: Record<string, number>;

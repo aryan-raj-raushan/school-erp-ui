@@ -17,6 +17,7 @@ import {
   Wifi,
   UsersRound,
   Contact,
+  UserCircle,
 } from "lucide-react";
 import { PERMISSIONS } from "@/constants/permissions.registry";
 import { ROUTES } from "@/constants/app.constants";
@@ -92,6 +93,11 @@ export const PLATFORM_ROLE_NAV_MAIN: NavItemConfig[] = SUPER_ADMIN_NAV_MAIN.filt
 }));
 
 export const COMPANY_NAV_SECONDARY: NavItemConfig[] = [
+  {
+    title: "My Profile",
+    url: ROUTES.account,
+    icon: UserCircle,
+  },
   {
     title: "Appearance",
     url: "/appearance",

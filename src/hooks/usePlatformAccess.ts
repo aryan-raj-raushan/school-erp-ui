@@ -12,6 +12,7 @@ export function usePlatformAccess() {
     return {
       canViewSchools: has(PLATFORM_PERMISSIONS.schools),
       canManageSchools: has(PLATFORM_PERMISSIONS.schoolsManage),
+      canApproveSchools: has(PLATFORM_PERMISSIONS.schoolsApprove),
       canLoginAsSchool: has(PLATFORM_PERMISSIONS.schoolsLoginAs),
       canViewSubscriptions:
         has(PLATFORM_PERMISSIONS.subscriptions) || has(PLATFORM_PERMISSIONS.subscriptionsManage),

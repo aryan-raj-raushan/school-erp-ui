@@ -2,12 +2,14 @@
 
 import * as React from "react";
 import { createPortal } from "react-dom";
+import { motion } from "framer-motion";
 import { CalendarIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/utils";
 import { Calendar } from "./calendar";
 import { inputBase } from "./form";
 import { useIsMobile, ResponsiveDropdownContainer } from "./responsive-bottom-sheet";
+import { useAnchoredPopover } from "./use-anchored-popover";
 
 function parseISODate(value?: string): Date | undefined {
   if (!value) return undefined;
@@ -58,40 +60,17 @@ export function DatePicker({
   const [isOpen, setIsOpen] = React.useState(false);
   const triggerRef = React.useRef<HTMLButtonElement | null>(null);
   const popoverRef = React.useRef<HTMLDivElement | null>(null);
-  const [popoverRect, setPopoverRect] = React.useState<{ top: number; left: number } | null>(null);
+  const close = React.useCallback(() => setIsOpen(false), []);
+  const position = useAnchoredPopover({
+    open: isOpen && !isMobile,
+    onClose: close,
+    anchorRef: triggerRef,
+    popoverRef,
+    width: 304,
+    preferredHeight: 380,
+  });
 
   const selectedDate = parseISODate(value);
-
-  React.useLayoutEffect(() => {
-    if (isMobile || !isOpen) return;
-    function updatePosition() {
-      const rect = triggerRef.current?.getBoundingClientRect();
-      if (!rect) return;
-      setPopoverRect({ top: rect.bottom + 4, left: rect.left });
-    }
-    updatePosition();
-    window.addEventListener("scroll", updatePosition, true);
-    window.addEventListener("resize", updatePosition);
-    return () => {
-      window.removeEventListener("scroll", updatePosition, true);
-      window.removeEventListener("resize", updatePosition);
-    };
-  }, [isMobile, isOpen]);
-
-  React.useEffect(() => {
-    if (isMobile || !isOpen) return;
-    function handleClickOutside(e: MouseEvent) {
-      const target = e.target as Node;
-      if (
-        triggerRef.current && !triggerRef.current.contains(target) &&
-        popoverRef.current && !popoverRef.current.contains(target)
-      ) {
-        setIsOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [isMobile, isOpen]);
 
   function handleSelect(date: Date) {
     onChange(toISODate(date));
@@ -115,6 +94,7 @@ export function DatePicker({
             : size === "bare"
               ? "flex h-7 items-center gap-2 bg-transparent text-base text-foreground outline-none"
               : cn(inputBase, "flex items-center gap-2"),
+          isOpen && !isMobile && size !== "bare" && "border-primary ring-2 ring-ring/30",
           invalid && size !== "bare" && "border-destructive bg-destructive/5 focus:border-destructive focus:ring-destructive/40",
           "w-full text-left",
           disabled && "cursor-not-allowed opacity-50",
@@ -126,14 +106,24 @@ export function DatePicker({
         </span>
       </button>
 
-      {!isMobile && isOpen && popoverRect && createPortal(
-        <div
+      {position && createPortal(
+        <motion.div
           ref={popoverRef}
-          className="fixed z-[1000] rounded-[8px] border border-border bg-popover p-3 shadow-md"
-          style={{ top: popoverRect.top, left: popoverRect.left }}
+          role="dialog"
+          className="fixed z-[1200] rounded-2xl border border-border/70 bg-popover p-3 text-popover-foreground shadow-[0_16px_40px_-12px_rgba(15,23,42,0.28)] ring-1 ring-black/[0.03] dark:ring-white/[0.06]"
+          style={{
+            top: position.top,
+            left: position.left,
+            width: position.width,
+            transformOrigin: position.placement === "bottom" ? "top" : "bottom",
+            translateY: position.placement === "top" ? "-100%" : 0,
+          }}
+          initial={{ opacity: 0, scale: 0.97 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.12, ease: "easeOut" }}
         >
           {calendar}
-        </div>,
+        </motion.div>,
         document.body,
       )}
 

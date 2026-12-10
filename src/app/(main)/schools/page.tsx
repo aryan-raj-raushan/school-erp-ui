@@ -1,8 +1,8 @@
 'use client';
 
-import { useMemo } from 'react';
-import { SCHOOLS_PAGE, CREATE_SCHOOL_FORM, BOARD_TYPES } from '@/constants';
-import { Role, type SchoolApprovalStatus } from '@/types';
+import { useMemo, useState } from 'react';
+import { SCHOOLS_PAGE, CREATE_SCHOOL_FORM, BOARD_TYPES, SUBSCRIPTION_STATUS_BADGE, SCHOOL_STATUS_LINK_DIALOG } from '@/constants';
+import { Role, type SchoolApprovalStatus, type SubscriptionStatus } from '@/types';
 import { useSchools } from '@/hooks/useSchools';
 import { useAuthStore } from '@/store/auth.store';
 import { usePlatformAccess } from '@/hooks/usePlatformAccess';
@@ -24,7 +24,8 @@ import {
   ResponsiveModalContainer,
   RowActions,
 } from '@/components/ui';
-import { Ban, BadgeCheck, DatabaseBackup, KeyRound, LogIn, Pencil, Trash2 } from 'lucide-react';
+import { Ban, BadgeCheck, DatabaseBackup, Gift, KeyRound, Link2, LogIn, Pencil, Trash2 } from 'lucide-react';
+import { SchoolStatusLinkDialog } from '@/components/platform/SchoolStatusLinkDialog';
 import { CredentialsDialog } from '@/components/shared/CredentialsDialog';
 import { DeleteSchoolDialog } from '@/components/platform/DeleteSchoolDialog';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -40,6 +41,7 @@ type SchoolRow = {
   city?: string;
   is_active: boolean;
   approval_status?: SchoolApprovalStatus;
+  subscription_status?: SubscriptionStatus | null;
   created_at: string;
 };
 
@@ -55,7 +57,7 @@ export default function SchoolsPage() {
     schools, pagination, filters, isLoading, switchingId,
     showCreateModal, openCreateModal, closeCreateModal, createForm, handleCreateSubmit, isCreating,
     editingSchool, openEditModal, closeEditModal, editForm, handleEditSubmit, isUpdating,
-    deleteSchool, approveSchool, rejectSchool, loginAsSchool, resetAdminPassword, downloadBackup,
+    deleteSchool, approveSchool, rejectSchool, startFreeTrial, loginAsSchool, resetAdminPassword, downloadBackup,
     deletingSchool, closeDeleteDialog, handleSchoolDeleted,
     issuedCredentials, clearIssuedCredentials,
     updateFilters,
@@ -64,7 +66,9 @@ export default function SchoolsPage() {
 
   const user = useAuthStore((s) => s.user);
   const isSuperAdmin = user?.role === Role.SUPER_ADMIN;
-  const { canManageSchools, canLoginAsSchool } = usePlatformAccess();
+  const { canManageSchools, canApproveSchools, canLoginAsSchool, canManageSubscriptions } = usePlatformAccess();
+
+  const [statusLinkSchool, setStatusLinkSchool] = useState<{ id: string; name: string } | null>(null);
 
   const schoolById = useMemo(() => new Map(schools.map((school) => [school.id, school])), [schools]);
 
@@ -105,6 +109,18 @@ export default function SchoolsPage() {
           ),
       },
       {
+        id: "subscription",
+        header: SCHOOLS_PAGE.table.subscription,
+        cell: ({ row }) =>
+          row.original.subscription_status ? (
+            <Badge variant={SUBSCRIPTION_STATUS_BADGE[row.original.subscription_status]}>
+              {row.original.subscription_status}
+            </Badge>
+          ) : (
+            SCHOOLS_PAGE.noSubscription
+          ),
+      },
+      {
         id: "created_date",
         header: SCHOOLS_PAGE.table.created,
         cell: ({ row }) => new Date(row.original.created_at).toLocaleDateString(),
@@ -118,7 +134,7 @@ export default function SchoolsPage() {
               {
                 label: 'Approve registration',
                 icon: <BadgeCheck size={14} />,
-                hidden: !canManageSchools || row.original.approval_status === 'APPROVED' || !row.original.approval_status,
+                hidden: !canApproveSchools || row.original.approval_status === 'APPROVED' || !row.original.approval_status,
                 confirm: { description: `Approve ${row.original.name}? Its admin will be able to sign in.` },
                 onClick: () => approveSchool(schoolById.get(row.original.id)!),
               },
@@ -126,9 +142,25 @@ export default function SchoolsPage() {
                 label: 'Reject registration',
                 icon: <Ban size={14} />,
                 variant: 'destructive',
-                hidden: !canManageSchools || row.original.approval_status !== 'PENDING',
+                hidden: !canApproveSchools || row.original.approval_status !== 'PENDING',
                 confirm: { description: `Reject the registration of ${row.original.name}? Its admin will not be able to sign in.` },
                 onClick: () => rejectSchool(schoolById.get(row.original.id)!),
+              },
+              {
+                label: SCHOOLS_PAGE.startTrialAction,
+                icon: <Gift size={14} />,
+                hidden:
+                  !canManageSubscriptions ||
+                  !!row.original.subscription_status ||
+                  row.original.approval_status === 'PENDING' ||
+                  row.original.approval_status === 'REJECTED',
+                confirm: { description: SCHOOLS_PAGE.startTrialConfirm(row.original.name) },
+                onClick: () => startFreeTrial(schoolById.get(row.original.id)!),
+              },
+              {
+                label: SCHOOL_STATUS_LINK_DIALOG.action,
+                icon: <Link2 size={14} />,
+                onClick: () => setStatusLinkSchool({ id: row.original.id, name: row.original.name }),
               },
               {
                 label: 'Login as school',
@@ -169,7 +201,7 @@ export default function SchoolsPage() {
         ),
       },
     ],
-    [schoolById, isSuperAdmin, canManageSchools, canLoginAsSchool, switchingId, loginAsSchool, openEditModal, deleteSchool, resetAdminPassword, downloadBackup, approveSchool, rejectSchool]
+    [schoolById, isSuperAdmin, canManageSchools, canApproveSchools, canLoginAsSchool, canManageSubscriptions, startFreeTrial, switchingId, loginAsSchool, openEditModal, deleteSchool, resetAdminPassword, downloadBackup, approveSchool, rejectSchool]
   );
 
   const credentialsDialog = (
@@ -214,6 +246,13 @@ export default function SchoolsPage() {
   return (
     <PageCol>
       {credentialsDialog}
+      {statusLinkSchool && (
+        <SchoolStatusLinkDialog
+          school={statusLinkSchool}
+          canManage={canManageSchools}
+          onClose={() => setStatusLinkSchool(null)}
+        />
+      )}
       {deletingSchool && (
         <DeleteSchoolDialog
           key={deletingSchool.id}

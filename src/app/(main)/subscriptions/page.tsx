@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Ban } from 'lucide-react';
+import { Ban, CalendarPlus, Mail } from 'lucide-react';
 import { useSubscriptions } from '@/hooks/useSubscriptions';
 import { useSchoolOptions } from '@/hooks/useSchoolOptions';
 import {
@@ -28,12 +28,15 @@ export default function SubscriptionsPage() {
   const {
     subscriptions, pagination, isLoading, plans, filters, updateFilters, canManageSubscriptions,
     showModal, openModal, closeModal, form, handleSubmit, isSubmitting, toggleArrayValue,
-    cancelSubscription,
+    cancelSubscription, extendSubscription, sendReminder,
   } = useSubscriptions();
   const { schools } = useSchoolOptions();
   const [cancelling, setCancelling] = useState<Subscription | null>(null);
   const [cancelReason, setCancelReason] = useState('');
   const [isCancelling, setIsCancelling] = useState(false);
+  const [extending, setExtending] = useState<Subscription | null>(null);
+  const [extendDays, setExtendDays] = useState<number>(SUBSCRIPTIONS_PAGE.extendDefaultDays);
+  const [isExtending, setIsExtending] = useState(false);
 
   const planId = form.watch('plan_id');
   const billingModel = form.watch('billing_model');
@@ -55,6 +58,22 @@ export default function SubscriptionsPage() {
     setIsCancelling(false);
     closeCancelDialog();
   }
+
+  function closeExtendDialog() {
+    setExtending(null);
+    setExtendDays(SUBSCRIPTIONS_PAGE.extendDefaultDays);
+  }
+
+  async function handleExtendConfirm() {
+    if (!extending) return;
+    setIsExtending(true);
+    await extendSubscription(extending.id, extendDays);
+    setIsExtending(false);
+    closeExtendDialog();
+  }
+
+  const isExtendDaysValid =
+    Number.isInteger(extendDays) && extendDays >= 1 && extendDays <= SUBSCRIPTIONS_PAGE.extendMaxDays;
 
   const columns = useMemo<ColumnDef<Subscription>[]>(
     () => [
@@ -103,6 +122,19 @@ export default function SubscriptionsPage() {
           <RowActions
             actions={[
               {
+                label: SUBSCRIPTIONS_PAGE.extendAction,
+                icon: <CalendarPlus size={14} />,
+                hidden: !canManageSubscriptions || !['ACTIVE', 'TRIAL', 'EXPIRED'].includes(row.original.status),
+                onClick: () => setExtending(row.original),
+              },
+              {
+                label: SUBSCRIPTIONS_PAGE.remindAction,
+                icon: <Mail size={14} />,
+                hidden: !canManageSubscriptions || !row.original.end_date || !['ACTIVE', 'TRIAL'].includes(row.original.status),
+                confirm: { description: SUBSCRIPTIONS_PAGE.remindConfirm(row.original.school_name ?? 'this school') },
+                onClick: () => sendReminder(row.original.id),
+              },
+              {
                 label: SUBSCRIPTIONS_PAGE.cancelAction,
                 icon: <Ban size={14} />,
                 variant: 'destructive',
@@ -115,7 +147,7 @@ export default function SubscriptionsPage() {
         ),
       },
     ],
-    [canManageSubscriptions],
+    [canManageSubscriptions, sendReminder],
   );
 
   if (isMobile && showModal) {
@@ -187,6 +219,37 @@ export default function SubscriptionsPage() {
           busy={isCancelling}
           onClose={closeCancelDialog}
           onConfirm={handleCancelConfirm}
+        />
+      )}
+
+      {extending && (
+        <ConfirmDialog
+          title={SUBSCRIPTIONS_PAGE.extendTitle}
+          description={
+            <Div type="col" gap="sm">
+              <P color="muted">
+                {SUBSCRIPTIONS_PAGE.extendDescription(
+                  extending.school_name ?? 'This school',
+                  extending.end_date ? new Date(extending.end_date).toLocaleDateString() : '—',
+                )}
+              </P>
+              <FormField label={SUBSCRIPTIONS_PAGE.extendDays}>
+                <Input
+                  type="number"
+                  min={1}
+                  max={SUBSCRIPTIONS_PAGE.extendMaxDays}
+                  value={Number.isNaN(extendDays) ? '' : extendDays}
+                  onChange={(e) => setExtendDays(e.target.valueAsNumber)}
+                />
+              </FormField>
+            </Div>
+          }
+          confirmLabel={SUBSCRIPTIONS_PAGE.extendSubmit}
+          cancelLabel={SUBSCRIPTIONS_PAGE.extendDismiss}
+          busy={isExtending}
+          confirmDisabled={!isExtendDaysValid}
+          onClose={closeExtendDialog}
+          onConfirm={handleExtendConfirm}
         />
       )}
 

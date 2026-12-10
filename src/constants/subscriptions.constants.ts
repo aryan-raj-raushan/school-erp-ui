@@ -64,6 +64,18 @@ export const SUBSCRIPTIONS_PAGE = {
     allStatuses: 'All statuses',
     allSchools: 'All schools',
   },
+  remindAction: 'Send expiry reminder',
+  remindConfirm: (school: string) =>
+    `Email ${school} a reminder that its subscription is ending, with a link to its invoices?`,
+  extendAction: 'Extend',
+  extendTitle: 'Extend subscription',
+  extendDescription: (school: string, endDate: string) =>
+    `${school}'s subscription currently ends on ${endDate}. The extension is added to that date, or to today if it has already passed.`,
+  extendDays: 'Days to extend',
+  extendSubmit: 'Extend',
+  extendDismiss: 'Close',
+  extendDefaultDays: 7,
+  extendMaxDays: 365,
   cancelAction: 'Cancel subscription',
   cancelTitle: 'Cancel subscription?',
   cancelDescription: (school: string, plan: string) =>

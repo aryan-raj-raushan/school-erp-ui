@@ -67,4 +67,19 @@ export const SubscriptionsService = {
     const res = await apiGateway.post<Subscription>(ENDPOINTS.subscriptions.cancel(id), { cancellation_reason: reason });
     return res.data;
   },
+
+  async extend(id: string, days: number): Promise<Subscription> {
+    const res = await apiGateway.post<Subscription>(ENDPOINTS.subscriptions.extend(id), { days });
+    return res.data;
+  },
+
+  async remind(id: string): Promise<string> {
+    const res = await apiGateway.post<{ recipients: string[] }>(ENDPOINTS.subscriptions.remind(id));
+    return res.message ?? `Reminder sent to ${res.data.recipients.join(', ')}`;
+  },
+
+  async startFreeTrial(schoolId: string): Promise<Subscription> {
+    const res = await apiGateway.post<Subscription>(ENDPOINTS.subscriptions.freeTrial(schoolId));
+    return res.data;
+  },
 };

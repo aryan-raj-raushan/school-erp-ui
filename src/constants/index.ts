@@ -24,3 +24,5 @@ export * from './timetable.constants';
 export * from './permissions.registry';
 export * from './legal.constants';
 export * from './person.constants';
+export * from './school-status.constants';
+export * from './company-account.constants';

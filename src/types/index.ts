@@ -122,6 +122,7 @@ export interface School {
   support_phone?: string | null;
   support_email?: string | null;
   approval_status?: SchoolApprovalStatus;
+  subscription_status?: SubscriptionStatus | null;
   approval_note?: string | null;
   is_active: boolean;
   deleted: boolean;
