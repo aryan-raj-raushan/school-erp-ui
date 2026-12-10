@@ -50,10 +50,34 @@ type RawClassSection = {
   student_capacity?: number | null; created_at: string; updated_at?: string | null;
 };
 
+const CLASS_SECTION_PAGE_SIZE = 100;
+async function fetchClassSections(
+  filters: ClassFilters,
+): Promise<{ raw: RawClassSection[]; pagination: PaginationMeta }> {
+  if (filters.page) {
+    const res = await apiGateway.get<RawClassSection[]>(ENDPOINTS.classes.list, { params: filters });
+    return { raw: res.data, pagination: res.pagination! };
+  }
+  const raw: RawClassSection[] = [];
+  let page = 1;
+  let totalPages = 1;
+  do {
+    const res = await apiGateway.get<RawClassSection[]>(ENDPOINTS.classes.list, {
+      params: { ...filters, page, limit: CLASS_SECTION_PAGE_SIZE },
+    });
+    raw.push(...res.data);
+    totalPages = res.pagination?.totalPages ?? 1;
+    page += 1;
+  } while (page <= totalPages);
+  return {
+    raw,
+    pagination: { page: 1, limit: raw.length, total: raw.length, totalPages: 1 },
+  };
+}
+
 export const ClassesService = {
   async list(filters: ClassFilters = {}): Promise<{ items: Class[]; sections: Section[]; pagination: PaginationMeta }> {
-    const res = await apiGateway.get<RawClassSection[]>(ENDPOINTS.classes.list, { params: filters });
-    const raw = res.data;
+    const { raw, pagination } = await fetchClassSections(filters);
 
     // Deduplicate classes by class_id; use class_id as id so student lookups match
     const seen = new Set<string>();
@@ -102,7 +126,7 @@ export const ClassesService = {
       }
     }
 
-    return { items, sections, pagination: res.pagination! };
+    return { items, sections, pagination };
   },
 
   async getById(id: string): Promise<Class> {
