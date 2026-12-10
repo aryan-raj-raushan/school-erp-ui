@@ -5,6 +5,7 @@ import { SCHOOLS_PAGE, CREATE_SCHOOL_FORM, BOARD_TYPES } from '@/constants';
 import { Role, type SchoolApprovalStatus } from '@/types';
 import { useSchools } from '@/hooks/useSchools';
 import { useAuthStore } from '@/store/auth.store';
+import { usePlatformAccess } from '@/hooks/usePlatformAccess';
 import {
   Div,
   P,
@@ -63,6 +64,7 @@ export default function SchoolsPage() {
 
   const user = useAuthStore((s) => s.user);
   const isSuperAdmin = user?.role === Role.SUPER_ADMIN;
+  const { canManageSchools, canLoginAsSchool } = usePlatformAccess();
 
   const schoolById = useMemo(() => new Map(schools.map((school) => [school.id, school])), [schools]);
 
@@ -116,7 +118,7 @@ export default function SchoolsPage() {
               {
                 label: 'Approve registration',
                 icon: <BadgeCheck size={14} />,
-                hidden: row.original.approval_status === 'APPROVED' || !row.original.approval_status,
+                hidden: !canManageSchools || row.original.approval_status === 'APPROVED' || !row.original.approval_status,
                 confirm: { description: `Approve ${row.original.name}? Its admin will be able to sign in.` },
                 onClick: () => approveSchool(schoolById.get(row.original.id)!),
               },
@@ -124,19 +126,21 @@ export default function SchoolsPage() {
                 label: 'Reject registration',
                 icon: <Ban size={14} />,
                 variant: 'destructive',
-                hidden: row.original.approval_status !== 'PENDING',
+                hidden: !canManageSchools || row.original.approval_status !== 'PENDING',
                 confirm: { description: `Reject the registration of ${row.original.name}? Its admin will not be able to sign in.` },
                 onClick: () => rejectSchool(schoolById.get(row.original.id)!),
               },
               {
                 label: 'Login as school',
                 icon: <LogIn size={14} />,
+                hidden: !canLoginAsSchool,
                 disabled: !row.original.is_active || switchingId === row.original.id,
                 onClick: () => loginAsSchool(schoolById.get(row.original.id)!),
               },
               {
                 label: 'Edit',
                 icon: <Pencil size={14} />,
+                hidden: !canManageSchools,
                 onClick: () => openEditModal(schoolById.get(row.original.id)!),
               },
               {
@@ -165,7 +169,7 @@ export default function SchoolsPage() {
         ),
       },
     ],
-    [schoolById, isSuperAdmin, switchingId, loginAsSchool, openEditModal, deleteSchool, resetAdminPassword, downloadBackup, approveSchool, rejectSchool]
+    [schoolById, isSuperAdmin, canManageSchools, canLoginAsSchool, switchingId, loginAsSchool, openEditModal, deleteSchool, resetAdminPassword, downloadBackup, approveSchool, rejectSchool]
   );
 
   const credentialsDialog = (

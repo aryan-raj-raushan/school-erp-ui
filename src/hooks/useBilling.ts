@@ -14,6 +14,7 @@ import { SubscriptionsService } from '@/services/subscriptions.service';
 import { PaymentsService } from '@/services/payments.service';
 import type { Invoice, InvoiceWithLineItems, PaginationMeta, Subscription, OneTimeCharge, OneTimeChargeType, InvoicePayment } from '@/types';
 import { confirmCreate } from '@/components/ui/confirm-dialog';
+import { usePlatformAccess } from '@/hooks/usePlatformAccess';
 
 interface GenerateInvoiceFormValues {
   subscription_id: string;
@@ -35,6 +36,7 @@ interface OneTimeChargeFormValues {
 const FINAL_STATUSES: Invoice['status'][] = ['PAID', 'VOID'];
 
 export function useBilling(initialFilters: InvoiceFilters = {}) {
+  const access = usePlatformAccess();
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [pagination, setPagination] = useState<PaginationMeta | null>(null);
   const [filters, setFilters] = useState<InvoiceFilters>(initialFilters);
@@ -46,6 +48,7 @@ export function useBilling(initialFilters: InvoiceFilters = {}) {
   const [oneTimeCharges, setOneTimeCharges] = useState<OneTimeCharge[]>([]);
   const [chargesPagination, setChargesPagination] = useState<PaginationMeta | null>(null);
   const [isChargesLoading, setIsChargesLoading] = useState(false);
+  const [chargesPage, setChargesPage] = useState(1);
 
   const [showGenerateModal, setShowGenerateModal] = useState(false);
   const [showChargeModal, setShowChargeModal] = useState(false);
@@ -75,7 +78,7 @@ export function useBilling(initialFilters: InvoiceFilters = {}) {
   const fetchOneTimeCharges = useCallback(async () => {
     setIsChargesLoading(true);
     try {
-      const result = await InvoicesService.listOneTimeCharges({ limit: 50 });
+      const result = await InvoicesService.listOneTimeCharges({ page: chargesPage });
       setOneTimeCharges(result.items);
       setChargesPagination(result.pagination);
     } catch (err: unknown) {
@@ -83,7 +86,7 @@ export function useBilling(initialFilters: InvoiceFilters = {}) {
     } finally {
       setIsChargesLoading(false);
     }
-  }, []);
+  }, [chargesPage]);
 
   const fetchActiveSubscriptions = useCallback(async () => {
     try {
@@ -262,17 +265,18 @@ export function useBilling(initialFilters: InvoiceFilters = {}) {
     setFilters((prev) => ({ ...prev, ...next, page: next.page ?? 1 }));
   }
 
-  useEffect(() => { fetchInvoices(); }, [fetchInvoices]);
-  useEffect(() => { fetchActiveSubscriptions(); }, [fetchActiveSubscriptions]);
-  useEffect(() => { fetchPendingPayments(); }, [fetchPendingPayments]);
-  useEffect(() => { fetchOneTimeCharges(); }, [fetchOneTimeCharges]);
+  useEffect(() => { if (access.canViewBilling) fetchInvoices(); }, [access.canViewBilling, fetchInvoices]);
+  useEffect(() => { if (access.canManageBilling) fetchActiveSubscriptions(); }, [access.canManageBilling, fetchActiveSubscriptions]);
+  useEffect(() => { if (access.canApprovePayments) fetchPendingPayments(); }, [access.canApprovePayments, fetchPendingPayments]);
+  useEffect(() => { if (access.canManageBilling) fetchOneTimeCharges(); }, [access.canManageBilling, fetchOneTimeCharges]);
 
   return {
+    access,
     invoices, pagination, filters, isLoading, updateFilters,
     activeSubscriptions,
     pendingPayments, isPendingLoading, approvePayment, rejectPayment,
     rejectingPaymentId, setRejectingPaymentId,
-    oneTimeCharges, chargesPagination, isChargesLoading,
+    oneTimeCharges, chargesPagination, isChargesLoading, setChargesPage,
     showGenerateModal,
     openGenerateModal: () => setShowGenerateModal(true),
     closeGenerateModal: () => { setShowGenerateModal(false); generateForm.reset(); setExtraItems([]); },

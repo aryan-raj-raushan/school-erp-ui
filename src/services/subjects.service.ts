@@ -1,5 +1,6 @@
 import { apiGateway } from '@/lib/api-gateway/api-gateway.instance';
 import { ENDPOINTS } from '@/lib/api-gateway/endpoints';
+import { fetchAllPages } from '@/lib/api-gateway/fetch-all-pages';
 import type { PaginationMeta } from '@/types';
 
 export interface Subject {
@@ -39,6 +40,10 @@ export const SubjectsService = {
   async list(filters: SubjectFilters = {}): Promise<{ items: Subject[]; pagination: PaginationMeta }> {
     const res = await apiGateway.get<Subject[]>(ENDPOINTS.subjects.list, { params: filters });
     return { items: res.data, pagination: res.pagination! };
+  },
+
+  async listAll(filters: Omit<SubjectFilters, 'page' | 'limit'> = {}): Promise<Subject[]> {
+    return fetchAllPages<Subject>(ENDPOINTS.subjects.list, { ...filters });
   },
 
   async getById(id: string): Promise<Subject> {

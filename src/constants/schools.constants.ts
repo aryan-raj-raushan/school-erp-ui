@@ -12,7 +12,7 @@ export const SCHOOLS_PAGE = {
     board: 'Board',
     city: 'City',
     status: 'Status',
-    created: 'Created',
+    created: 'Onboarded',
   },
   status: {
     active: 'Active',

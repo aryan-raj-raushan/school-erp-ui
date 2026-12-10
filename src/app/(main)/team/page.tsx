@@ -8,6 +8,7 @@ import type { CompanyUser } from '@/services/company-users.service';
 import { Div, P, Button, Input, PageHeader, PageCol, FilterBar, DataTable, ResponsiveModalContainer, FormField, Badge, type ColumnDef, ResponsiveSelect, RowActions, MobileFormSheet, BottomSheet, MobileSelectField, Span, Tabs } from '@/components/ui';
 import { Building2, Pencil, Power, PowerOff, Trash2 } from 'lucide-react';
 import { CompanyRolesPanel } from '@/components/platform/CompanyRolesPanel';
+import { useCompanyRoles } from '@/hooks/useCompanyRoles';
 import { CUSTOM_ROLE_PREFIX } from '@/lib/validations/company-users.validation';
 import { useIsMobile } from '@/hooks/use-mobile';
 
@@ -16,6 +17,11 @@ const ASSIGNABLE_ROLE_OPTIONS = [
   { value: Role.OPERATOR, label: TEAM_PAGE.roleLabels.OPERATOR },
   { value: Role.SUPPORT, label: TEAM_PAGE.roleLabels.SUPPORT },
   { value: Role.ADMIN, label: TEAM_PAGE.roleLabels.ADMIN },
+];
+
+const STATUS_FILTER_OPTIONS = [
+  { value: 'true', label: TEAM_PAGE.status.active },
+  { value: 'false', label: TEAM_PAGE.status.inactive },
 ];
 
 function roleLabel(role: string): string {
@@ -36,6 +42,7 @@ export default function TeamPage() {
     customRoles, loadCustomRoles,
     editingUser, editForm, openEditModal, closeEditModal, handleEditSubmit, isUpdating,
   } = useCompanyUsers();
+  const rolesState = useCompanyRoles();
 
   const roleOptions = useMemo(
     () => [
@@ -139,7 +146,11 @@ export default function TeamPage() {
       <PageHeader
         title={TEAM_PAGE.title}
         subtitle={pagination ? `${pagination.total} team members` : TEAM_PAGE.description}
-        actions={tab === 'members' ? <Button onClick={openCreateModal}>{TEAM_PAGE.addButton}</Button> : undefined}
+        actions={
+          tab === 'members'
+            ? <Button onClick={openCreateModal}>{TEAM_PAGE.addButton}</Button>
+            : <Button onClick={() => rolesState.openRole()}>{TEAM_PAGE.createRoleButton}</Button>
+        }
       />
 
       <Tabs
@@ -153,15 +164,29 @@ export default function TeamPage() {
       />
 
       {tab === 'roles' ? (
-        <CompanyRolesPanel onRolesChanged={() => void loadCustomRoles()} />
+        <CompanyRolesPanel rolesState={rolesState} onRolesChanged={() => void loadCustomRoles()} />
       ) : (
       <>
       <FilterBar>
         <Input
           width="md"
-          placeholder="Search by name or email"
+          placeholder={TEAM_PAGE.filters.search}
           value={filters.search ?? ''}
           onChange={(e) => updateFilters({ search: e.target.value })}
+        />
+        <ResponsiveSelect
+          width="md"
+          options={ASSIGNABLE_ROLE_OPTIONS}
+          customPlaceholder={TEAM_PAGE.filters.allRoles}
+          value={filters.role ?? ''}
+          onChange={(e) => updateFilters({ role: (e.target.value || undefined) as Role | undefined })}
+        />
+        <ResponsiveSelect
+          width="md"
+          options={STATUS_FILTER_OPTIONS}
+          customPlaceholder={TEAM_PAGE.filters.allStatuses}
+          value={filters.is_active === undefined ? '' : String(filters.is_active)}
+          onChange={(e) => updateFilters({ is_active: e.target.value === '' ? undefined : e.target.value === 'true' })}
         />
       </FilterBar>
 

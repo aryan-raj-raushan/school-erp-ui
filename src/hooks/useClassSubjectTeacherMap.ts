@@ -30,13 +30,13 @@ export function useClassSubjectTeacherMap() {
     try {
       const [clsRes, subRes, teacherRes, classTeacherRes] = await Promise.all([
         ClassesService.list({ limit: 100 }),
-        SubjectsService.list({ limit: 100 }),
-        StaffService.list({ role: 'TEACHER', status: 'ACTIVE', limit: 100 }),
-        StaffService.list({ role: 'CLASS_TEACHER', status: 'ACTIVE', limit: 100 }),
+        SubjectsService.listAll(),
+        StaffService.listAll({ role: 'TEACHER', status: 'ACTIVE' }),
+        StaffService.listAll({ role: 'CLASS_TEACHER', status: 'ACTIVE' }),
       ]);
       setClasses(clsRes.items);
-      setSubjects(subRes.items);
-      const merged = [...teacherRes.items, ...classTeacherRes.items];
+      setSubjects(subRes);
+      const merged = [...teacherRes, ...classTeacherRes];
       const uniqueById = Array.from(new Map(merged.map((t) => [t.id, t])).values());
       uniqueById.sort((a, b) => a.first_name.localeCompare(b.first_name));
       setTeachers(uniqueById);

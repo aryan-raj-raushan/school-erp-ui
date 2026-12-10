@@ -1,12 +1,12 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import {
   RFID_INVENTORY_PAGE, CREATE_DEVICE_FORM, ASSIGN_DEVICE_FORM,
   RFID_DEVICE_STATUS_BADGE, RFID_DEVICE_STATUS_OPTIONS, ONE_TIME_CHARGE_TYPE_OPTIONS,
 } from '@/constants';
 import { useRfidInventory } from '@/hooks/useRfidInventory';
-import { useSchools } from '@/hooks/useSchools';
+import { useSchoolOptions } from '@/hooks/useSchoolOptions';
 import type { RfidDevice, DiscoveredRfidDevice } from '@/types';
 import {
   Div, Button, Input, CheckboxLabel,
@@ -19,9 +19,13 @@ import {
   RowActions,
   MobileFormSheet,
   SectionCard,
+  Tabs,
+  DatePicker,
 } from '@/components/ui';
 import { Undo2, Wrench, UserPlus, Trash2, RefreshCw, Link2 } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
+
+type RfidTab = 'inventory' | 'discovered';
 
 function fmtDate(v?: string | null): string {
   return v ? new Date(v).toLocaleDateString() : '—';
@@ -40,7 +44,8 @@ export default function RfidInventoryPage() {
     assigningDevice, openAssignModal, closeAssignModal, assignForm, handleAssignSubmit, isAssigning,
     installDevice, returnDevice, deleteDevice,
   } = useRfidInventory();
-  const { schools } = useSchools({ limit: 100 });
+  const { schools } = useSchoolOptions();
+  const [tab, setTab] = useState<RfidTab>('inventory');
 
   const schoolNameById = useMemo(() => new Map(schools.map((s) => [s.id, s.name])), [schools]);
   const assignableSchoolOptions = useMemo(
@@ -188,41 +193,85 @@ export default function RfidInventoryPage() {
         actions={<Button onClick={openCreateModal}>{RFID_INVENTORY_PAGE.addButton}</Button>}
       />
 
-      <SectionCard
-        title={RFID_INVENTORY_PAGE.discovered.title}
-        subtitle={RFID_INVENTORY_PAGE.discovered.subtitle}
-        actions={
-          <Button size="sm" variant="outline" onClick={refetchDiscovered} loading={isLoadingDiscovered}>
-            <RefreshCw size={13} className="mr-1.5" />
-            {RFID_INVENTORY_PAGE.discovered.refresh}
-          </Button>
-        }
-      >
-        <DataTable
-          columns={discoveredColumns}
-          data={discovered}
-          isLoading={isLoadingDiscovered}
-          emptyText={RFID_INVENTORY_PAGE.discovered.empty}
-        />
-      </SectionCard>
-
-      <FilterBar>
-        <ResponsiveSelect
-          width="sm"
-          value={filters.status ?? ''}
-          onChange={(e) => updateFilters({ status: (e.target.value || undefined) as RfidDevice['status'] | undefined })}
-          customPlaceholder="All statuses"
-          options={RFID_DEVICE_STATUS_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
-        />
-      </FilterBar>
-
-      <DataTable
-        columns={columns}
-        data={devices}
-        isLoading={isLoading}
-        emptyText={RFID_INVENTORY_PAGE.empty}
-        pagination={pagination ? { ...pagination, onPageChange: (page) => updateFilters({ page }) } : undefined}
+      <Tabs
+        options={[
+          { value: 'inventory' as RfidTab, label: RFID_INVENTORY_PAGE.tabs.inventory },
+          {
+            value: 'discovered' as RfidTab,
+            label: discovered.length > 0
+              ? `${RFID_INVENTORY_PAGE.tabs.discovered} (${discovered.length})`
+              : RFID_INVENTORY_PAGE.tabs.discovered,
+          },
+        ]}
+        value={tab}
+        onChange={setTab}
+        className="w-full sm:w-96"
       />
+
+      {tab === 'discovered' ? (
+        <SectionCard
+          title={RFID_INVENTORY_PAGE.discovered.title}
+          subtitle={RFID_INVENTORY_PAGE.discovered.subtitle}
+          actions={
+            <Button size="sm" variant="outline" onClick={refetchDiscovered} loading={isLoadingDiscovered}>
+              <RefreshCw size={13} className="mr-1.5" />
+              {RFID_INVENTORY_PAGE.discovered.refresh}
+            </Button>
+          }
+        >
+          <DataTable
+            columns={discoveredColumns}
+            data={discovered}
+            isLoading={isLoadingDiscovered}
+            emptyText={RFID_INVENTORY_PAGE.discovered.empty}
+          />
+        </SectionCard>
+      ) : (
+        <>
+          <FilterBar>
+            <Input
+              width="md"
+              placeholder={RFID_INVENTORY_PAGE.filters.search}
+              value={filters.search ?? ''}
+              onChange={(e) => updateFilters({ search: e.target.value || undefined })}
+            />
+            <ResponsiveSelect
+              width="md"
+              value={filters.status ?? ''}
+              onChange={(e) => updateFilters({ status: (e.target.value || undefined) as RfidDevice['status'] | undefined })}
+              customPlaceholder={RFID_INVENTORY_PAGE.filters.allStatuses}
+              options={RFID_DEVICE_STATUS_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
+            />
+            <ResponsiveSelect
+              width="md"
+              value={filters.school_id ?? ''}
+              onChange={(e) => updateFilters({ school_id: e.target.value || undefined })}
+              customPlaceholder={RFID_INVENTORY_PAGE.filters.allSchools}
+              options={schools.map((s) => ({ value: s.id, label: s.name }))}
+            />
+            <DatePicker
+              value={filters.from_date}
+              onChange={(value) => updateFilters({ from_date: value || undefined })}
+              placeholder={RFID_INVENTORY_PAGE.filters.fromDate}
+              maxDate={filters.to_date ? new Date(filters.to_date) : undefined}
+            />
+            <DatePicker
+              value={filters.to_date}
+              onChange={(value) => updateFilters({ to_date: value || undefined })}
+              placeholder={RFID_INVENTORY_PAGE.filters.toDate}
+              minDate={filters.from_date ? new Date(filters.from_date) : undefined}
+            />
+          </FilterBar>
+
+          <DataTable
+            columns={columns}
+            data={devices}
+            isLoading={isLoading}
+            emptyText={RFID_INVENTORY_PAGE.empty}
+            pagination={pagination ? { ...pagination, onPageChange: (page) => updateFilters({ page }) } : undefined}
+          />
+        </>
+      )}
 
       {isMobile && (
         <MobileFormSheet

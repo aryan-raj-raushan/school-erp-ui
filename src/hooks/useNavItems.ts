@@ -2,16 +2,11 @@
 
 import { useMemo } from 'react';
 import { usePathname } from 'next/navigation';
-import {
-  SCHOOL_NAV_SECONDARY,
-  SUPER_ADMIN_NAV_SECONDARY,
-  SALES_NAV_SECONDARY,
-  OPERATOR_NAV_SECONDARY,
-} from '@/constants/layout/app-sidebar.constants';
+import { SCHOOL_NAV_SECONDARY, COMPANY_NAV_SECONDARY } from '@/constants/layout/app-sidebar.constants';
 import { MOBILE_TAB_CANDIDATES, MOBILE_TAB_LIMIT } from '@/constants/mobile-nav.constants';
 import { selectNavMain } from '@/lib/route-permissions';
 import { useAuthStore } from '@/store/auth.store';
-import { AuthContext, Role } from '@/types';
+import { AuthContext } from '@/types';
 import type { NavItemConfig } from '@/types/layout/app-sidebar';
 
 export interface MobileTab {
@@ -33,12 +28,7 @@ export function useNavItems() {
   return useMemo(() => {
     const isCompany = context === AuthContext.COMPANY;
 
-    let secondarySource: NavItemConfig[] = SCHOOL_NAV_SECONDARY;
-    if (isCompany) {
-      if (user?.role === Role.SALES) secondarySource = SALES_NAV_SECONDARY;
-      else if (user?.role === Role.OPERATOR) secondarySource = OPERATOR_NAV_SECONDARY;
-      else secondarySource = SUPER_ADMIN_NAV_SECONDARY;
-    }
+    const secondarySource = isCompany ? COMPANY_NAV_SECONDARY : SCHOOL_NAV_SECONDARY;
 
     const permittedMain = selectNavMain(user, context)
       .map((item) => {

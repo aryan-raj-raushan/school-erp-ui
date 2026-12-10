@@ -5,8 +5,28 @@ import { Headset, Mail, MessageCircle, Phone } from "lucide-react";
 import { Div, H2, P } from "@/components/ui";
 import { PageHeader } from "@/components/ui/page-header";
 import { useSchoolSupport } from "@/components/layout/SupportContact";
+import { useAuthStore } from "@/store/auth.store";
+import { PLATFORM_PERMISSIONS } from "@/constants/platform-permissions.constants";
+import { AuthContext } from "@/types";
 
-const QUICK_HELP = [
+interface QuickHelpItem {
+  title: string;
+  description: string;
+  href: string;
+  permission?: string;
+}
+
+const PLATFORM_QUICK_HELP: QuickHelpItem[] = [
+  { title: "Approve a new school", description: "Open Schools, filter by awaiting approval and approve the registration.", href: "/schools", permission: PLATFORM_PERMISSIONS.schoolsManage },
+  { title: "Log in as a school", description: "Use the row menu on Schools to open that school's panel and help them directly.", href: "/schools", permission: PLATFORM_PERMISSIONS.schoolsLoginAs },
+  { title: "Assign or cancel a subscription", description: "Pick the school and plan; cancel from the row menu with a reason.", href: "/subscriptions", permission: PLATFORM_PERMISSIONS.subscriptionsManage },
+  { title: "Check a school's subscription", description: "Filter Subscriptions by school or status to see trial, active and expired plans.", href: "/subscriptions", permission: PLATFORM_PERMISSIONS.subscriptions },
+  { title: "Generate an invoice", description: "From Billing, choose the subscription and add any extra line items.", href: "/billing", permission: PLATFORM_PERMISSIONS.billingManage },
+  { title: "Verify a payment", description: "Open the Pending payments tab on Billing and approve or reject it.", href: "/billing", permission: PLATFORM_PERMISSIONS.approvePayments },
+  { title: "Track an RFID device", description: "Search by device ID or filter by status, school and date on RFID Inventory.", href: "/rfid-inventory", permission: PLATFORM_PERMISSIONS.rfidInventory },
+];
+
+const SCHOOL_QUICK_HELP: QuickHelpItem[] = [
   { title: "Mark student attendance", description: "Pick the class and section, mark each student and save.", href: "/attendance/students" },
   { title: "Add a new student", description: "Fill the student, parent and class details; numbers are generated for you.", href: "/students/create-new" },
   { title: "Collect a fee", description: "Open the student's bills, record the payment and print the receipt.", href: "/fees/payments" },
@@ -19,6 +39,12 @@ const contactLinkClass =
 
 export default function HelpPage() {
   const support = useSchoolSupport();
+  const context = useAuthStore((s) => s.context);
+  const permissions = useAuthStore((s) => s.permissions);
+  const isCompany = context === AuthContext.COMPANY;
+  const quickHelp = isCompany
+    ? PLATFORM_QUICK_HELP.filter((item) => !item.permission || permissions.includes(item.permission))
+    : SCHOOL_QUICK_HELP;
   const whatsappNumber = support?.phone ? `${support.dial_code}${support.phone}`.replace(/\D/g, "") : null;
 
   return (
@@ -52,7 +78,9 @@ export default function HelpPage() {
           </Div>
         ) : (
           <P color="muted" className="text-sm">
-            Please contact your school administrator for help.
+            {isCompany
+              ? "Please contact your Super Admin for access or account help."
+              : "Please contact your school administrator for help."}
           </P>
         )}
       </Div>
@@ -60,8 +88,8 @@ export default function HelpPage() {
       <Div type="col" gap="sm" className="rounded-xl border border-border bg-card p-5">
         <H2 className="text-base font-semibold">How do I…</H2>
         <Div type="col" gap="xs">
-          {QUICK_HELP.map((item) => (
-            <Link key={item.href} href={item.href} className="rounded-lg px-3 py-2.5 transition-colors hover:bg-muted">
+          {quickHelp.map((item) => (
+            <Link key={item.title} href={item.href} className="rounded-lg px-3 py-2.5 transition-colors hover:bg-muted">
               <P className="text-sm font-medium">{item.title}</P>
               <P color="muted" className="text-xs">
                 {item.description}

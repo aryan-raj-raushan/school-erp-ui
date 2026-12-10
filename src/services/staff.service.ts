@@ -1,5 +1,6 @@
 import { apiGateway } from '@/lib/api-gateway/api-gateway.instance';
 import { ENDPOINTS } from '@/lib/api-gateway/endpoints';
+import { fetchAllPages } from '@/lib/api-gateway/fetch-all-pages';
 import type { Staff, StaffRole, Gender, BloodGroup, StaffStatus, PaginationMeta } from '@/types';
 
 export interface StaffFilters {
@@ -95,13 +96,16 @@ export interface CreatedStaff {
   login_credentials?: StaffLoginCredentials;
 }
 
+function toStaffParams({ status, ...rest }: StaffFilters): Record<string, unknown> {
+  const params: Record<string, unknown> = { ...rest };
+  if (status === 'ACTIVE') params.is_active = true;
+  else if (status === 'OFFBOARDED' || status === 'INACTIVE') params.is_active = false;
+  return params;
+}
+
 export const StaffService = {
   async list(filters: StaffFilters = {}): Promise<{ items: Staff[]; pagination: PaginationMeta }> {
-    const { status, ...rest } = filters;
-    const params: Record<string, unknown> = { ...rest };
-    if (status === 'ACTIVE') params.is_active = true;
-    else if (status === 'OFFBOARDED' || status === 'INACTIVE') params.is_active = false;
-    const res = await apiGateway.get<Staff[]>(ENDPOINTS.staff.list, { params });
+    const res = await apiGateway.get<Staff[]>(ENDPOINTS.staff.list, { params: toStaffParams(filters) });
     const items = res.data ?? [];
     return {
       items,
@@ -112,6 +116,10 @@ export const StaffService = {
         totalPages: 1,
       },
     };
+  },
+
+  async listAll(filters: Omit<StaffFilters, 'page' | 'limit'> = {}): Promise<Staff[]> {
+    return fetchAllPages<Staff>(ENDPOINTS.staff.list, toStaffParams(filters));
   },
 
   async getById(id: string): Promise<Staff> {

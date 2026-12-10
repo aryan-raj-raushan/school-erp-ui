@@ -1,11 +1,12 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { BILLING_PAGE, INVOICE_STATUS_BADGE, ONE_TIME_CHARGE_TYPE_OPTIONS, PENDING_PAYMENTS_SECTION, ONE_TIME_CHARGES_SECTION, ONE_TIME_CHARGE_STATUS_BADGE } from '@/constants';
+import { BILLING_PAGE, BILLING_TABS, INVOICE_STATUS_BADGE, INVOICE_STATUS_OPTIONS, ONE_TIME_CHARGE_TYPE_OPTIONS, PENDING_PAYMENTS_SECTION, ONE_TIME_CHARGES_SECTION, ONE_TIME_CHARGE_STATUS_BADGE } from '@/constants';
 import { useBilling } from '@/hooks/useBilling';
-import { useSchools } from '@/hooks/useSchools';
-import type { Invoice, InvoicePayment, OneTimeCharge } from '@/types';
-import { Div, P, Button, Input, Table, TableHead, TableHeadRow, TableHeaderCell, TableBody, TableRow, TableCell, FormField, Badge, Spinner, PageHeader, PageCol, ResponsiveSelect, ResponsiveModalContainer, DataTable, type ColumnDef, RowActions, MobileFormSheet } from '@/components/ui';
+import { useSchoolOptions } from '@/hooks/useSchoolOptions';
+import type { Invoice, InvoicePayment, InvoiceStatus, OneTimeCharge } from '@/types';
+import type { BillingTab } from '@/constants/invoices.constants';
+import { Div, P, Button, Input, Table, TableHead, TableHeadRow, TableHeaderCell, TableBody, TableRow, TableCell, FormField, Badge, Spinner, PageHeader, PageCol, ResponsiveSelect, ResponsiveModalContainer, DataTable, type ColumnDef, RowActions, MobileFormSheet, FilterBar, Tabs } from '@/components/ui';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { BillingInvoiceSheet, ReasonSheet } from '@/components/platform/InvoiceMobile';
 import { BillingExtraItems } from '@/components/platform/BillingExtraItems';
@@ -18,7 +19,8 @@ function fmtDate(v?: string | null): string {
 export default function BillingPage() {
   const isMobile = useIsMobile();
   const {
-    invoices, pagination, isLoading,
+    access,
+    invoices, pagination, filters, updateFilters, isLoading,
     activeSubscriptions,
     showGenerateModal, openGenerateModal, closeGenerateModal, generateForm, handleGenerateSubmit, isGenerating,
     extraItems, addExtraItemRow, updateExtraItemRow, removeExtraItemRow,
@@ -26,11 +28,16 @@ export default function BillingPage() {
     schoolInvoiceOptions,
     pendingPayments, isPendingLoading, approvePayment, rejectPayment,
     rejectingPaymentId, setRejectingPaymentId,
-    oneTimeCharges, chargesPagination, isChargesLoading,
+    oneTimeCharges, chargesPagination, isChargesLoading, setChargesPage,
     viewingInvoice, isDetailLoading, openInvoice, closeInvoice,
     canAddItems, addItemToInvoice, isAddingItem,
   } = useBilling();
-  const { schools } = useSchools({ limit: 100 });
+  const { schools } = useSchoolOptions();
+  const visibleTabs = BILLING_TABS.filter((t) =>
+    t.value === 'invoices' ? access.canViewBilling : t.value === 'charges' ? access.canManageBilling : access.canApprovePayments,
+  );
+  const [selectedTab, setTab] = useState<BillingTab>('invoices');
+  const tab = visibleTabs.some((t) => t.value === selectedTab) ? selectedTab : visibleTabs[0]?.value;
   const [rejectReason, setRejectReason] = useState('');
   const [newItemDescription, setNewItemDescription] = useState('');
   const [newItemAmount, setNewItemAmount] = useState('');
@@ -245,43 +252,75 @@ export default function BillingPage() {
         title={BILLING_PAGE.title}
         subtitle={pagination ? `${pagination.total} invoices` : BILLING_PAGE.description}
         actions={
-          <Div type="row" gap="sm" wrap>
-            <Button variant="outline" onClick={openChargeModal}>{BILLING_PAGE.addCharge}</Button>
-            <Button onClick={openGenerateModal}>{BILLING_PAGE.generateInvoice}</Button>
-          </Div>
+          access.canManageBilling ? (
+            <Div type="row" gap="sm" wrap>
+              <Button variant="outline" onClick={openChargeModal}>{BILLING_PAGE.addCharge}</Button>
+              <Button onClick={openGenerateModal}>{BILLING_PAGE.generateInvoice}</Button>
+            </Div>
+          ) : undefined
         }
       />
 
-      <DataTable
-        columns={invoiceColumns}
-        data={invoices}
-        isLoading={isLoading}
-        emptyText={BILLING_PAGE.empty}
-        pagination={pagination ?? undefined}
-        onRowClick={(row) => openInvoice(row.original.id)}
-        fillViewport
-      />
+      {visibleTabs.length > 1 && (
+        <Tabs
+          options={visibleTabs.map((t) => ({
+            value: t.value as BillingTab,
+            label: t.value === 'pending' && pendingPayments.length > 0 ? `${t.label} (${pendingPayments.length})` : t.label,
+          }))}
+          value={tab}
+          onChange={setTab}
+          className="w-full sm:w-[30rem]"
+        />
+      )}
 
-      <PageHeader
-        title={ONE_TIME_CHARGES_SECTION.title}
-        subtitle={chargesPagination ? `${chargesPagination.total} charges` : undefined}
-      />
+      {tab === 'invoices' && (
+        <>
+          <FilterBar>
+            <ResponsiveSelect
+              width="md"
+              options={INVOICE_STATUS_OPTIONS}
+              customPlaceholder={BILLING_PAGE.filters.allStatuses}
+              value={filters.status ?? ''}
+              onChange={(e) => updateFilters({ status: (e.target.value || undefined) as InvoiceStatus | undefined })}
+            />
+            <ResponsiveSelect
+              width="md"
+              options={schools.map((s) => ({ value: s.id, label: s.name }))}
+              customPlaceholder={BILLING_PAGE.filters.allSchools}
+              value={filters.school_id ?? ''}
+              onChange={(e) => updateFilters({ school_id: e.target.value || undefined })}
+            />
+          </FilterBar>
+          <DataTable
+            columns={invoiceColumns}
+            data={invoices}
+            isLoading={isLoading}
+            emptyText={BILLING_PAGE.empty}
+            pagination={pagination ? { ...pagination, onPageChange: (page) => updateFilters({ page }) } : undefined}
+            onRowClick={(row) => openInvoice(row.original.id)}
+            fillViewport
+          />
+        </>
+      )}
 
-      <DataTable
-        columns={oneTimeChargeColumns}
-        data={oneTimeCharges}
-        isLoading={isChargesLoading}
-        emptyText={ONE_TIME_CHARGES_SECTION.empty}
-      />
+      {tab === 'charges' && (
+        <DataTable
+          columns={oneTimeChargeColumns}
+          data={oneTimeCharges}
+          isLoading={isChargesLoading}
+          emptyText={ONE_TIME_CHARGES_SECTION.empty}
+          pagination={chargesPagination ? { ...chargesPagination, onPageChange: setChargesPage } : undefined}
+        />
+      )}
 
-      <PageHeader title={PENDING_PAYMENTS_SECTION.title} />
-
-      <DataTable
-        columns={pendingPaymentColumns}
-        data={pendingPayments}
-        isLoading={isPendingLoading}
-        emptyText={PENDING_PAYMENTS_SECTION.empty}
-      />
+      {tab === 'pending' && (
+        <DataTable
+          columns={pendingPaymentColumns}
+          data={pendingPayments}
+          isLoading={isPendingLoading}
+          emptyText={PENDING_PAYMENTS_SECTION.empty}
+        />
+      )}
 
       {isMobile && (
         <>

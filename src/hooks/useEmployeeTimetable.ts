@@ -17,8 +17,8 @@ export function useEmployeeTimetable() {
   const loadStaff = useCallback(async () => {
     setIsLoadingStaff(true);
     try {
-      const staffRes = await import('@/services/staff.service').then((m) => m.StaffService.list({ limit: 100 }));
-      setStaff(staffRes.items.map((s: any) => ({ id: s.id, name: `${s.first_name} ${s.last_name}` })));
+      const staffRes = await import('@/services/staff.service').then((m) => m.StaffService.listAll());
+      setStaff(staffRes.map((s: any) => ({ id: s.id, name: `${s.first_name} ${s.last_name}` })));
     } catch { /* ignore */ } finally { setIsLoadingStaff(false); }
   }, []);
 

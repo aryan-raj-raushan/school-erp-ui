@@ -95,10 +95,10 @@ export function useStaffDetail(id: string | undefined) {
     try {
       const [rolesList, staffList] = await Promise.all([
         RolesService.list({ limit: 100 }),
-        StaffService.list({ limit: 100 }),
+        StaffService.listAll(),
       ]);
       setAllRoles(rolesList.items);
-      setStaffMembers(staffList.items);
+      setStaffMembers(staffList);
     } catch {
       // non-critical — selects just won't have options
     }

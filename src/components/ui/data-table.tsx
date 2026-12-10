@@ -139,8 +139,8 @@ export function DataTable<TData>({
   const effectivePagination: DataTablePagination | undefined = clientPaged
     ? { total: data.length, page: currentClientPage, totalPages: clientTotalPages, onPageChange: setClientPage }
     : pagination;
-  const showsPaginationFooter = !!effectivePagination && effectivePagination.totalPages > 1;
-  const paginationFooter = showsPaginationFooter && (
+  const showsPaginationFooter = clientPaged || (!!pagination && pagination.total > 0);
+  const paginationFooter = showsPaginationFooter && effectivePagination && (
     <TablePagination
       total={effectivePagination.total}
       page={effectivePagination.page}

@@ -291,6 +291,28 @@
     @apply font-sans;
   }
 
+  button:not(:disabled),
+  a[href],
+  summary,
+  label[for],
+  select:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="link"],
+  [role="menuitem"]:not([data-disabled]),
+  [role="option"]:not([data-disabled]),
+  [role="checkbox"],
+  [role="switch"],
+  [role="radio"],
+  [role="combobox"] {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled="true"],
+  [data-disabled] {
+    cursor: not-allowed;
+  }
+
   /* shadcn Checkbox look on every native checkbox, so register()/onChange call sites keep working unchanged. */
   input[type="checkbox"] {
     appearance: none;

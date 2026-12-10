@@ -24,6 +24,17 @@ export const RFID_INVENTORY_PAGE = {
   description: 'Track RFID devices — stock, assignment and installation',
   addButton: 'Add Device',
   empty: 'No devices yet',
+  tabs: {
+    inventory: 'Inventory',
+    discovered: 'Discovered devices',
+  },
+  filters: {
+    search: 'Search by device ID',
+    allStatuses: 'All statuses',
+    allSchools: 'All schools',
+    fromDate: 'Added from',
+    toDate: 'Added to',
+  },
   table: {
     identifier: 'Device ID',
     model: 'Model',

@@ -10,6 +10,8 @@ export interface RfidDeviceFilters {
   search?: string;
   status?: RfidDeviceStatus;
   school_id?: string;
+  from_date?: string;
+  to_date?: string;
   [key: string]: unknown;
 }
 

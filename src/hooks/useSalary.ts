@@ -154,7 +154,7 @@ export function useSalary() {
     fetchAssignments();
     fetchTransactions();
     // Load staff + finance data for dropdowns
-    StaffService.list({ limit: 100 }).then(r => setStaffList(r.items)).catch(() => {});
+    StaffService.listAll().then(setStaffList).catch(() => {});
     FinanceService.listAccounts({ limit: 100, is_enabled: true }).then(r => setFinanceAccounts(r.items)).catch(() => {});
     FinanceService.listHeads({ limit: 100, head_type: 'Expense', is_enabled: true }).then(r => setExpenseHeads(r.items)).catch(() => {});
   }, [fetchHeads, fetchTemplates, fetchAssignments, fetchTransactions]);

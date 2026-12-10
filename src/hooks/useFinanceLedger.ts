@@ -100,8 +100,7 @@ export function useFinanceLedger() {
 
   const loadStaff = useCallback(async () => {
     try {
-      const res = await StaffService.list({ limit: 100 });
-      setStaffList(res.items);
+      setStaffList(await StaffService.listAll());
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Failed to load staff');
     }

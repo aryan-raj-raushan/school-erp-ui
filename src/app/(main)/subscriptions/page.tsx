@@ -1,23 +1,23 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { Ban } from 'lucide-react';
 import { useSubscriptions } from '@/hooks/useSubscriptions';
-import { useSchools } from '@/hooks/useSchools';
+import { useSchoolOptions } from '@/hooks/useSchoolOptions';
 import {
-  SUBSCRIPTIONS_PAGE, SUBSCRIPTION_STATUS_BADGE, PLAN_TYPE_OPTIONS,
+  SUBSCRIPTIONS_PAGE, SUBSCRIPTION_STATUS_BADGE, SUBSCRIPTION_STATUS_OPTIONS, PLAN_TYPE_OPTIONS,
   BILLING_MODEL_OPTIONS, RESTRICTION_MODE_OPTIONS, PAYMENT_METHOD_OPTIONS,
 } from '@/constants';
 import { PERMISSIONS, RESOURCE_LABELS } from '@/constants/permissions.registry';
 import {
   Div, P, Button,
-  Table, TableHead, TableHeadRow, TableHeaderCell, TableBody, TableRow, TableCell, TableEmptyRow, TablePagination,
-  FormField, Input, CheckboxLabel,
-  Badge, Spinner,
+  DataTable, type ColumnDef, FilterBar, RowActions, ConfirmDialog,
+  FormField, Input, Textarea, CheckboxLabel,
+  Badge,
   PageHeader, PageCol,
   ResponsiveSelect, ResponsiveModalContainer,
-  BottomSheet,
-  MobileTextField,
 } from '@/components/ui';
+import type { Subscription } from '@/types';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { SubscriptionMobileForm } from '@/components/platform/SubscriptionMobileForm';
 
@@ -26,13 +26,14 @@ const RESTRICTABLE_RESOURCES = Object.keys(PERMISSIONS);
 export default function SubscriptionsPage() {
   const isMobile = useIsMobile();
   const {
-    subscriptions, pagination, isLoading, plans,
+    subscriptions, pagination, isLoading, plans, filters, updateFilters, canManageSubscriptions,
     showModal, openModal, closeModal, form, handleSubmit, isSubmitting, toggleArrayValue,
     cancelSubscription,
   } = useSubscriptions();
-  const { schools } = useSchools({ limit: 100 });
-  const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const { schools } = useSchoolOptions();
+  const [cancelling, setCancelling] = useState<Subscription | null>(null);
   const [cancelReason, setCancelReason] = useState('');
+  const [isCancelling, setIsCancelling] = useState(false);
 
   const planId = form.watch('plan_id');
   const billingModel = form.watch('billing_model');
@@ -42,11 +43,80 @@ export default function SubscriptionsPage() {
   const autoRenew = form.watch('auto_renew');
   const isTrial = form.watch('is_trial');
 
-  function handleCancelConfirm(id: string) {
-    cancelSubscription(id, cancelReason.trim() || undefined);
-    setCancellingId(null);
+  function closeCancelDialog() {
+    setCancelling(null);
     setCancelReason('');
   }
+
+  async function handleCancelConfirm() {
+    if (!cancelling) return;
+    setIsCancelling(true);
+    await cancelSubscription(cancelling.id, cancelReason.trim() || undefined);
+    setIsCancelling(false);
+    closeCancelDialog();
+  }
+
+  const columns = useMemo<ColumnDef<Subscription>[]>(
+    () => [
+      {
+        id: 'school',
+        header: SUBSCRIPTIONS_PAGE.table.school,
+        meta: { primary: true },
+        cell: ({ row }) => row.original.school_name ?? '—',
+      },
+      { accessorKey: 'plan_name', header: SUBSCRIPTIONS_PAGE.table.plan },
+      { accessorKey: 'plan_type', header: SUBSCRIPTIONS_PAGE.table.type },
+      {
+        id: 'amount',
+        header: SUBSCRIPTIONS_PAGE.table.amount,
+        cell: ({ row }) =>
+          row.original.billing_model === 'PER_STUDENT'
+            ? `₹${row.original.price_per_student ?? '—'}/student`
+            : `₹${row.original.amount ?? '—'}`,
+      },
+      {
+        id: 'status',
+        header: SUBSCRIPTIONS_PAGE.table.status,
+        cell: ({ row }) => (
+          <Div type="row" align="center" gap="xs">
+            <Badge variant={SUBSCRIPTION_STATUS_BADGE[row.original.status]}>{row.original.status}</Badge>
+            {row.original.auto_renew && (row.original.status === 'ACTIVE' || row.original.status === 'TRIAL') && (
+              <Badge variant="default">↻</Badge>
+            )}
+          </Div>
+        ),
+      },
+      {
+        id: 'start_date',
+        header: SUBSCRIPTIONS_PAGE.table.startDate,
+        cell: ({ row }) => (row.original.start_date ? new Date(row.original.start_date).toLocaleDateString() : '—'),
+      },
+      {
+        id: 'end_date',
+        header: SUBSCRIPTIONS_PAGE.table.endDate,
+        cell: ({ row }) => (row.original.end_date ? new Date(row.original.end_date).toLocaleDateString() : '—'),
+      },
+      {
+        id: 'actions',
+        header: SUBSCRIPTIONS_PAGE.table.actions,
+        cell: ({ row }) => (
+          <RowActions
+            actions={[
+              {
+                label: SUBSCRIPTIONS_PAGE.cancelAction,
+                icon: <Ban size={14} />,
+                variant: 'destructive',
+                hidden: !canManageSubscriptions || (row.original.status !== 'ACTIVE' && row.original.status !== 'TRIAL'),
+                confirm: false,
+                onClick: () => setCancelling(row.original),
+              },
+            ]}
+          />
+        ),
+      },
+    ],
+    [canManageSubscriptions],
+  );
 
   if (isMobile && showModal) {
     return (
@@ -67,127 +137,57 @@ export default function SubscriptionsPage() {
         title={SUBSCRIPTIONS_PAGE.title}
         subtitle={SUBSCRIPTIONS_PAGE.description}
         illustration="/illustrations/sparkles.svg"
-        actions={<Button onClick={openModal}>{SUBSCRIPTIONS_PAGE.addButton}</Button>}
+        actions={canManageSubscriptions ? <Button onClick={openModal}>{SUBSCRIPTIONS_PAGE.addButton}</Button> : undefined}
       />
 
-      <Table>
-        <TableHead>
-          <TableHeadRow>
-            <TableHeaderCell>{SUBSCRIPTIONS_PAGE.table.school}</TableHeaderCell>
-            <TableHeaderCell>{SUBSCRIPTIONS_PAGE.table.plan}</TableHeaderCell>
-            <TableHeaderCell>{SUBSCRIPTIONS_PAGE.table.type}</TableHeaderCell>
-            <TableHeaderCell>{SUBSCRIPTIONS_PAGE.table.amount}</TableHeaderCell>
-            <TableHeaderCell>{SUBSCRIPTIONS_PAGE.table.status}</TableHeaderCell>
-            <TableHeaderCell>{SUBSCRIPTIONS_PAGE.table.startDate}</TableHeaderCell>
-            <TableHeaderCell>{SUBSCRIPTIONS_PAGE.table.endDate}</TableHeaderCell>
-            <TableHeaderCell>{SUBSCRIPTIONS_PAGE.table.actions}</TableHeaderCell>
-          </TableHeadRow>
-        </TableHead>
-        <TableBody>
-          {isLoading ? (
-            <TableEmptyRow colSpan={8}><Spinner /></TableEmptyRow>
-          ) : subscriptions.length === 0 ? (
-            <TableEmptyRow colSpan={8}>{SUBSCRIPTIONS_PAGE.empty}</TableEmptyRow>
-          ) : (
-            subscriptions.map((sub) => {
-              const school = schools.find((s) => s.id === sub.school_id);
-              return (
-                <TableRow key={sub.id}>
-                  <TableCell primary>{school?.name ?? sub.school_id.slice(0, 8)}</TableCell>
-                  <TableCell>{sub.plan_name}</TableCell>
-                  <TableCell>{sub.plan_type}</TableCell>
-                  <TableCell primary>
-                    {sub.billing_model === 'PER_STUDENT'
-                      ? `₹${sub.price_per_student ?? '—'}/student`
-                      : `₹${sub.amount ?? '—'}`}
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={SUBSCRIPTION_STATUS_BADGE[sub.status]}>{sub.status}</Badge>
-                    {sub.auto_renew && (sub.status === 'ACTIVE' || sub.status === 'TRIAL') && (
-                      <Badge variant="default" className="ml-1">↻</Badge>
-                    )}
-                  </TableCell>
-                  <TableCell>{sub.start_date ? new Date(sub.start_date).toLocaleDateString() : '—'}</TableCell>
-                  <TableCell>{sub.end_date ? new Date(sub.end_date).toLocaleDateString() : '—'}</TableCell>
-                  <TableCell>
-                    {sub.status !== 'ACTIVE' && sub.status !== 'TRIAL' ? '—' : !isMobile && cancellingId === sub.id ? (
-                      <Div type="col" gap="xs">
-                        <Input
-                          width="sm"
-                          placeholder={SUBSCRIPTIONS_PAGE.cancelPrompt}
-                          value={cancelReason}
-                          onChange={(e) => setCancelReason(e.target.value)}
-                        />
-                        <Div type="row" gap="xs">
-                          <Button size="sm" variant="ghost" onClick={() => handleCancelConfirm(sub.id)}>
-                            {SUBSCRIPTIONS_PAGE.cancelSubmit}
-                          </Button>
-                          <Button size="sm" variant="outline" onClick={() => { setCancellingId(null); setCancelReason(''); }}>
-                            {SUBSCRIPTIONS_PAGE.cancelDismiss}
-                          </Button>
-                        </Div>
-                      </Div>
-                    ) : (
-                      <Button size="sm" variant="outline" onClick={() => setCancellingId(sub.id)}>
-                        {SUBSCRIPTIONS_PAGE.cancelAction}
-                      </Button>
-                    )}
-                  </TableCell>
-                </TableRow>
-              );
-            })
-          )}
-        </TableBody>
-      </Table>
+      <FilterBar>
+        <ResponsiveSelect
+          width="md"
+          options={SUBSCRIPTION_STATUS_OPTIONS}
+          customPlaceholder={SUBSCRIPTIONS_PAGE.filters.allStatuses}
+          value={filters.status ?? ''}
+          onChange={(e) => updateFilters({ status: e.target.value || undefined })}
+        />
+        <ResponsiveSelect
+          width="md"
+          options={schools.map((s) => ({ value: s.id, label: s.name }))}
+          customPlaceholder={SUBSCRIPTIONS_PAGE.filters.allSchools}
+          value={filters.school_id ?? ''}
+          onChange={(e) => updateFilters({ school_id: e.target.value || undefined })}
+        />
+      </FilterBar>
 
-      {pagination && pagination.totalPages > 1 && (
-        <TablePagination total={pagination.total} page={pagination.page} totalPages={pagination.totalPages} />
-      )}
+      <DataTable
+        columns={columns}
+        data={subscriptions}
+        isLoading={isLoading}
+        emptyText={SUBSCRIPTIONS_PAGE.empty}
+        pagination={pagination ? { ...pagination, onPageChange: (page) => updateFilters({ page }) } : undefined}
+      />
 
-      {isMobile && (
-        <BottomSheet
-          isOpen={cancellingId !== null}
-          onClose={() => {
-            setCancellingId(null);
-            setCancelReason('');
-          }}
-          title={SUBSCRIPTIONS_PAGE.cancelAction}
-          maxHeight="70dvh"
-          footer={
-            <Div type="row" className="flex gap-3">
-              <Button
-                type="button"
-                variant="outline"
-                size="lg"
-                className="flex-1"
-                onClick={() => {
-                  setCancellingId(null);
-                  setCancelReason('');
-                }}
-              >
-                {SUBSCRIPTIONS_PAGE.cancelDismiss}
-              </Button>
-              <Button
-                type="button"
-                variant="destructive"
-                size="lg"
-                className="flex-[2]"
-                onClick={() => cancellingId && handleCancelConfirm(cancellingId)}
-              >
-                {SUBSCRIPTIONS_PAGE.cancelSubmit}
-              </Button>
+      {cancelling && (
+        <ConfirmDialog
+          destructive
+          title={SUBSCRIPTIONS_PAGE.cancelTitle}
+          description={
+            <Div type="col" gap="sm">
+              <P color="muted">
+                {SUBSCRIPTIONS_PAGE.cancelDescription(cancelling.school_name ?? 'This school', cancelling.plan_name)}
+              </P>
+              <Textarea
+                rows={3}
+                placeholder={SUBSCRIPTIONS_PAGE.cancelPrompt}
+                value={cancelReason}
+                onChange={(e) => setCancelReason(e.target.value)}
+              />
             </Div>
           }
-        >
-          <Div className="pt-1">
-            <MobileTextField
-              label="Reason"
-              placeholder={SUBSCRIPTIONS_PAGE.cancelPrompt}
-              value={cancelReason}
-              onChange={(e) => setCancelReason(e.target.value)}
-            />
-          </Div>
-        </BottomSheet>
+          confirmLabel={SUBSCRIPTIONS_PAGE.cancelSubmit}
+          cancelLabel={SUBSCRIPTIONS_PAGE.cancelDismiss}
+          busy={isCancelling}
+          onClose={closeCancelDialog}
+          onConfirm={handleCancelConfirm}
+        />
       )}
 
       {!isMobile && (

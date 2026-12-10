@@ -66,12 +66,12 @@ export function useCreateTimetable() {
     try {
       const [clsRes, staffRes, subRes] = await Promise.all([
         ClassesService.list({ limit: 100 }),
-        import('@/services/staff.service').then((m) => m.StaffService.list({ limit: 100 })),
-        SubjectsService.list({ limit: 100 }),
+        import('@/services/staff.service').then((m) => m.StaffService.listAll()),
+        SubjectsService.listAll(),
       ]);
       setClasses(clsRes.items);
-      setStaff(staffRes.items.map((s: any) => ({ id: s.id, name: `${s.first_name} ${s.last_name}` })));
-      setSubjects(subRes.items);
+      setStaff(staffRes.map((s: any) => ({ id: s.id, name: `${s.first_name} ${s.last_name}` })));
+      setSubjects(subRes);
     } catch (err) { toast.error(errorMessage(err, 'Failed to load form data')); }
     finally { setIsLoadingData(false); }
   }, []);

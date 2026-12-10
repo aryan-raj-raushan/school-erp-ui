@@ -14,8 +14,7 @@ export function useSubjectsPage() {
   const fetchSubjects = useCallback(async () => {
     setIsLoading(true);
     try {
-      const res = await SubjectsService.list({ limit: 100 });
-      setSubjects(res.items);
+      setSubjects(await SubjectsService.listAll());
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Failed to load subjects');
     } finally {

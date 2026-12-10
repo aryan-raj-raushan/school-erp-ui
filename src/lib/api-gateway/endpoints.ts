@@ -30,6 +30,7 @@ export const ENDPOINTS = {
   },
   schools: {
     list: "/schools",
+    options: "/schools/options",
     byId: (id: string) => `/schools/${id}`,
     deletionSummary: (id: string) => `/schools/${id}/deletion-summary`,
     admin: (id: string) => `/schools/${id}/admin`,

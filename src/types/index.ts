@@ -868,6 +868,7 @@ export type PaymentMethod = 'RAZORPAY' | 'STRIPE' | 'BANK_TRANSFER' | 'QR_CODE' 
 export interface Subscription {
   id: string;
   school_id: string;
+  school_name?: string | null;
   plan_id?: string | null;
   plan_name: string;
   plan_type: PlanType;

@@ -10,6 +10,23 @@ export const INVOICE_STATUS_BADGE: Record<InvoiceStatus, BadgeVariant> = {
   VOID: 'default',
 };
 
+export const INVOICE_STATUS_OPTIONS: { value: InvoiceStatus; label: string }[] = [
+  { value: 'DRAFT', label: 'Draft' },
+  { value: 'ISSUED', label: 'Issued' },
+  { value: 'PARTIALLY_PAID', label: 'Partially paid' },
+  { value: 'PAID', label: 'Paid' },
+  { value: 'OVERDUE', label: 'Overdue' },
+  { value: 'VOID', label: 'Void' },
+];
+
+export const BILLING_TABS = [
+  { value: 'invoices', label: 'Invoices' },
+  { value: 'charges', label: 'One-time charges' },
+  { value: 'pending', label: 'Pending payments' },
+] as const;
+
+export type BillingTab = (typeof BILLING_TABS)[number]['value'];
+
 export const ONE_TIME_CHARGE_TYPE_OPTIONS = [
   { value: 'RFID_DEVICE', label: 'RFID Device' },
   { value: 'RFID_INSTALLATION', label: 'RFID Installation' },
@@ -116,6 +133,10 @@ export const BILLING_PAGE = {
   description: 'Company-wide invoices, generation and one-time charges',
   generateInvoice: 'Generate Invoice',
   addCharge: 'Add One-Time Charge',
+  filters: {
+    allStatuses: 'All statuses',
+    allSchools: 'All schools',
+  },
   table: {
     number: 'Invoice #',
     school: 'School',

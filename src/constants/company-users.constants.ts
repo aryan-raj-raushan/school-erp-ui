@@ -2,6 +2,12 @@ export const TEAM_PAGE = {
   title: 'Team',
   description: 'Manage team logins, their roles and what each role can access',
   addButton: 'Add Team Member',
+  createRoleButton: 'Create Role',
+  filters: {
+    search: 'Search by name or email',
+    allRoles: 'All roles',
+    allStatuses: 'All statuses',
+  },
   empty: 'No team members yet',
   table: {
     name: 'Name',

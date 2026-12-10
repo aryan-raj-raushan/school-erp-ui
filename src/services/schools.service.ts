@@ -5,6 +5,8 @@ import type { BoardType } from '@/constants';
 
 export type { School };
 
+export type SchoolOption = Pick<School, 'id' | 'name' | 'is_active'>;
+
 export interface SchoolFilters {
   page?: number;
   limit?: number;
@@ -78,6 +80,11 @@ export interface SchoolDeletionResult {
 }
 
 export const SchoolsService = {
+  async options(): Promise<SchoolOption[]> {
+    const res = await apiGateway.get<SchoolOption[]>(ENDPOINTS.schools.options);
+    return res.data;
+  },
+
   async list(filters: SchoolFilters = {}): Promise<PaginatedSchools> {
     const res = await apiGateway.get<School[]>(ENDPOINTS.schools.list, { params: filters });
     return { items: res.data, pagination: res.pagination! };

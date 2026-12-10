@@ -71,7 +71,7 @@ export const SUPER_ADMIN_NAV_MAIN: NavItemConfig[] = [
   },
 ];
 
-const CUSTOM_ROLE_NAV_PERMISSIONS: Record<string, PlatformPermissionSlug[]> = {
+const PLATFORM_NAV_PERMISSIONS: Record<string, PlatformPermissionSlug[]> = {
   "/dashboard": [PLATFORM_PERMISSIONS.dashboard],
   "/schools": [PLATFORM_PERMISSIONS.schools],
   "/subscriptions": [PLATFORM_PERMISSIONS.subscriptions, PLATFORM_PERMISSIONS.subscriptionsManage],
@@ -81,13 +81,17 @@ const CUSTOM_ROLE_NAV_PERMISSIONS: Record<string, PlatformPermissionSlug[]> = {
 };
 
 /* ---------------------------------------------------
-Custom platform role — Super Admin modules gated by the role's permissions
+Every company role other than Super Admin — modules gated by the permissions on the user's profile
 --------------------------------------------------- */
-export const CUSTOM_ROLE_NAV_MAIN: NavItemConfig[] = SUPER_ADMIN_NAV_MAIN.filter(
-  (item) => item.url in CUSTOM_ROLE_NAV_PERMISSIONS,
-).map((item) => ({ ...item, permissions: CUSTOM_ROLE_NAV_PERMISSIONS[item.url] }));
+export const PLATFORM_ROLE_NAV_MAIN: NavItemConfig[] = SUPER_ADMIN_NAV_MAIN.filter(
+  (item) => item.url in PLATFORM_NAV_PERMISSIONS,
+).map((item) => ({
+  ...item,
+  title: item.url === "/dashboard" ? "Dashboard" : item.title,
+  permissions: PLATFORM_NAV_PERMISSIONS[item.url],
+}));
 
-export const SUPER_ADMIN_NAV_SECONDARY: NavItemConfig[] = [
+export const COMPANY_NAV_SECONDARY: NavItemConfig[] = [
   {
     title: "Appearance",
     url: "/appearance",
@@ -99,63 +103,6 @@ export const SUPER_ADMIN_NAV_SECONDARY: NavItemConfig[] = [
     icon: CircleHelp,
   },
 ];
-
-/* ---------------------------------------------------
-Sales Executive — scoped to their assigned schools
---------------------------------------------------- */
-export const SALES_NAV_MAIN: NavItemConfig[] = [
-  {
-    title: "Dashboard",
-    url: "/dashboard",
-    icon: LayoutDashboard,
-  },
-  {
-    title: "Schools",
-    url: "/schools",
-    icon: Building2,
-  },
-  {
-    title: "Billing",
-    url: "/billing",
-    icon: Landmark,
-  },
-];
-
-export const SALES_NAV_SECONDARY: NavItemConfig[] = [
-  {
-    title: "Appearance",
-    url: "/appearance",
-    icon: Palette,
-  },
-  {
-    title: "Get Help",
-    url: "/help",
-    icon: CircleHelp,
-  },
-];
-
-/* ---------------------------------------------------
-Operator — company-wide payment verification staff
---------------------------------------------------- */
-export const OPERATOR_NAV_MAIN: NavItemConfig[] = [
-  {
-    title: "Dashboard",
-    url: "/dashboard",
-    icon: LayoutDashboard,
-  },
-  {
-    title: "Schools",
-    url: "/schools",
-    icon: Building2,
-  },
-  {
-    title: "Billing",
-    url: "/billing",
-    icon: Landmark,
-  },
-];
-
-export const OPERATOR_NAV_SECONDARY: NavItemConfig[] = SALES_NAV_SECONDARY;
 
 /* ---------------------------------------------------
 School Admin & staff — daily work first; one-time configuration lives on the School Setup page

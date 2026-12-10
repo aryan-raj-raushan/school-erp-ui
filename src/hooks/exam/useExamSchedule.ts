@@ -223,8 +223,8 @@ export function useExamScheduleForm() {
   async function loadAllSubjects() {
     setIsLoadingSubjects(true);
     try {
-      const res = await SubjectsService.list({ limit: 100 });
-      const rows = res.items.map((s) => ({
+      const subjects = await SubjectsService.listAll();
+      const rows = subjects.map((s) => ({
         ...defaultScheduleItem,
         subject_id: s.id,
         subject_name: s.name,

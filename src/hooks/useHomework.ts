@@ -39,10 +39,10 @@ export function useHomework() {
     try {
       const [clsRes, subRes] = await Promise.all([
         ClassesService.list({ limit: 100 }),
-        SubjectsService.list({ limit: 100 }),
+        SubjectsService.listAll(),
       ]);
       setClasses(clsRes.items);
-      setSubjects(subRes.items);
+      setSubjects(subRes);
     } catch { /* ignore */ }
   }, []);
 

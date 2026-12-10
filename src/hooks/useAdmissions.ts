@@ -187,8 +187,8 @@ export function useAdmissionLookups() {
     ClassesService.list()
       .then((r) => setClasses(r.items))
       .catch(() => {});
-    StaffService.list()
-      .then((r) => setTeachers(r.items))
+    StaffService.listAll()
+      .then(setTeachers)
       .catch(() => {});
   }, []);
 
@@ -277,7 +277,7 @@ export function useAdmissionEnquiryDetail(id?: string) {
       AdmissionSourcesService.list({ is_enabled: true }).then((r) =>
         setSources(r.items),
       ),
-      StaffService.list().then((r) => setTeachers(r.items)),
+      StaffService.listAll().then(setTeachers),
     ]).catch(() => {});
   }, []);
 

@@ -16,14 +16,19 @@ import {
   type ColumnDef,
 } from "@/components/ui";
 import type { CompanyRole } from "@/services/company-roles.service";
-import { useCompanyRoles } from "@/hooks/useCompanyRoles";
+import type { useCompanyRoles } from "@/hooks/useCompanyRoles";
 import { TEAM_PAGE } from "@/constants";
 
 function roleLabel(role: string): string {
   return (TEAM_PAGE.roleLabels as Record<string, string>)[role] ?? role;
 }
 
-export function CompanyRolesPanel({ onRolesChanged }: { onRolesChanged?: () => void }) {
+interface CompanyRolesPanelProps {
+  rolesState: ReturnType<typeof useCompanyRoles>;
+  onRolesChanged?: () => void;
+}
+
+export function CompanyRolesPanel({ rolesState, onRolesChanged }: CompanyRolesPanelProps) {
   const {
     roles,
     catalog,
@@ -37,7 +42,7 @@ export function CompanyRolesPanel({ onRolesChanged }: { onRolesChanged?: () => v
     togglePermission,
     saveRole,
     deleteRole,
-  } = useCompanyRoles();
+  } = rolesState;
 
   const permissionLabel = useMemo(() => {
     const map = new Map<string, string>();
@@ -88,13 +93,10 @@ export function CompanyRolesPanel({ onRolesChanged }: { onRolesChanged?: () => v
 
   return (
     <Div type="col" gap="md">
-      <Div type="row" justify="between" align="center" gap="sm" className="flex-wrap">
-        <P color="muted" className="text-sm">
-          Create roles for your team and choose exactly which parts of the platform each role can open. Only a Super
-          Admin can manage roles.
-        </P>
-        <Button onClick={() => openRole()}>Create Role</Button>
-      </Div>
+      <P color="muted" className="text-sm">
+        Create roles for your team and choose exactly which parts of the platform each role can open. Only a Super
+        Admin can manage roles.
+      </P>
 
       <DataTable columns={columns} data={roles} isLoading={isLoading} emptyText="No custom roles yet" />
 

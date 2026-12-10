@@ -1,5 +1,6 @@
 import { apiGateway } from '@/lib/api-gateway/api-gateway.instance';
 import { ENDPOINTS } from '@/lib/api-gateway/endpoints';
+import { fetchAllPages } from '@/lib/api-gateway/fetch-all-pages';
 import type { Class, Section, Subject, PaginationMeta } from '@/types';
 
 export interface ClassFilters {
@@ -50,7 +51,6 @@ type RawClassSection = {
   student_capacity?: number | null; created_at: string; updated_at?: string | null;
 };
 
-const CLASS_SECTION_PAGE_SIZE = 100;
 async function fetchClassSections(
   filters: ClassFilters,
 ): Promise<{ raw: RawClassSection[]; pagination: PaginationMeta }> {
@@ -58,17 +58,7 @@ async function fetchClassSections(
     const res = await apiGateway.get<RawClassSection[]>(ENDPOINTS.classes.list, { params: filters });
     return { raw: res.data, pagination: res.pagination! };
   }
-  const raw: RawClassSection[] = [];
-  let page = 1;
-  let totalPages = 1;
-  do {
-    const res = await apiGateway.get<RawClassSection[]>(ENDPOINTS.classes.list, {
-      params: { ...filters, page, limit: CLASS_SECTION_PAGE_SIZE },
-    });
-    raw.push(...res.data);
-    totalPages = res.pagination?.totalPages ?? 1;
-    page += 1;
-  } while (page <= totalPages);
+  const raw = await fetchAllPages<RawClassSection>(ENDPOINTS.classes.list, { ...filters });
   return {
     raw,
     pagination: { page: 1, limit: raw.length, total: raw.length, totalPages: 1 },

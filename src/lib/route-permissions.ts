@@ -2,9 +2,8 @@ import { AuthContext, Role, type UserProfile } from '@/types';
 import {
   SCHOOL_NAV_MAIN,
   SUPER_ADMIN_NAV_MAIN,
-  SALES_NAV_MAIN,
-  OPERATOR_NAV_MAIN,
-  CUSTOM_ROLE_NAV_MAIN,
+  PLATFORM_ROLE_NAV_MAIN,
+  SCHOOL_NAV_SECONDARY,
 } from '@/constants/layout/app-sidebar.constants';
 import type { NavItemConfig } from '@/types/layout/app-sidebar';
 
@@ -19,10 +18,7 @@ export function selectNavMain(
   context: AuthContext | null,
 ): NavItemConfig[] {
   if (context !== AuthContext.COMPANY) return SCHOOL_NAV_MAIN;
-  if (user?.company_role_id) return CUSTOM_ROLE_NAV_MAIN;
-  if (user?.role === Role.SALES) return SALES_NAV_MAIN;
-  if (user?.role === Role.OPERATOR) return OPERATOR_NAV_MAIN;
-  return SUPER_ADMIN_NAV_MAIN;
+  return user?.role === Role.SUPER_ADMIN ? SUPER_ADMIN_NAV_MAIN : PLATFORM_ROLE_NAV_MAIN;
 }
 
 function navUrls(navMain: NavItemConfig[]): string[] {
@@ -35,7 +31,11 @@ function matchesAny(pathname: string, urls: string[]): boolean {
   return urls.some((url) => pathname === url || pathname.startsWith(`${url}/`));
 }
 
-const COMPANY_NAVS = [SUPER_ADMIN_NAV_MAIN, SALES_NAV_MAIN, OPERATOR_NAV_MAIN, CUSTOM_ROLE_NAV_MAIN];
+const COMPANY_NAVS = [SUPER_ADMIN_NAV_MAIN, PLATFORM_ROLE_NAV_MAIN];
+
+export function isPathInNav(pathname: string, navMain: NavItemConfig[]): boolean {
+  return matchesAny(pathname, navUrls(navMain));
+}
 
 export function isCompanyOnlyPath(pathname: string): boolean {
   const schoolUrls = navUrls(SCHOOL_NAV_MAIN);
@@ -75,3 +75,22 @@ export function getRequiredPermissionsForPath(
 
   return best?.permissions;
 }
+
+export function isPathBlocked(
+  pathname: string,
+  user: UserProfile | null,
+  context: AuthContext | null,
+  permissions: string[],
+): boolean {
+  const companyOnly = isCompanyOnlyPath(pathname);
+  if (context !== AuthContext.COMPANY) {
+    if (companyOnly) return true;
+    const required = getRequiredPermissionsForPath(pathname, [...SCHOOL_NAV_MAIN, ...SCHOOL_NAV_SECONDARY]);
+    return !!required?.length && !required.some((p) => permissions.includes(p));
+  }
+  const navMain = selectNavMain(user, context);
+  if (companyOnly && !isPathInNav(pathname, navMain)) return true;
+  const required = getRequiredPermissionsForPath(pathname, navMain);
+  return !!required?.length && !required.some((p) => permissions.includes(p));
+}
+

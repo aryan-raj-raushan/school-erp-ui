@@ -9,6 +9,14 @@ export const SUBSCRIPTION_STATUS_BADGE: Record<SubscriptionStatus, BadgeVariant>
   EXPIRED: 'danger',
 };
 
+export const SUBSCRIPTION_STATUS_OPTIONS: { value: SubscriptionStatus; label: string }[] = [
+  { value: 'ACTIVE', label: 'Active' },
+  { value: 'TRIAL', label: 'Trial' },
+  { value: 'PENDING', label: 'Pending' },
+  { value: 'EXPIRED', label: 'Expired' },
+  { value: 'CANCELLED', label: 'Cancelled' },
+];
+
 export const PLAN_TYPE_OPTIONS = [
   { value: 'MONTHLY', label: 'Monthly' },
   { value: 'QUARTERLY', label: 'Quarterly' },
@@ -52,10 +60,17 @@ export const SUBSCRIPTIONS_PAGE = {
     actions: 'Actions',
   },
   empty: 'No subscriptions yet',
-  cancelAction: 'Cancel',
+  filters: {
+    allStatuses: 'All statuses',
+    allSchools: 'All schools',
+  },
+  cancelAction: 'Cancel subscription',
+  cancelTitle: 'Cancel subscription?',
+  cancelDescription: (school: string, plan: string) =>
+    `${school} will lose access under the "${plan}" plan. This cannot be undone.`,
   cancelPrompt: 'Reason for cancellation (optional)',
-  cancelSubmit: 'Confirm Cancel',
-  cancelDismiss: 'Dismiss',
+  cancelSubmit: 'Cancel subscription',
+  cancelDismiss: 'Keep subscription',
   form: {
     title: 'Assign Subscription',
     school: 'School *',

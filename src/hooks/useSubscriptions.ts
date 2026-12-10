@@ -4,7 +4,11 @@ import { useState, useEffect, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
-import { SubscriptionsService, type CreateSubscriptionPayload } from '@/services/subscriptions.service';
+import {
+  SubscriptionsService,
+  type CreateSubscriptionPayload,
+  type SubscriptionFilters,
+} from '@/services/subscriptions.service';
 import { SubscriptionPlansService } from '@/services/subscription-plans.service';
 import {
   createSubscriptionSchema,
@@ -12,15 +16,18 @@ import {
 } from '@/lib/validations/subscriptions.validation';
 import type { Subscription, PaginationMeta, SubscriptionPlan } from '@/types';
 import { confirmCreate } from '@/components/ui/confirm-dialog';
+import { usePlatformAccess } from '@/hooks/usePlatformAccess';
 
 export type { CreateSubscriptionFormValues as SubscriptionFormValues };
 
 export function useSubscriptions(schoolId?: string) {
+  const { canManageSubscriptions } = usePlatformAccess();
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
   const [pagination, setPagination] = useState<PaginationMeta | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
+  const [filters, setFilters] = useState<SubscriptionFilters>({ page: 1, school_id: schoolId });
 
   const form = useForm<CreateSubscriptionFormValues>({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -39,7 +46,7 @@ export function useSubscriptions(schoolId?: string) {
   const fetchSubscriptions = useCallback(async () => {
     setIsLoading(true);
     try {
-      const result = await SubscriptionsService.list(schoolId ? { school_id: schoolId } : {});
+      const result = await SubscriptionsService.list(filters);
       setSubscriptions(result.items);
       setPagination(result.pagination);
     } catch (err: unknown) {
@@ -47,7 +54,11 @@ export function useSubscriptions(schoolId?: string) {
     } finally {
       setIsLoading(false);
     }
-  }, [schoolId]);
+  }, [filters]);
+
+  function updateFilters(next: Partial<SubscriptionFilters>) {
+    setFilters((prev) => ({ ...prev, ...next, page: next.page ?? 1 }));
+  }
 
   const fetchPlans = useCallback(async () => {
     try {
@@ -108,10 +119,12 @@ export function useSubscriptions(schoolId?: string) {
   }
 
   useEffect(() => { fetchSubscriptions(); }, [fetchSubscriptions]);
-  useEffect(() => { fetchPlans(); }, [fetchPlans]);
+  useEffect(() => { if (canManageSubscriptions) fetchPlans(); }, [canManageSubscriptions, fetchPlans]);
 
   return {
     subscriptions, pagination, isLoading,
+    filters, updateFilters,
+    canManageSubscriptions,
     plans,
     showModal,
     openModal: () => setShowModal(true),

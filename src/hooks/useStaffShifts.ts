@@ -23,10 +23,10 @@ export function useStaffShifts() {
     try {
       const [shiftData, staffResponse] = await Promise.all([
         StaffShiftsService.list(),
-        StaffService.list(),
+        StaffService.listAll(),
       ]);
       setShifts(shiftData);
-      setStaff(staffResponse.items);
+      setStaff(staffResponse);
     } catch (err) {
       toast.error(errorMessage(err, 'Failed to load staff shifts'));
     } finally {

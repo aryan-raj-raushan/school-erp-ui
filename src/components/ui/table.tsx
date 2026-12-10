@@ -289,7 +289,7 @@ export function TablePagination({ total, page, totalPages, onPageChange }: Table
           </>
         )}
         <p className="px-1 text-xs font-medium text-muted-foreground">
-          Page {page} / {totalPages}
+          Page {page} / {Math.max(totalPages, 1)}
         </p>
         {onPageChange && (
           <>
