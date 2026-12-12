@@ -32,6 +32,7 @@ function matchesAny(pathname: string, urls: string[]): boolean {
   return urls.some((url) => pathname === url || pathname.startsWith(`${url}/`));
 }
 
+const SCHOOL_NAV = [...SCHOOL_NAV_MAIN, ...SCHOOL_NAV_SECONDARY];
 const COMPANY_NAVS = [SUPER_ADMIN_NAV_MAIN, PLATFORM_ROLE_NAV_MAIN, COMPANY_NAV_SECONDARY];
 
 export function isPathInNav(pathname: string, navMain: NavItemConfig[]): boolean {
@@ -39,7 +40,7 @@ export function isPathInNav(pathname: string, navMain: NavItemConfig[]): boolean
 }
 
 export function isCompanyOnlyPath(pathname: string): boolean {
-  const schoolUrls = navUrls(SCHOOL_NAV_MAIN);
+  const schoolUrls = navUrls(SCHOOL_NAV);
   const companyUrls = COMPANY_NAVS.flatMap(navUrls).filter((url) => !schoolUrls.includes(url));
   return matchesAny(pathname, companyUrls) && !matchesAny(pathname, schoolUrls);
 }
@@ -86,7 +87,7 @@ export function isPathBlocked(
   const companyOnly = isCompanyOnlyPath(pathname);
   if (context !== AuthContext.COMPANY) {
     if (companyOnly) return true;
-    const required = getRequiredPermissionsForPath(pathname, [...SCHOOL_NAV_MAIN, ...SCHOOL_NAV_SECONDARY]);
+    const required = getRequiredPermissionsForPath(pathname, SCHOOL_NAV);
     return !!required?.length && !required.some((p) => permissions.includes(p));
   }
   const navMain = selectNavMain(user, context);
