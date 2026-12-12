@@ -37,6 +37,12 @@ export default function SignupPage() {
       subtitle="Takes about two minutes. We review every new school before it goes live."
     >
       <StepIndicator step={vm.step} />
+      {vm.googleEmail && (
+        <AuthNotice tone="info">
+          No MyESathi account uses <strong>{vm.googleEmail}</strong> yet. Register your school below — your email is
+          already verified. If your school is already on MyESathi, ask your school admin to add this email instead.
+        </AuthNotice>
+      )}
       {vm.formError && <AuthNotice tone="error">{vm.formError}</AuthNotice>}
       <form onSubmit={vm.form.handleSubmit(vm.onSubmit)} noValidate>
         {vm.step === 'school' ? <SchoolStep vm={vm} /> : <AdminStep vm={vm} />}

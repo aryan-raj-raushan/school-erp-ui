@@ -21,7 +21,6 @@ export const ROUTES = {
   verifyPhone: '/verify-phone',
   privacyPolicy: '/privacy-policy',
   termsAndConditions: '/terms-and-conditions',
-  ssoCallback: '/sso-callback',
   unauthorized: '/unauthorized',
   // Super admin routes
   dashboard: '/dashboard',

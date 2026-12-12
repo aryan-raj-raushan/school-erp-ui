@@ -36,7 +36,7 @@ export const PRIVACY_POLICY: LegalDocument = {
       heading: '2. Information we collect',
       bullets: [
         'Account information: name, email address, phone number, role and password (stored only in hashed form).',
-        'Sign-in with Google or Microsoft: if you choose this option, we receive your verified email address from that provider through our authentication partner and use it only to match you to the account your school has created. We do not receive your Google or Microsoft password.',
+        'Sign-in with Google: if you choose this option, we receive your verified email address from Google through our authentication partner and use it only to match you to the account your school has created. We do not receive your Google password.',
         'Student records: name, date of birth, gender, class and section, roll number, admission details, guardian details, photographs and documents uploaded by the school.',
         'Staff records: name, contact details, designation, employment details, shifts, leave and attendance.',
         'Academic data: subjects, timetables, syllabus, exam schedules, marks and results.',
@@ -141,7 +141,7 @@ export const TERMS_AND_CONDITIONS: LegalDocument = {
       bullets: [
         'You must provide accurate information and keep it up to date.',
         'You are responsible for keeping your password confidential and for all activity under your account.',
-        'If you sign in with Google or Microsoft, you are also responsible for the security of that account.',
+        'If you sign in with Google, you are also responsible for the security of that account.',
         `Tell your school administrator or contact us at ${LEGAL_CONTACT_EMAIL} immediately if you suspect unauthorised access.`,
         'We may suspend an account that we reasonably believe has been compromised or misused.',
       ],
@@ -184,7 +184,7 @@ export const TERMS_AND_CONDITIONS: LegalDocument = {
     {
       heading: '9. Third-party services',
       paragraphs: [
-        'The Service may rely on third-party services such as payment gateways, messaging providers and sign-in providers (for example Google and Microsoft). Your use of those services is also subject to their own terms, and we are not responsible for their availability or conduct.',
+        'The Service may rely on third-party services such as payment gateways, messaging providers and sign-in providers (for example Google). Your use of those services is also subject to their own terms, and we are not responsible for their availability or conduct.',
       ],
     },
     {

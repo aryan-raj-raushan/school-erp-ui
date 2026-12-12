@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { useLoginPage } from '@/hooks/useLoginPage';
-import { useSocialLogin } from '@/hooks/useSocialLogin';
+import { useGoogleLogin } from '@/hooks/useGoogleLogin';
 import { ROUTES } from '@/constants';
 import {
   Div,
@@ -13,7 +13,6 @@ import {
   AuthCard,
   AuthNotice,
   AuthOrSeparator,
-  SocialButtonGroup,
   LegalLinks,
 } from '@/components/ui';
 
@@ -28,7 +27,7 @@ export default function LoginPage() {
 }
 
 function UnifiedLoginForm({ form, onSubmit, isLoading, isPhone, formError }: ReturnType<typeof useLoginPage>) {
-  const social = useSocialLogin();
+  const { enabled: googleEnabled, buttonRef: googleButtonRef } = useGoogleLogin();
   const isPendingApproval = !!formError && /waiting for approval/i.test(formError);
 
   return (
@@ -86,10 +85,10 @@ function UnifiedLoginForm({ form, onSubmit, isLoading, isPhone, formError }: Ret
           Sign in <ArrowRight size={16} />
         </Button>
 
-        {social.enabled && (
+        {googleEnabled && (
           <>
             <AuthOrSeparator />
-            <SocialButtonGroup onSelect={social.signInWith} pendingProvider={social.pendingProvider} />
+            <div ref={googleButtonRef} className="flex h-11 w-full justify-center" />
           </>
         )}
 

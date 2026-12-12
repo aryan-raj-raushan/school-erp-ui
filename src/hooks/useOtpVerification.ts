@@ -79,6 +79,11 @@ export function useOtpVerification(channel: OtpChannel, target: OtpTarget, purpo
     [payload, targetKey],
   );
 
+  const markVerified = useCallback((verifiedTarget: string, verificationToken: string) => {
+    setToken(verificationToken);
+    setVerifiedFor(verifiedTarget.toLowerCase());
+  }, []);
+
   return {
     status,
     token: status === 'verified' ? token : null,
@@ -92,6 +97,7 @@ export function useOtpVerification(channel: OtpChannel, target: OtpTarget, purpo
     error,
     send,
     verify,
+    markVerified,
   };
 }
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -9,6 +9,7 @@ import {
   type SchoolSignupFormValues,
 } from '@/lib/validations/auth.validation';
 import type { SchoolSignupPending } from '@/services/auth.service';
+import { GoogleSignupStorage } from '@/lib/google-signup.storage';
 import { usePincodeLookup } from './usePincodeLookup';
 import { useOtpVerification } from './useOtpVerification';
 import { useAuth } from './useAuth';
@@ -22,6 +23,7 @@ export function useSignupPage() {
   const [step, setStep] = useState<SignupStep>('school');
   const [formError, setFormError] = useState<string | null>(null);
   const [registered, setRegistered] = useState<SchoolSignupPending | null>(null);
+  const [googleEmail, setGoogleEmail] = useState<string | null>(null);
 
   const form = useForm<SchoolSignupFormValues>({
     mode: 'onTouched',
@@ -51,6 +53,21 @@ export function useSignupPage() {
   const phoneOtp = useOtpVerification('PHONE', { dial_code: dialCode, phone_number: phone });
   const emailOtp = useOtpVerification('EMAIL', { email });
   const hasEmail = !!email?.trim();
+
+  const { markVerified: markEmailVerified } = emailOtp;
+
+  // Prefill from a Google sign-in that matched no account; Google has already verified the email.
+  useEffect(() => {
+    const pending = GoogleSignupStorage.read();
+    if (!pending) return;
+    GoogleSignupStorage.clear();
+    form.setValue('email', pending.email, { shouldDirty: true });
+    if (pending.first_name) form.setValue('first_name', pending.first_name, { shouldDirty: true });
+    if (pending.last_name) form.setValue('last_name', pending.last_name, { shouldDirty: true });
+    markEmailVerified(pending.email, pending.email_verification_token);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setGoogleEmail(pending.email);
+  }, [form, markEmailVerified]);
 
   const pincode = usePincodeLookup((details) => {
     form.setValue('city', details.city, { shouldDirty: true });
@@ -112,5 +129,6 @@ export function useSignupPage() {
     emailOtp,
     hasEmail,
     pincode,
+    googleEmail,
   };
 }

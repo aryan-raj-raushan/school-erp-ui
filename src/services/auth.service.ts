@@ -131,6 +131,14 @@ export interface PasswordChangeRequired {
   context: 'SCHOOL' | 'PARENT';
 }
 
+export interface SocialSignupRequired {
+  signup_required: true;
+  email: string;
+  first_name?: string;
+  last_name?: string;
+  email_verification_token: string;
+}
+
 export type LoginOrChangeResult = LoginResult | PasswordChangeRequired | PhoneVerificationRequired;
 export type LoginParentResult = LoginResult | PasswordChangeRequired | PhoneVerificationRequired;
 
@@ -247,9 +255,9 @@ export const AuthService = {
     return res.data;
   },
 
-  async loginSocial(token: string): Promise<LoginOrChangeResult> {
-    const res = await apiGateway.post<LoginOrChangeResult>(ENDPOINTS.auth.socialLogin, { token }, { skipAuth: true, skipRefresh: true });
-    if (isLoginResult(res.data)) {
+  async loginSocial(token: string): Promise<LoginOrChangeResult | SocialSignupRequired> {
+    const res = await apiGateway.post<LoginOrChangeResult | SocialSignupRequired>(ENDPOINTS.auth.socialLogin, { token }, { skipAuth: true, skipRefresh: true });
+    if (!('signup_required' in res.data) && isLoginResult(res.data)) {
       TokenStorage.save({ accessToken: res.data.accessToken, refreshToken: res.data.refreshToken }, res.data.user.context);
     }
     return res.data;

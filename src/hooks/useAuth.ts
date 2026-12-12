@@ -19,6 +19,7 @@ import { useAuthStore } from '@/store/auth.store';
 import { useParentStore } from '@/store/parent.store';
 import { useSchoolBrandStore } from '@/store/school.store';
 import { PhoneVerificationStorage } from '@/lib/phone-verification.storage';
+import { GoogleSignupStorage } from '@/lib/google-signup.storage';
 
 const HOME_BY_CONTEXT: Record<AuthContext, string> = {
   [AuthContext.COMPANY]: ROUTES.dashboard,
@@ -126,7 +127,13 @@ export function useAuth() {
     setIsLoading(true);
     setError(null);
     try {
-      return await finishLogin(await AuthService.loginSocial(token));
+      const result = await AuthService.loginSocial(token);
+      if ('signup_required' in result) {
+        GoogleSignupStorage.save(result);
+        router.replace(ROUTES.signup);
+        return result;
+      }
+      return await finishLogin(result);
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Login failed';
       setError(message);
