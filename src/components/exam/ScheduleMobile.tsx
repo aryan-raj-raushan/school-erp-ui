@@ -25,6 +25,7 @@ import type { SingleScheduleInput, SingleScheduleValues } from "@/hooks/exam/use
 import { SCHEDULE_PAGE, SUBJECT_TYPE_OPTIONS } from "@/constants/exam.constants";
 import { formatDate } from "@/lib/utils";
 import type { ExamSchedule } from "@/types/exam.types";
+import { EXAM_SCHEDULE_EDIT } from "@/constants/permissions.registry";
 
 const STEPS: ReadonlyArray<FormStep<SingleScheduleInput>> = [
   {
@@ -230,7 +231,7 @@ export function ScheduleMobileView({
       )}
 
       {!schedule.locked && (
-        <StickyActionBar>
+        <StickyActionBar permission={EXAM_SCHEDULE_EDIT}>
           <Button type="button" size="lg" className="flex-1" onClick={onEdit}>
             <Pencil size={16} /> Edit schedule
           </Button>

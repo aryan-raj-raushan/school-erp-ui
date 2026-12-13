@@ -10,8 +10,7 @@ import {
   FinanceTransfer, CreateTransferPayload,
   AccountStatement, RegisterEntry, ProfitLossSummary,
 } from '@/services/finance.service';
-import { StaffService } from '@/services/staff.service';
-import type { Staff } from '@/types';
+import { StaffService, type StaffOption } from '@/services/staff.service';
 import { StudentsService } from '@/services/students-v2.service';
 import type { StudentListItem } from '@/types/students.types';
 
@@ -31,7 +30,7 @@ export function useFinanceLedger() {
   const [accounts, setAccounts] = useState<FinanceAccount[]>([]);
   const [expenseHeads, setExpenseHeads] = useState<FinanceHead[]>([]);
   const [incomeHeads, setIncomeHeads] = useState<FinanceHead[]>([]);
-  const [staffList, setStaffList] = useState<Staff[]>([]);
+  const [staffList, setStaffList] = useState<StaffOption[]>([]);
   const [studentList, setStudentList] = useState<StudentListItem[]>([]);
   const [submitting, setSubmitting] = useState(false);
 
@@ -100,7 +99,7 @@ export function useFinanceLedger() {
 
   const loadStaff = useCallback(async () => {
     try {
-      setStaffList(await StaffService.listAll());
+      setStaffList(await StaffService.listOptions());
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Failed to load staff');
     }

@@ -17,6 +17,7 @@ import {
   ResponsiveSelect,
   type PageHeaderConfig,
 } from "@/components/ui";
+import { PERMISSIONS } from "@/constants/permissions.registry";
 
 export default function AdmissionNumbersPage() {
   const { form, isLoading, isSaving, updateField, save } = useSchoolConfig();
@@ -53,7 +54,7 @@ export default function AdmissionNumbersPage() {
     title: "Admission Numbers",
     subtitle: "Admission numbers are generated automatically for every new student.",
     backButton: true,
-    actions: [{ label: isSaving ? "Saving..." : "Save", onClick: () => save() }],
+    actions: [{ label: isSaving ? "Saving..." : "Save", permission: PERMISSIONS.schoolSettings.update, onClick: () => save() }],
   };
 
   return (

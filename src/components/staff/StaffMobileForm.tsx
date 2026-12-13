@@ -7,12 +7,14 @@ import {
   ControlledSelectField,
   ControlledToggleRow,
   FormGroup,
+  MobileMultiSelectField,
   MobileTextArea,
   MobileTextField,
   MultiStepForm,
   PhotoHero,
   StepHeader,
   StepPanel,
+  type MobileMultiSelectFieldProps,
   type PhotoHeroProps,
 } from "@/components/ui";
 import { useMultiStepForm, type FormStep } from "@/hooks/useMultiStepForm";
@@ -78,6 +80,7 @@ export interface StaffMobileFormProps {
   roles: ReadonlyArray<{ id: string; name: string }>;
   managers: ReadonlyArray<Pick<Staff, "id" | "first_name" | "last_name">>;
   currentStaffId?: string;
+  classTeacherPicker?: Pick<MobileMultiSelectFieldProps, "options" | "value" | "onChange">;
   banner?: React.ReactNode;
   pincodeLookup: { isLooking: boolean; lookupError?: string };
   documents: {
@@ -98,6 +101,7 @@ export function StaffMobileForm({
   roles,
   managers,
   currentStaffId,
+  classTeacherPicker,
   banner,
   pincodeLookup,
   documents,
@@ -267,6 +271,13 @@ export function StaffMobileForm({
                 label: `${m.first_name} ${m.last_name ?? ""}`.trim(),
               }))}
           />
+          {classTeacherPicker && (
+            <MobileMultiSelectField
+              label="Class teacher of"
+              placeholder="Select sections"
+              {...classTeacherPicker}
+            />
+          )}
         </FormGroup>
         <FormGroup title="Details">
           <MobileTextField label="Joining date" type="date" {...register("joining_date")} />

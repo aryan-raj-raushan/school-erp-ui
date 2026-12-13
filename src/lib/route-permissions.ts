@@ -7,6 +7,7 @@ import {
   COMPANY_NAV_SECONDARY,
 } from '@/constants/layout/app-sidebar.constants';
 import type { NavItemConfig } from '@/types/layout/app-sidebar';
+import { SCHOOL_ROUTE_RULES, type RouteRule } from '@/constants/layout/route-rules.constants';
 
 /**
  * Same nav-source selection AppSidebar uses to decide what to render —
@@ -45,38 +46,32 @@ export function isCompanyOnlyPath(pathname: string): boolean {
   return matchesAny(pathname, companyUrls) && !matchesAny(pathname, schoolUrls);
 }
 
-/**
- * Looks up which permissions (if any) a given pathname requires, based on
- * the same nav config that drives sidebar visibility. Returns undefined for
- * paths not represented in the nav tree at all (no enforcement — safer
- * default than accidentally locking out a valid route we don't know about).
- */
-export function getRequiredPermissionsForPath(
-  pathname: string,
-  navMain: NavItemConfig[],
-): string[] | undefined {
-  const leaves: { url: string; permissions?: string[] }[] = [];
-  for (const item of navMain) {
-    if (item.items?.length) {
-      for (const sub of item.items) {
-        leaves.push({ url: sub.url, permissions: sub.permissions ?? item.permissions });
-      }
-    } else if (item.url !== '#') {
-      leaves.push({ url: item.url, permissions: item.permissions });
-    }
-  }
-
-  // Longest-prefix match, so '/fees/setup/anything' still matches '/fees/setup'.
-  let best: { url: string; permissions?: string[] } | undefined;
-  for (const leaf of leaves) {
-    if (leaf.url === '#') continue;
-    if (pathname === leaf.url || pathname.startsWith(`${leaf.url}/`)) {
-      if (!best || leaf.url.length > best.url.length) best = leaf;
-    }
-  }
-
-  return best?.permissions;
+function navRules(navMain: NavItemConfig[]): RouteRule[] {
+  return navMain
+    .flatMap<RouteRule>((item) =>
+      item.items?.length
+        ? item.items.map((sub) => ({ ...sub, permissions: sub.permissions ?? item.permissions }))
+        : [item],
+    )
+    .filter((rule) => rule.url !== '#');
 }
+
+/**
+ * The rule with the longest url covering the path, so '/fees/setup/anything'
+ * still matches '/fees/setup'. Undefined for paths no rule covers (no
+ * enforcement — safer than locking out a valid route we don't know about).
+ */
+function findRouteRule(pathname: string, rules: RouteRule[]): RouteRule | undefined {
+  return rules
+    .filter((rule) => matchesAny(pathname, [rule.url]))
+    .reduce<RouteRule | undefined>((best, rule) => (best && best.url.length >= rule.url.length ? best : rule), undefined);
+}
+
+function lacksPermission(rule: RouteRule | undefined, permissions: string[]): boolean {
+  return !!rule?.permissions?.length && !rule.permissions.some((p) => permissions.includes(p));
+}
+
+const SCHOOL_RULES = [...navRules(SCHOOL_NAV), ...SCHOOL_ROUTE_RULES];
 
 export function isPathBlocked(
   pathname: string,
@@ -87,12 +82,15 @@ export function isPathBlocked(
   const companyOnly = isCompanyOnlyPath(pathname);
   if (context !== AuthContext.COMPANY) {
     if (companyOnly) return true;
-    const required = getRequiredPermissionsForPath(pathname, SCHOOL_NAV);
-    return !!required?.length && !required.some((p) => permissions.includes(p));
+    const rule = findRouteRule(pathname, SCHOOL_RULES);
+    return (
+      (!!rule?.schoolWide && !!user?.class_restricted) ||
+      (!!rule?.roles && !!user && !rule.roles.includes(user.role)) ||
+      lacksPermission(rule, permissions)
+    );
   }
   const navMain = selectNavMain(user, context);
   if (companyOnly && !isPathInNav(pathname, [...navMain, ...COMPANY_NAV_SECONDARY])) return true;
-  const required = getRequiredPermissionsForPath(pathname, navMain);
-  return !!required?.length && !required.some((p) => permissions.includes(p));
+  return lacksPermission(findRouteRule(pathname, navRules(navMain)), permissions);
 }
 

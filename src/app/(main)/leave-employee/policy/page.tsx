@@ -11,6 +11,7 @@ import {
   LeavePolicyDetailSheet,
   LeaveProvisionSheet,
 } from "@/components/leave/LeavePolicyMobile";
+import { PERMISSIONS } from "@/constants/permissions.registry";
 
 export default function LeavePolicyPage() {
   const isMobile = useIsMobile();
@@ -66,7 +67,7 @@ export default function LeavePolicyPage() {
         <PageHeader
           title={LEAVE_POLICY_PAGE.title}
           actions={
-            <Button onClick={() => setShowModal(true)}>
+            <Button permission={PERMISSIONS.leave.approve} onClick={() => setShowModal(true)}>
               <Icon icon={Plus} type="btn-icon" />
               {LEAVE_POLICY_PAGE.addButton}
             </Button>
@@ -134,7 +135,7 @@ export default function LeavePolicyPage() {
       <PageHeader
         title={LEAVE_POLICY_PAGE.title}
         actions={
-          <Button onClick={() => setShowModal(true)}>
+          <Button permission={PERMISSIONS.leave.approve} onClick={() => setShowModal(true)}>
             <Icon icon={Plus} type="btn-icon" />
             {LEAVE_POLICY_PAGE.addButton}
           </Button>
@@ -187,6 +188,7 @@ export default function LeavePolicyPage() {
               <Button
                 size="sm"
                 variant="outline"
+                permission={PERMISSIONS.leave.approve}
                 onClick={() => setShowProvisionModal(true)}
               >
                 <Icon icon={Settings} type="sm-inline" />

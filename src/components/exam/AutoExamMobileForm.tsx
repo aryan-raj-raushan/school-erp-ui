@@ -19,6 +19,7 @@ import { useStepper } from "@/hooks/useStepper";
 import type { useAutoGenerateExam } from "@/hooks/exam/useAutoGenerateExam";
 import { EXAM_TERM_OPTIONS } from "@/constants/exam.constants";
 import { NoExamRoomsNotice } from "./NoExamRoomsNotice";
+import { SessionPicker } from "@/components/shared/SessionPicker";
 
 const STEPS = [
   { id: "basics", label: "Basics" },
@@ -70,17 +71,19 @@ export function AutoExamMobileForm({ state }: { state: AutoExamState }) {
             value={state.examName}
             onChange={(e) => state.setExamName(e.target.value)}
           />
-          <MobileSelectField
-            label="Academic year"
-            required
-            placeholder="Select academic year"
-            value={state.academicYearId}
-            onChange={state.setAcademicYearId}
-            options={state.years.map((y) => ({
-              value: y.id,
-              label: `${y.name}${y.is_current ? " (Current)" : ""}`,
-            }))}
-          />
+          <SessionPicker years={state.years} value={state.academicYearId} onChange={state.setAcademicYearId}>
+            <MobileSelectField
+              label="Academic year"
+              required
+              placeholder="Select academic year"
+              value={state.academicYearId}
+              onChange={state.setAcademicYearId}
+              options={state.years.map((y) => ({
+                value: y.id,
+                label: `${y.name}${y.is_current ? " (Current)" : ""}`,
+              }))}
+            />
+          </SessionPicker>
           <MobileMultiSelectField
             label="Classes"
             required

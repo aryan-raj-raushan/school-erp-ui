@@ -22,6 +22,7 @@ export interface StaffAttendanceMobileProps {
   isLoading: boolean;
   isSaving: boolean;
   summary?: string;
+  canMark: boolean;
   filterFields: FilterField[];
   filterValues: Record<string, string | undefined>;
   onFilterChange: (next: Record<string, string | undefined>) => void;
@@ -36,6 +37,7 @@ export interface StaffAttendanceMobileProps {
 export function StaffAttendanceMobile({
   staff,
   attendanceMap,
+  canMark,
   onMarkAll,
   ...rest
 }: StaffAttendanceMobileProps) {
@@ -76,6 +78,7 @@ export function StaffAttendanceMobile({
         { label: "All present", status: "PRESENT" },
         { label: "All absent", status: "ABSENT" },
       ]}
+      isLocked={!canMark}
       hasSelection
       emptySelectionText=""
       emptyRosterText="No staff found"

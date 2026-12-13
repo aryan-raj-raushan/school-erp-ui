@@ -2,6 +2,7 @@
 
 import { Check, X, Save } from "lucide-react";
 import { Div, MiniStat, Button, P } from "@/components/ui";
+import { PERMISSIONS } from "@/constants/permissions.registry";
 
 export interface StaffAttendanceStatsProps {
   total: number;
@@ -64,6 +65,7 @@ export function StaffAttendanceStats({
       {/* Mobile: icon-only actions */}
       <Div type="row" align="center" gap="xs" className="shrink-0 sm:hidden">
         <Button
+          permission={PERMISSIONS.staff.update}
           size="icon-xs"
           variant="outline"
           onClick={onMarkAllPresent}
@@ -74,6 +76,7 @@ export function StaffAttendanceStats({
           P
         </Button>
         <Button
+          permission={PERMISSIONS.staff.update}
           size="icon-xs"
           variant="outline"
           onClick={onMarkAllAbsent}
@@ -84,6 +87,7 @@ export function StaffAttendanceStats({
          A
         </Button>
         <Button
+          permission={PERMISSIONS.staff.update}
           size="icon-xs"
           variant="success"
           loading={isSaving}
@@ -97,13 +101,13 @@ export function StaffAttendanceStats({
 
       {/* sm+: full text actions */}
       <div className="hidden sm:flex sm:items-center sm:gap-2 sm:shrink-0">
-        <Button size="sm" variant="outline" onClick={onMarkAllPresent}>
+        <Button permission={PERMISSIONS.staff.update} size="sm" variant="outline" onClick={onMarkAllPresent}>
           Mark All Present
         </Button>
-        <Button size="sm" variant="outline" onClick={onMarkAllAbsent}>
+        <Button permission={PERMISSIONS.staff.update} size="sm" variant="outline" onClick={onMarkAllAbsent}>
           Mark All Absent
         </Button>
-        <Button size="sm" variant="success" loading={isSaving} onClick={onSaveAttendance}>
+        <Button permission={PERMISSIONS.staff.update} size="sm" variant="success" loading={isSaving} onClick={onSaveAttendance}>
           Save Attendance
         </Button>
       </div>

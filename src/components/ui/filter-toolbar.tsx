@@ -9,10 +9,13 @@ import { Span } from "./typography";
 import { Button } from "./button";
 import { useIsMobile } from "./responsive-bottom-sheet";
 import { MobileFilterBar } from "./mobile-filter-bar";
+import { useSessionFilter } from "@/hooks/useSessionFilter";
 
 export interface FilterOption {
   value: string;
   label: string;
+  /** Marks the running academic year in a session filter. */
+  isCurrent?: boolean;
 }
 
 export type FilterField =
@@ -200,7 +203,7 @@ function CompactSelect({
  * with per-chip remove buttons.
  */
 export function FilterToolbar({
-  fields,
+  fields: allFields,
   values,
   onChange,
   onClear,
@@ -208,6 +211,7 @@ export function FilterToolbar({
   className,
 }: FilterToolbarProps) {
   const isMobile = useIsMobile();
+  const fields = useSessionFilter(allFields, values, onChange);
 
   const activeCount = fields.reduce(
     (count, field) => (values[field.key] ? count + 1 : count),

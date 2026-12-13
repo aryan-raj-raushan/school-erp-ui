@@ -1,14 +1,15 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
 import { LeaveApplicationService, LeaveAssignedService } from '@/services/emp-leave.service';
-import { StaffService } from '@/services/staff.service';
+import type { StaffOption } from '@/services/staff.service';
+import { useStaffPicker } from '@/hooks/useStaffPicker';
+import { useClassRestricted } from '@/hooks/useClassRestricted';
 import { usePermissions } from '@/hooks/usePermissions';
 import { PERMISSIONS } from '@/constants/permissions.registry';
-import type { Staff } from '@/types';
 import type { EmployeeLeaveView, LeaveApplication } from '@/types/leave.types';
 import { LEAVE_APPLY_PAGE } from '@/constants/emp-leave.constants';
 
@@ -19,10 +20,7 @@ export function useLeaveApply() {
   const currentUser = useAuthStore((s) => s.user);
 
   // ─── Employee search state ─────────────────────────────────────────────────
-  const [staffSearch, setStaffSearch] = useState('');
-  const [staffList, setStaffList] = useState<Staff[]>([]);
-  const [isLoadingStaff, setIsLoadingStaff] = useState(false);
-  const [selectedEmployee, setSelectedEmployee] = useState<Staff | null>(null);
+  const [selectedEmployee, setSelectedEmployee] = useState<StaffOption | null>(null);
   const [showEmployeePicker, setShowEmployeePicker] = useState(false);
 
   // ─── Leave balance state for selected employee ─────────────────────────────
@@ -48,7 +46,8 @@ export function useLeaveApply() {
   });
 
   const applyMode = useWatch({ control: form.control, name: 'apply_mode' });
-  const canApplyForOthers = usePermissions().hasPermission(PERMISSIONS.leave.approve);
+  const classRestricted = useClassRestricted();
+  const canApplyForOthers = usePermissions().can(PERMISSIONS.leave.approve) && !classRestricted;
   const selectedAcademicYearId = useWatch({ control: form.control, name: 'academic_year_id' });
   const selectedLeaveTypeId = useWatch({ control: form.control, name: 'leave_type_id' });
   const startDate = useWatch({ control: form.control, name: 'start_date' });
@@ -73,28 +72,7 @@ export function useLeaveApply() {
   ) ?? null;
 
   // ─── Fetch staff for picker ─────────────────────────────────────────────────
-  const fetchStaff = useCallback(async (q: string) => {
-    setIsLoadingStaff(true);
-    try {
-      const result = await StaffService.list({ search: q || undefined, limit: 20 });
-      setStaffList(result.items);
-    } catch {
-      setStaffList([]);
-    } finally {
-      setIsLoadingStaff(false);
-    }
-  }, []);
-
-  // Initial staff load
-  useEffect(() => {
-    fetchStaff('');
-  }, [fetchStaff]);
-
-  // Debounced staff search
-  useEffect(() => {
-    const t = setTimeout(() => fetchStaff(staffSearch), 350);
-    return () => clearTimeout(t);
-  }, [staffSearch, fetchStaff]);
+  const { staffList, isLoading: isLoadingStaff, search: staffSearch, setSearch: setStaffSearch } = useStaffPicker(canApplyForOthers);
 
   // ─── Fetch employee's assigned leaves when employee + academic year change ──
   useEffect(() => {
@@ -145,7 +123,7 @@ export function useLeaveApply() {
   }, [applyMode, form]);
 
   // ─── Employee picker handlers ──────────────────────────────────────────────
-  function selectEmployee(staff: Staff) {
+  function selectEmployee(staff: StaffOption) {
     setSelectedEmployee(staff);
     form.setValue('employee_id', staff.id);
     setShowEmployeePicker(false);

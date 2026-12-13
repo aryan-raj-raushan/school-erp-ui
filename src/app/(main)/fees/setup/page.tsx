@@ -6,6 +6,7 @@ import { Div, Button, Badge, Spinner, Icon, P, FormField, Input, FormCard, Secti
 import { MultiSelect } from '@/components/ui/multi-select';
 import { Tabs } from '@/components/ui/tabs';
 import { useFeesSetup } from '@/hooks/useFeesSetup';
+import { PERMISSIONS } from '@/constants/permissions.registry';
 
 export default function FeeSetupPage() {
   const {
@@ -81,11 +82,13 @@ export default function FeeSetupPage() {
             actions={[
               {
                 label: 'Edit',
+                permission: PERMISSIONS.fees.update,
                 icon: <Pencil size={14} />,
                 onClick: () => openEditFeeType(row.original),
               },
               {
                 label: 'Delete',
+                permission: PERMISSIONS.fees.delete,
                 icon: <Trash2 size={14} />,
                 variant: 'destructive',
                 confirm: { description: `Are you sure you want to delete fee type "${row.original.name}"?` },
@@ -141,6 +144,7 @@ export default function FeeSetupPage() {
             actions={[
               {
                 label: 'Delete',
+                permission: PERMISSIONS.fees.delete,
                 icon: <Trash2 size={14} />,
                 variant: 'destructive',
                 confirm: { description: `Are you sure you want to delete rule "${row.original.name}"?` },
@@ -159,7 +163,7 @@ export default function FeeSetupPage() {
     return (
       <Div type="col" gap="lg">
         <Div type="row" justify="end">
-          <Button size="sm" onClick={() => openAddFeeType(category)}>
+          <Button permission={PERMISSIONS.fees.create} size="sm" onClick={() => openAddFeeType(category)}>
             <Plus className="w-4 h-4 mr-1" /> Add Fee Type
           </Button>
         </Div>
@@ -210,7 +214,7 @@ export default function FeeSetupPage() {
                       <TableCell><Badge variant="primary">{p.plan_type}</Badge></TableCell>
                       <TableCell className="text-muted-foreground">{p.description || '—'}</TableCell>
                       <TableCell>
-                        <Button size="sm" variant={p.is_active ? 'success' : 'secondary'} onClick={() => toggleFeePlan(p.id, !p.is_active)}>
+                        <Button permission={PERMISSIONS.fees.update} size="sm" variant={p.is_active ? 'success' : 'secondary'} onClick={() => toggleFeePlan(p.id, !p.is_active)}>
                           {p.is_active ? 'Active' : 'Inactive'}
                         </Button>
                       </TableCell>
@@ -283,7 +287,7 @@ export default function FeeSetupPage() {
                     : 'Select year and plan above'}
                 </P>
               </Div>
-              <Button size="sm" onClick={() => setStructureMode('edit')}>
+              <Button permission={PERMISSIONS.fees.create} size="sm" onClick={() => setStructureMode('edit')}>
                 <Plus className="w-3.5 h-3.5 mr-1" /> Create Structure
               </Button>
             </Div>
@@ -294,7 +298,7 @@ export default function FeeSetupPage() {
               title={`${selectedClassName} — Current Fee Structure`}
               subtitle={`${selectedAcademicYearName} · ${selectedPlanName} Plan · ${builderItems.length} fee${builderItems.length !== 1 ? 's' : ''} · ₹${builderTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })} total`}
               actions={
-                <Button size="sm" variant="outline" onClick={() => setStructureMode('edit')}>
+                <Button permission={PERMISSIONS.fees.create} size="sm" variant="outline" onClick={() => setStructureMode('edit')}>
                   <Pencil className="w-3.5 h-3.5 mr-1" /> Edit Structure
                 </Button>
               }
@@ -343,7 +347,7 @@ export default function FeeSetupPage() {
                   {(builderItems.length > 0 || hasExistingStructure) && (
                     <Button size="sm" variant="secondary" onClick={() => setStructureMode(hasExistingStructure ? 'view' : 'idle')}>Cancel</Button>
                   )}
-                  <Button size="sm" onClick={handleSaveStructure}>
+                  <Button permission={PERMISSIONS.fees.create} size="sm" onClick={handleSaveStructure}>
                     <Save className="w-3.5 h-3.5 mr-1" /> Save Structure
                   </Button>
                 </Div>
@@ -522,7 +526,7 @@ export default function FeeSetupPage() {
       {tab === 'routes' && (
         <Div type="col" gap="lg">
           <Div type="row" justify="end">
-            <Button size="sm" onClick={openAddRoute}>
+            <Button permission={PERMISSIONS.fees.create} size="sm" onClick={openAddRoute}>
               <Plus className="w-4 h-4 mr-1" /> Add Route
             </Button>
           </Div>
@@ -553,7 +557,7 @@ export default function FeeSetupPage() {
                         <P color="default" weight="medium">{r.name}</P>
                         {r.description && <P size="xs">{r.description}</P>}
                       </Div>
-                      <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); deleteTransportRoute(r.id); }}>
+                      <Button permission={PERMISSIONS.fees.delete} size="sm" variant="ghost" onClick={e => { e.stopPropagation(); deleteTransportRoute(r.id); }}>
                         <Icon icon={Trash2} type="sm-danger" />
                       </Button>
                     </Div>
@@ -595,7 +599,7 @@ export default function FeeSetupPage() {
       {tab === 'late-rules' && (
         <Div type="col" gap="lg">
           <Div type="row" justify="end">
-            <Button size="sm" onClick={() => setShowLateRuleModal(true)}>
+            <Button permission={PERMISSIONS.fees.create} size="sm" onClick={() => setShowLateRuleModal(true)}>
               <Plus className="w-4 h-4 mr-1" /> Add Rule
             </Button>
           </Div>

@@ -23,11 +23,11 @@ import {
 import { useStaffInfinite } from "@/hooks/useStaffInfinite";
 import { useStaffFilterConfig } from "@/hooks/useStaffFilterConfig";
 import { getStaffRoleLabel } from "@/hooks/useStaffDetail";
-import { useAuthStore } from "@/store/auth.store";
 import { ROUTES, STAFF_PAGE, formatPersonName } from "@/constants";
 import type { StaffFilters } from "@/services/staff.service";
-import { Role, type Staff } from "@/types";
+import type { Staff } from "@/types";
 import { CredentialsDialog } from "@/components/shared/CredentialsDialog";
+import { PERMISSIONS } from "@/constants/permissions.registry";
 
 function fullName(staff: Staff) {
   return formatPersonName(staff);
@@ -35,8 +35,6 @@ function fullName(staff: Staff) {
 
 export function StaffMobileList() {
   const router = useRouter();
-  const user = useAuthStore((s) => s.user);
-  const isAdmin = user?.role === Role.SCHOOL_ADMIN || String(user?.role) === "PRINCIPAL";
   const [actionTarget, setActionTarget] = useState<Staff | null>(null);
 
   const list = useStaffInfinite();
@@ -74,8 +72,8 @@ export function StaffMobileList() {
         onLoadMore={list.loadMore}
         fab={{
           label: STAFF_PAGE.addButton,
+          permission: PERMISSIONS.staff.create,
           onClick: () => router.push(ROUTES.staffNew),
-          hidden: !isAdmin,
         }}
       >
         <ul className="flex flex-col gap-2.5">
@@ -111,8 +109,8 @@ export function StaffMobileList() {
                 },
                 {
                   label: "Edit",
+                  permission: PERMISSIONS.staff.update,
                   icon: <Pencil size={18} />,
-                  hidden: !isAdmin,
                   onClick: () => router.push(ROUTES.staffEdit(actionTarget.id)),
                 },
                 {
@@ -133,8 +131,8 @@ export function StaffMobileList() {
                 },
                 {
                   label: "Reset login password",
+                  permission: PERMISSIONS.staff.update,
                   icon: <KeyRound size={18} />,
-                  hidden: !isAdmin,
                   confirm: {
                     title: `Reset password for ${fullName(actionTarget)}?`,
                     description: "A new temporary password is issued and the current one stops working.",
@@ -143,8 +141,9 @@ export function StaffMobileList() {
                 },
                 {
                   label: "Offboard",
+                  permission: PERMISSIONS.staff.offboard,
                   icon: <UserX size={18} />,
-                  hidden: !isAdmin || !actionTarget.is_active,
+                  hidden: !actionTarget.is_active,
                   confirm: {
                     title: `Offboard ${fullName(actionTarget)}?`,
                     description: "They will lose access to the system.",
@@ -154,15 +153,16 @@ export function StaffMobileList() {
                 },
                 {
                   label: "Re-onboard",
+                  permission: PERMISSIONS.staff.offboard,
                   icon: <UserCheck size={18} />,
-                  hidden: !isAdmin || actionTarget.is_active,
+                  hidden: actionTarget.is_active,
                   onClick: () => void list.setActive(actionTarget, true),
                 },
                 {
                   label: "Delete",
+                  permission: PERMISSIONS.staff.delete,
                   icon: <Trash2 size={18} />,
                   destructive: true,
-                  hidden: !isAdmin,
                   confirm: {
                     title: `Delete ${fullName(actionTarget)}?`,
                     description: "This cannot be undone.",

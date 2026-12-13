@@ -16,6 +16,7 @@ import {
   type PageHeaderConfig,
 } from "@/components/ui";
 import { GRADING_PAGE, EXAM_ROUTES } from "@/constants/exam.constants";
+import { PERMISSIONS } from "@/constants/permissions.registry";
 
 function GradingContent() {
   const router = useRouter();
@@ -69,12 +70,14 @@ function GradingContent() {
             actions={[
               {
                 label: "Edit",
+                permission: PERMISSIONS.exams.update,
                 icon: <Pencil size={14} />,
                 onClick: () =>
                   router.push(EXAM_ROUTES.grading.edit(row.original.id)),
               },
               {
                 label: "Delete",
+                permission: PERMISSIONS.exams.delete,
                 icon: <Trash2 size={14} />,
                 variant: "destructive",
                 confirm: {
@@ -96,6 +99,7 @@ function GradingContent() {
     actions: [
       {
         label: GRADING_PAGE.buttons.add,
+        permission: PERMISSIONS.exams.update,
         icon: <Plus size={16} />,
         onClick: () => router.push(EXAM_ROUTES.grading.create),
       },

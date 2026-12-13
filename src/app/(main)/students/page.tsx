@@ -18,7 +18,7 @@ import { ListPageMemory, STUDENTS_LIST_PAGE } from "@/lib/list-page-memory";
 const STUDENTS_PER_PAGE = 20;
 import { useIsMobileReady } from "@/hooks/useIsMobileReady";
 import { useBulkImport } from "@/hooks/useBulkImport";
-import { usePermissions } from "@/hooks/usePermissions";
+import { useClassRestricted } from "@/hooks/useClassRestricted";
 import { PERMISSIONS } from "@/constants/permissions.registry";
 import type { StudentFilters, StudentListItem } from "@/types/students.types";
 import {
@@ -55,7 +55,7 @@ function StudentsDesktop() {
     toggleEnabled,
     refetch,
   } = useStudents({ page: 1, limit: STUDENTS_PER_PAGE });
-  const { hasPermission } = usePermissions();
+  const isClassRestricted = useClassRestricted();
   const studentImport = useBulkImport("students", { title: "Students", onImported: refetch });
 
   const { filterFields, filterValues, onChange, onClear } =
@@ -155,12 +155,14 @@ function StudentsDesktop() {
             actions={[
               {
                 label: "Edit",
+                permission: PERMISSIONS.students.update,
                 icon: <Pencil size={14} />,
                 onClick: () =>
                   router.push(STUDENT_ROUTES.edit(row.original.id)),
               },
               {
                 label: row.original.is_enabled ? "Disable" : "Enable",
+                permission: PERMISSIONS.students.update,
                 icon: row.original.is_enabled ? (
                   <ToggleRight size={14} className="text-emerald-500" />
                 ) : (
@@ -179,6 +181,7 @@ function StudentsDesktop() {
               },
               {
                 label: "Delete",
+                permission: PERMISSIONS.students.delete,
                 icon: <Trash2 size={14} />,
                 variant: "destructive",
                 confirm: {
@@ -207,10 +210,12 @@ function StudentsDesktop() {
         icon: <FileSpreadsheet size={14} />,
         variant: "outline",
         onClick: studentImport.open,
-        hidden: !hasPermission(PERMISSIONS.students.create),
+        hidden: isClassRestricted,
+        permission: PERMISSIONS.students.create,
       },
       {
         label: STUDENT_PAGE.buttons.addStudent,
+        permission: PERMISSIONS.students.create,
         icon: <Plus size={14} />,
         onClick: () => router.push(STUDENT_ROUTES.createNew),
       },

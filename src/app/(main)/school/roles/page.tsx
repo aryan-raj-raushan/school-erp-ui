@@ -11,8 +11,7 @@ import {
   type ColumnDef,
 } from '@/components/ui';
 import { Pencil, Trash2, Lock, Plus } from 'lucide-react';
-import { useAuthStore } from '@/store/auth.store';
-import { Role } from '@/types';
+import { PERMISSIONS } from '@/constants/permissions.registry';
 
 type RoleRow = {
   id: string;
@@ -27,8 +26,6 @@ function RolesPageContent() {
   const searchParams = useSearchParams();
   const legacyId = searchParams.get('id');
   const { roles, isLoading, removeRole, navigateToNew, navigateToView, navigateToEdit } = useRolesPage();
-  const user = useAuthStore((s) => s.user);
-  const isSchoolAdmin = user?.role === Role.SCHOOL_ADMIN;
 
   const columns = useMemo<ColumnDef<RoleRow>[]>(
     () => [
@@ -75,14 +72,16 @@ function RolesPageContent() {
             actions={[
               {
                 label: 'Edit',
+                permission: PERMISSIONS.roles.update,
                 icon: <Pencil size={14} />,
                 onClick: () => navigateToEdit(row.original.id),
               },
               {
                 label: 'Delete',
+                permission: PERMISSIONS.roles.delete,
                 icon: <Trash2 size={14} />,
                 variant: 'destructive',
-                hidden: row.original.is_system || !isSchoolAdmin,
+                hidden: row.original.is_system,
                 confirm: { description: `Delete the ${row.original.name} role? This cannot be undone.` },
                 onClick: () => removeRole(row.original.id),
               },
@@ -91,7 +90,7 @@ function RolesPageContent() {
         ),
       },
     ],
-    [navigateToView, navigateToEdit, removeRole, isSchoolAdmin]
+    [navigateToView, navigateToEdit, removeRole]
   );
 
   // Old links used `?id=…` on the list route for the detail screen.
@@ -115,12 +114,10 @@ function RolesPageContent() {
         title="Roles & Permissions"
         subtitle="Create custom roles (Driver, HOD, etc.) and assign granular permissions to each"
         actions={
-          isSchoolAdmin && (
-            <Button onClick={navigateToNew}>
-              <Plus size={16} />
-              Add New
-            </Button>
-          )
+          <Button permission={PERMISSIONS.roles.create} onClick={navigateToNew}>
+            <Plus size={16} />
+            Add New
+          </Button>
         }
       />
 

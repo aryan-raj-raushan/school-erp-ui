@@ -26,6 +26,7 @@ import { StudentLeaveMobileList } from '@/components/student/StudentLeaveMobileL
 import { useIsMobileReady } from '@/hooks/useIsMobileReady';
 import { LEAVE_STATUS_BADGE } from '@/constants/leave.constants';
 import type { StudentLeaveRequest } from '@/types';
+import { PERMISSIONS } from '@/constants/permissions.registry';
 
 const today = new Date().toISOString().split('T')[0];
 
@@ -107,7 +108,7 @@ export default function StudentLeavePage() {
       size: 100,
       cell: ({ row }) =>
         row.original.status === 'PENDING' ? (
-          <Button size="sm" onClick={() => openReview(row.original)}>Review</Button>
+          <Button permission={PERMISSIONS.leave.approve} size="sm" onClick={() => openReview(row.original)}>Review</Button>
         ) : null,
     },
   ];

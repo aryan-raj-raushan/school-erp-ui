@@ -12,6 +12,7 @@ import {
 } from "@/components/ui";
 import { DAY_LABELS } from "@/constants";
 import type { useViewTimetable } from "@/hooks/useViewTimetable";
+import { PERMISSIONS } from "@/constants/permissions.registry";
 
 type TimetableState = ReturnType<typeof useViewTimetable>;
 
@@ -72,7 +73,7 @@ export function TimetableMobileView({
           slots={slots}
         />
 
-        <StickyActionBar>
+        <StickyActionBar permission={PERMISSIONS.timetable.update}>
           <Button
             type="button"
             variant="outline"

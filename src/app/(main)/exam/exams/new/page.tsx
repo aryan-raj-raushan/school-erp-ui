@@ -23,6 +23,7 @@ import {
   PageCol,
 } from "@/components/ui";
 import { EXAMS_PAGE, EXAM_ROUTES, EXAM_TERM_OPTIONS } from "@/constants/exam.constants";
+import { SessionPicker } from "@/components/shared/SessionPicker";
 
 const TAB_OPTIONS = [
   { value: "auto", label: "Auto Generate" },
@@ -126,17 +127,19 @@ function AutoGenerateExamForm() {
                 onChange={(e) => setExamName(e.target.value)}
               />
             </FormField>
-            <FormField label="Academic Year *">
-              <Select value={academicYearId} onChange={(e) => setAcademicYearId(e.target.value)}>
-                <option value="">Select academic year</option>
-                {years.map((y) => (
-                  <option key={y.id} value={y.id}>
-                    {y.name}
-                    {y.is_current ? " (Current)" : ""}
-                  </option>
-                ))}
-              </Select>
-            </FormField>
+            <SessionPicker years={years} value={academicYearId} onChange={setAcademicYearId}>
+              <FormField label="Academic Year *">
+                <Select value={academicYearId} onChange={(e) => setAcademicYearId(e.target.value)}>
+                  <option value="">Select academic year</option>
+                  {years.map((y) => (
+                    <option key={y.id} value={y.id}>
+                      {y.name}
+                      {y.is_current ? " (Current)" : ""}
+                    </option>
+                  ))}
+                </Select>
+              </FormField>
+            </SessionPicker>
             <FormField label="Classes * (select participating classes)">
               <MultiSelect
                 options={classOptions}

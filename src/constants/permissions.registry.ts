@@ -14,7 +14,7 @@ export const PERMISSIONS = {
   staff:          { view: 'staff.view',           create: 'staff.create',          update: 'staff.update',          delete: 'staff.delete',          offboard: 'staff.offboard' },
   parents:        { view: 'parents.view',         create: 'parents.create',        update: 'parents.update'                                                                      },
   fees:           { view: 'fees.view',            create: 'fees.create',           update: 'fees.update',           delete: 'fees.delete',           approve: 'fees.approve'  },
-  exams:          { view: 'exams.view',           create: 'exams.create',          update: 'exams.update',          delete: 'exams.delete'          },
+  exams:          { view: 'exams.view',           create: 'exams.create',          update: 'exams.update',          delete: 'exams.delete',          publish: 'exams.publish',        manageSchedule: 'exams.manageSchedule', manageSitting: 'exams.manageSitting' },
   attendance:     { view: 'attendance.view',      create: 'attendance.create',     update: 'attendance.update'                                                                   },
   leave:          { view: 'leave.view',           approve: 'leave.approve',        reject: 'leave.reject'                                                                        },
   classes:        { view: 'classes.view',         create: 'classes.create',        update: 'classes.update',        delete: 'classes.delete'        },
@@ -33,6 +33,8 @@ export const PERMISSIONS = {
   academic_years:  { view: 'academic_years.view',   create: 'academic_years.create',  update: 'academic_years.update'                                   },
   finance:          { view: 'finance.view',           create: 'finance.create',          update: 'finance.update',          delete: 'finance.delete'          },
   salary:           { view: 'salary.view',            create: 'salary.create',           update: 'salary.update',           delete: 'salary.delete',           process: 'salary.process' },
+  schoolSettings:   { view: 'schoolSettings.view',    update: 'schoolSettings.update'                                                                                  },
+  staffShifts:      { view: 'staffShifts.view',       create: 'staffShifts.create',      update: 'staffShifts.update',      delete: 'staffShifts.delete'      },
   // ← ADD NEW MODULE HERE (keep in sync with backend)
 } as const;
 
@@ -61,6 +63,8 @@ export const RESOURCE_LABELS: Record<string, string> = {
   academic_years:  'Academic Years',
   finance:         'Finance Management',
   salary:          'Salary & Payroll',
+  schoolSettings:  'School Configuration',
+  staffShifts:     'Staff Shifts',
 };
 
 /** Human-readable labels for individual actions */
@@ -74,8 +78,19 @@ export const ACTION_LABELS: Record<string, string> = {
   export:   'Export',
   offboard: 'Offboard',
   process:  'Process',
+  publish:  'Publish',
+  manageSchedule: 'Manage Schedule',
+  manageSitting:  'Manage Sitting',
 };
 
 export type AppPermission = {
   [K in keyof typeof PERMISSIONS]: (typeof PERMISSIONS)[K][keyof (typeof PERMISSIONS)[K]];
 }[keyof typeof PERMISSIONS];
+
+/** One permission, or a list of which any single one is enough. */
+export type RequiredPermission = AppPermission | readonly AppPermission[];
+
+/** Either permission lets a user change the exam schedule or the sitting plan. */
+export const EXAM_SCHEDULE_EDIT = [PERMISSIONS.exams.update, PERMISSIONS.exams.manageSchedule];
+export const EXAM_SCHEDULE_DELETE = [PERMISSIONS.exams.delete, PERMISSIONS.exams.manageSchedule];
+export const EXAM_SITTING_EDIT = [PERMISSIONS.exams.update, PERMISSIONS.exams.manageSitting];

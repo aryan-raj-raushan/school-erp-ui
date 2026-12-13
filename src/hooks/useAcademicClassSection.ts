@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { toast } from "sonner";
 
-import { ClassesService } from "@/services/classes.service";
+import { ClassesService, type ClassAccess } from "@/services/classes.service";
 import { useAcademicYears } from "./useAcademicYears";
 
 import type { Class, Section } from "@/types";
@@ -11,6 +11,7 @@ import type { Class, Section } from "@/types";
 interface UseAcademicClassSectionOptions {
   autoSelectCurrentYear?: boolean;
   resetOnAcademicYearChange?: boolean;
+  access?: ClassAccess;
 }
 
 export function useAcademicClassSection(
@@ -19,6 +20,7 @@ export function useAcademicClassSection(
   const {
     autoSelectCurrentYear = true,
     resetOnAcademicYearChange = true,
+    access,
   } = options;
 
   const { years, currentYear } = useAcademicYears();
@@ -63,6 +65,7 @@ export function useAcademicClassSection(
     try {
       const res = await ClassesService.list({
         academic_year_id: selectedAcademicYearId,
+        access,
       });
 
       setClasses(res.items);
@@ -76,7 +79,7 @@ export function useAcademicClassSection(
     } finally {
       setIsLoadingClasses(false);
     }
-  }, [selectedAcademicYearId]);
+  }, [selectedAcademicYearId, access]);
 
   useEffect(() => {
     fetchClasses();

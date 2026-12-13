@@ -35,6 +35,7 @@ import {
 } from "@/constants/students.constants";
 import { DocumentViewButton } from "@/components/shared/DocumentViewButton";
 import type { StudentFull } from "@/types/students.types";
+import { PERMISSIONS } from "@/constants/permissions.registry";
 
 interface Option {
   readonly value: string;
@@ -108,7 +109,7 @@ export function StudentMobileProfile({
               href: `sms:${phone}`,
               hidden: !phone,
             },
-            { label: "Edit", icon: <Pencil size={18} />, onClick: onEdit },
+            { label: "Edit", icon: <Pencil size={18} />, permission: PERMISSIONS.students.update, onClick: onEdit },
             {
               label: "ID card",
               icon: <CreditCard size={18} />,

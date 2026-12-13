@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { SETTINGS_ITEMS } from "@/constants/settings";
+import { useSettingsItems } from "@/hooks/useSettingsItems";
 import { Div } from "@/components/ui/layout";
 import { H3, P } from "@/components/ui/typography";
 import { PageHeader, PageCol, LinkList, type PageHeaderConfig } from "@/components/ui";
@@ -10,6 +10,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 
 export default function SettingsIndexPage() {
   const isMobile = useIsMobile();
+  const settingsItems = useSettingsItems();
 
   const pageHeaderConfig: PageHeaderConfig = {
     title: "Settings",
@@ -23,7 +24,7 @@ export default function SettingsIndexPage() {
 
       {isMobile ? (
         <LinkList
-          items={SETTINGS_ITEMS.map((item) => ({
+          items={settingsItems.map((item) => ({
             href: `/settings/${item.slug}`,
             label: item.label,
             description: item.description,
@@ -32,7 +33,7 @@ export default function SettingsIndexPage() {
         />
       ) : (
       <Div type="grid" cols={3} gap="md">
-        {SETTINGS_ITEMS.map((item) => (
+        {settingsItems.map((item) => (
           <Div boxCard key={item.slug}>
             <Link key={item.slug} href={`/settings/${item.slug}`}>
               <Div type="row" justify="between" align="start" gap="md">

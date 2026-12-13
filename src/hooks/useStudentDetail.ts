@@ -222,10 +222,11 @@ export function useStudentDetail(id?: string) {
       toast.error(
         err instanceof Error ? err.message : "Failed to load student",
       );
+      router.replace(STUDENT_ROUTES.list);
     } finally {
       setIsLoading(false);
     }
-  }, [id, isNew, form]);
+  }, [id, isNew, form, router]);
 
   useEffect(() => {
     fetchStudent();

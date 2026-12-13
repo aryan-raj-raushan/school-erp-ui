@@ -22,6 +22,7 @@ import { getTodayDate } from "@/lib/time.utils";
 import { ADMISSION_ROUTES, STATUS_BADGE } from "@/constants/admission.constants";
 import { useIsMobileReady } from "@/hooks/useIsMobileReady";
 import { FollowUpMobileList } from "@/components/admissions/EnquiryMobileList";
+import { PERMISSIONS } from "@/constants/permissions.registry";
 
 type AdmissionFollowupRow = {
   id: string;
@@ -113,6 +114,7 @@ function FollowUpDesktop() {
             actions={[
               {
                 label: "Edit",
+                permission: PERMISSIONS.admissions.update,
                 icon: <Pencil size={14} />,
                 onClick: () =>
                   router.push(ADMISSION_ROUTES.edit(row.original.id)),

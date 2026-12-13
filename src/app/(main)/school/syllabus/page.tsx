@@ -13,6 +13,7 @@ import {
 } from '@/components/ui';
 import { Pencil, Trash2 } from 'lucide-react';
 import { confirmDelete } from '@/components/ui/confirm-dialog';
+import { PERMISSIONS } from '@/constants/permissions.registry';
 
 type SyllabusRow = {
   id: string;
@@ -55,10 +56,10 @@ export default function SyllabusPage() {
         header: SYLLABUS_PAGE.table.actions,
         cell: ({ row }) => (
           <Div type="row" gap="xs">
-            <Button size="sm" variant="ghost" onClick={() => navigateToEdit(row.original.id)}>
+            <Button permission={PERMISSIONS.syllabus.update} size="sm" variant="ghost" onClick={() => navigateToEdit(row.original.id)}>
               <Icon icon={Pencil} type="sm" />
             </Button>
-            <Button size="sm" variant="ghost" onClick={() => void confirmDelete('this syllabus', () => removeSyllabus(row.original.id))}>
+            <Button permission={PERMISSIONS.syllabus.delete} size="sm" variant="ghost" onClick={() => void confirmDelete('this syllabus', () => removeSyllabus(row.original.id))}>
               <Icon icon={Trash2} type="sm-danger" />
             </Button>
           </Div>
@@ -72,7 +73,7 @@ export default function SyllabusPage() {
     <PageCol>
       <PageHeader
         title={SYLLABUS_PAGE.title}
-        actions={<Button onClick={navigateToNew}>{SYLLABUS_PAGE.addButton}</Button>}
+        actions={<Button permission={PERMISSIONS.syllabus.create} onClick={navigateToNew}>{SYLLABUS_PAGE.addButton}</Button>}
       />
 
       <Div type="row" gap="md" align="end" wrap>

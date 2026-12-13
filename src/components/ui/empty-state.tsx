@@ -4,12 +4,13 @@ import { motion } from 'framer-motion';
 import { Div } from './layout';
 import { H2, P } from './typography';
 import { Button } from './button';
+import type { RequiredPermission } from '@/constants/permissions.registry';
 
 interface EmptyStateProps {
   icon?: React.ReactNode;
   title: string;
   description?: string;
-  action?: { label: string; onClick: () => void };
+  action?: { label: string; onClick: () => void; permission?: RequiredPermission };
 }
 
 export function EmptyState({ icon, title, description, action }: EmptyStateProps) {
@@ -31,7 +32,7 @@ export function EmptyState({ icon, title, description, action }: EmptyStateProps
           {description && <P>{description}</P>}
         </Div>
         {action && (
-          <Button size="sm" onClick={action.onClick}>
+          <Button size="sm" permission={action.permission} onClick={action.onClick}>
             {action.label}
           </Button>
         )}

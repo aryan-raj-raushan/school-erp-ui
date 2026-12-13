@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { Nav, NavItem } from "@/components/ui/nav";
 import { SectionLabel } from "@/components/ui/typography";
-import { SETTINGS_ITEMS } from "@/constants/settings";
+import { useSettingsItems } from "@/hooks/useSettingsItems";
 import { MobileSettingsNav } from "@/components/ui/mobile-settings-nav";
 
 interface SettingsLayoutProps {
@@ -14,6 +14,7 @@ interface SettingsLayoutProps {
 
 export default function SettingsLayout({ children }: SettingsLayoutProps) {
   const pathname = usePathname();
+  const settingsItems = useSettingsItems();
   const isIndex = pathname === "/settings";
 
   return (
@@ -33,7 +34,7 @@ export default function SettingsLayout({ children }: SettingsLayoutProps) {
 
           <Nav padding="py-3">
             <SectionLabel padding="px-3 mb-2">Settings</SectionLabel>
-            {SETTINGS_ITEMS.map((item) => {
+            {settingsItems.map((item) => {
               const href = `/settings/${item.slug}/`;
               const active = pathname === href;
               return (

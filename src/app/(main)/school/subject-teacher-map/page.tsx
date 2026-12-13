@@ -5,6 +5,8 @@ import { useClassSubjectTeacherMap } from "@/hooks/useClassSubjectTeacherMap";
 import { CLASS_SUBJECT_TEACHER_PAGE } from "@/constants";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Div, Button, PageHeader, PageCol, Spinner, EmptyState, ResponsiveSelect, FilterToolbar, type FilterField, MobileSelectField, StickyActionBar, Span } from "@/components/ui";
+import { PERMISSIONS } from "@/constants/permissions.registry";
+import { sessionOptions } from "@/lib/session-options";
 
 export default function SubjectTeacherMapPage() {
   const isMobile = useIsMobile();
@@ -31,10 +33,7 @@ export default function SubjectTeacherMapPage() {
         key: "academic_year_id",
         label: CLASS_SUBJECT_TEACHER_PAGE.academicYearLabel,
         placeholder: "Select Academic Year",
-        options: years.map((y) => ({
-          value: y.id,
-          label: `${y.name}${y.is_current ? " (Current)" : ""}`,
-        })),
+        options: sessionOptions(years),
       },
       {
         type: "select",
@@ -99,7 +98,7 @@ export default function SubjectTeacherMapPage() {
               }))}
             />
           ))}
-          <StickyActionBar>
+          <StickyActionBar permission={PERMISSIONS.classSubjectTeachers.update}>
             <Button size="lg" className="flex-1" loading={isSaving} onClick={saveMapping}>
               {CLASS_SUBJECT_TEACHER_PAGE.saveButton}
             </Button>
@@ -150,7 +149,7 @@ export default function SubjectTeacherMapPage() {
           </Div>
 
           <Div type="row" justify="end">
-            <Button loading={isSaving} onClick={saveMapping}>
+            <Button permission={PERMISSIONS.classSubjectTeachers.update} loading={isSaving} onClick={saveMapping}>
               {CLASS_SUBJECT_TEACHER_PAGE.saveButton}
             </Button>
           </Div>

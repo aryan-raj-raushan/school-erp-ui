@@ -3,7 +3,8 @@
 import { useSyncExternalStore } from 'react';
 import { useAuthStore } from '@/store/auth.store';
 import { getGreeting, fmtToday } from '@/lib/dashboard.utils';
-import { AuthContext, Role } from '@/types';
+import { AuthContext } from '@/types';
+import { useClassRestricted } from './useClassRestricted';
 
 const subscribe = () => () => {};
 
@@ -24,8 +25,8 @@ export type DashboardVariant = 'platform' | 'teacher' | 'school';
 
 export function useDashboardVariant(): DashboardVariant {
   const context = useAuthStore((s) => s.context);
-  const role = useAuthStore((s) => s.user?.role);
+  const isClassRestricted = useClassRestricted();
   if (context === AuthContext.COMPANY) return 'platform';
-  if (role === Role.TEACHER || role === Role.CLASS_TEACHER) return 'teacher';
+  if (isClassRestricted) return 'teacher';
   return 'school';
 }

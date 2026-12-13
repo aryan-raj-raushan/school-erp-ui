@@ -16,6 +16,8 @@ import {
 import type { NotificationRule, NotificationEvent } from "@/types";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { NotificationRulesMobile } from "@/components/settings/NotificationRulesMobile";
+import { PERMISSIONS } from "@/constants/permissions.registry";
+import { usePermissions } from "@/hooks/usePermissions";
 
 const ALL_EVENTS: NotificationEvent[] = [
   "ABSENT",
@@ -31,6 +33,7 @@ const ALL_EVENTS: NotificationEvent[] = [
 export default function NotificationRulesPage() {
   const isMobile = useIsMobile();
   const { rules, isLoading, savingEvent, updateRule } = useNotificationRules();
+  const canUpdate = usePermissions().hasPermission(PERMISSIONS.schoolSettings.update);
 
   const findRule = (evt: NotificationEvent): Partial<NotificationRule> =>
     rules.find((r) => r.event_type === evt) ?? {};
@@ -47,6 +50,7 @@ export default function NotificationRulesPage() {
             size="sm"
             variant={rule.notify_parent ? "default" : "outline"}
             loading={savingEvent === row.original.event}
+            disabled={!canUpdate}
             onClick={() =>
               updateRule(row.original.event, {
                 notify_parent: !rule.notify_parent,
@@ -68,6 +72,7 @@ export default function NotificationRulesPage() {
             size="sm"
             variant={rule.notify_student ? "default" : "outline"}
             loading={savingEvent === row.original.event}
+            disabled={!canUpdate}
             onClick={() =>
               updateRule(row.original.event, {
                 notify_student: !rule.notify_student,
@@ -89,6 +94,7 @@ export default function NotificationRulesPage() {
             size="sm"
             variant={rule.notify_teacher ? "default" : "outline"}
             loading={savingEvent === row.original.event}
+            disabled={!canUpdate}
             onClick={() =>
               updateRule(row.original.event, {
                 notify_teacher: !rule.notify_teacher,
@@ -118,6 +124,7 @@ export default function NotificationRulesPage() {
             size="sm"
             variant={rule.is_active ? "default" : "outline"}
             loading={savingEvent === row.original.event}
+            disabled={!canUpdate}
             onClick={() =>
               updateRule(row.original.event, { is_active: !rule.is_active })
             }
@@ -146,6 +153,7 @@ export default function NotificationRulesPage() {
         events={ALL_EVENTS}
         rules={rules}
         savingEvent={savingEvent}
+        readOnly={!canUpdate}
         onUpdate={updateRule}
       />
     );
@@ -161,7 +169,7 @@ export default function NotificationRulesPage() {
         <DataTable columns={columns} data={tableData} />
       )}
 
-      <P>Changes are saved immediately on toggle.</P>
+      {canUpdate && <P>Changes are saved immediately on toggle.</P>}
     </PageCol>
   );
 }

@@ -37,6 +37,8 @@ import type {
   SchoolEventFilters,
   SchoolEventType,
 } from "@/types/setting/school-events.types";
+import { PERMISSIONS } from "@/constants/permissions.registry";
+import { sessionOptions } from "@/lib/session-options";
 
 const APPLIES_TO_LABEL: Record<AppliesToType, string> = {
   STUDENTS: "Students only",
@@ -98,10 +100,7 @@ export function HolidayEventsMobileList({ basePath }: HolidayEventsMobileListPro
         key: "academic_year_id",
         label: "Academic Year",
         placeholder: "All Years",
-        options: years.map((y) => ({
-          value: y.id,
-          label: `${y.name}${y.is_current ? " (Current)" : ""}`,
-        })),
+        options: sessionOptions(years),
       },
     ],
     [years],
@@ -145,7 +144,7 @@ export function HolidayEventsMobileList({ basePath }: HolidayEventsMobileListPro
         hasMore={list.hasMore}
         isLoadingMore={list.isLoadingMore}
         onLoadMore={list.loadMore}
-        fab={{ label: "Add new", onClick: () => router.push(`${basePath}/create-new`) }}
+        fab={{ label: "Add new", permission: PERMISSIONS.events.create, onClick: () => router.push(`${basePath}/create-new`) }}
       >
         <ul className="flex flex-col gap-2.5">
           {list.items.map((event) => (
@@ -197,12 +196,14 @@ export function HolidayEventsMobileList({ basePath }: HolidayEventsMobileListPro
                 },
                 {
                   label: "Edit",
+                  permission: PERMISSIONS.events.update,
                   icon: <Pencil size={18} />,
                   onClick: () =>
                     router.push(`${basePath}/view?id=${actionTarget.id}&edit=true`),
                 },
                 {
                   label: "Delete",
+                  permission: PERMISSIONS.events.delete,
                   icon: <Trash2 size={18} />,
                   destructive: true,
                   confirm: {
@@ -278,7 +279,7 @@ export function HolidayEventMobileView({
           </DetailGrid>
         </DetailSection>
 
-        <StickyActionBar>
+        <StickyActionBar permission={PERMISSIONS.events.update}>
           <Button type="button" size="lg" className="flex-1" onClick={onEdit}>
             <Pencil size={16} /> Edit
           </Button>

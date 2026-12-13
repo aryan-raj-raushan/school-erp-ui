@@ -14,6 +14,7 @@ import {
   PageHeader,
   ResponsiveSelect,
 } from '@/components/ui';
+import { SessionPicker } from '@/components/shared/SessionPicker';
 
 const CONTENT_TYPE_OPTIONS = [
   { value: 'text', label: 'Text' },
@@ -71,14 +72,16 @@ export default function NewStudyMaterialPage() {
               Course Details
             </H2>
 
-            <FormField label="Session *" error={errors.academic_year_id?.message}>
-              <ResponsiveSelect
-                {...register('academic_year_id')}
-                defaultValue=""
-                customPlaceholder="Select session"
-                options={years.map((y) => ({ value: y.id, label: `${y.name}${y.is_current ? ' (Current)' : ''}` }))}
-              />
-            </FormField>
+            <SessionPicker years={years} value={form.watch('academic_year_id')}>
+              <FormField label="Session *" error={errors.academic_year_id?.message}>
+                <ResponsiveSelect
+                  {...register('academic_year_id')}
+                  defaultValue=""
+                  customPlaceholder="Select session"
+                  options={years.map((y) => ({ value: y.id, label: `${y.name}${y.is_current ? ' (Current)' : ''}` }))}
+                />
+              </FormField>
+            </SessionPicker>
 
             <FormField label="Class *" error={errors.class_id?.message}>
               <ResponsiveSelect

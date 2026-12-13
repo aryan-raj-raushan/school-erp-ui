@@ -3,16 +3,15 @@
 import { useState, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
 import { StaffShiftsService } from '@/services/staff-shifts.service';
-import { StaffService } from '@/services/staff.service';
+import { StaffService, type StaffOption } from '@/services/staff.service';
 import { STAFF_SHIFTS_PAGE } from '@/constants/staff-shifts.constants';
 import type { StaffShift, CreateStaffShiftPayload, UpdateStaffShiftPayload } from '@/types/staff-shifts.types';
-import type { Staff } from '@/types';
 import { errorMessage } from '@/lib/api-error';
 import { missingFieldsMessage } from '@/lib/required-fields';
 
 export function useStaffShifts() {
   const [shifts, setShifts] = useState<StaffShift[]>([]);
-  const [staff, setStaff] = useState<Staff[]>([]);
+  const [staff, setStaff] = useState<StaffOption[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -23,7 +22,7 @@ export function useStaffShifts() {
     try {
       const [shiftData, staffResponse] = await Promise.all([
         StaffShiftsService.list(),
-        StaffService.listAll(),
+        StaffService.listOptions(),
       ]);
       setShifts(shiftData);
       setStaff(staffResponse);

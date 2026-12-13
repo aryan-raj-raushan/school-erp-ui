@@ -1,6 +1,7 @@
 import { apiGateway } from '@/lib/api-gateway/api-gateway.instance';
 import { ENDPOINTS } from '@/lib/api-gateway/endpoints';
 import type { Student, PaginationMeta, StudentStatus } from '@/types';
+import type { ClassAccess } from './classes.service';
 
 export interface StudentFilters {
   page?: number;
@@ -10,6 +11,7 @@ export interface StudentFilters {
   section_id?: string;
   academic_year_id?: string;
   status?: StudentStatus;
+  access?: ClassAccess;
 }
 
 export const StudentsService = {

@@ -43,6 +43,8 @@ import {
 import { CalendarViewModal } from "@/components/holiday-events/CalendarViewModal";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { confirmDelete } from '@/components/ui/confirm-dialog';
+import { PERMISSIONS } from '@/constants/permissions.registry';
+import { sessionOptions } from '@/lib/session-options';
 
 const TYPE_TABS = [
   { value: "", label: "All" },
@@ -139,10 +141,7 @@ function SchoolEventsDesktop() {
         key: "academic_year_id",
         label: "Academic Year",
         placeholder: "All Years",
-        options: years.map((y) => ({
-          value: y.id,
-          label: `${y.name}${y.is_current ? " (Current)" : ""}`,
-        })),
+        options: sessionOptions(years),
       },
     ],
     [years],
@@ -169,6 +168,7 @@ function SchoolEventsDesktop() {
       },
       {
         label: "Add New",
+        permission: PERMISSIONS.events.create,
         icon: <Plus size={14} />,
         onClick: () => router.push("/settings/holidays-events/create-new"),
       },
@@ -290,6 +290,7 @@ function SchoolEventsDesktop() {
                     <Button
                       size="icon-sm"
                       variant="ghost"
+                      permission={PERMISSIONS.events.update}
                       onClick={() =>
                         router.push(
                           `/settings/holidays-events/view?id=${ev.id}&edit=true`,
@@ -302,6 +303,7 @@ function SchoolEventsDesktop() {
                     <Button
                       size="icon-sm"
                       variant="destructive"
+                      permission={PERMISSIONS.events.delete}
                       onClick={() => void confirmDelete('this holiday / event', () => deleteEvent(ev.id))}
                       title="Delete"
                     >

@@ -29,6 +29,7 @@ import {
   EXAM_ROUTES,
   SUBJECT_TYPE_OPTIONS,
 } from "@/constants/exam.constants";
+import { SessionPicker } from "@/components/shared/SessionPicker";
 
 // ── Sub-schedule rows (unchanged) ─────────────────────────────────────────────
 
@@ -301,24 +302,26 @@ function ScheduleCreateDesktop() {
             {/* Header selectors */}
             <Div variant="card" className="p-5">
               <Div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                <FormField label={SCHEDULE_PAGE.labels.academicYear + " *"} error={errors.academic_year_id?.message}>
-                  <Select
-                    {...register("academic_year_id")}
-                    onChange={(e) => {
-                      setValue("academic_year_id", e.target.value);
-                      setValue("class_ids", []);
-                      setValue("exam_id", "");
-                      setSelectedAcademicYearId(e.target.value);
-                    }}
-                  >
-                    <option value="">Select year</option>
-                    {years.map((y) => (
-                      <option key={y.id} value={y.id}>
-                        {y.name}{y.is_current ? " (Current)" : ""}
-                      </option>
-                    ))}
-                  </Select>
-                </FormField>
+                <SessionPicker years={years} value={watchedYearId}>
+                  <FormField label={SCHEDULE_PAGE.labels.academicYear + " *"} error={errors.academic_year_id?.message}>
+                    <Select
+                      {...register("academic_year_id")}
+                      onChange={(e) => {
+                        setValue("academic_year_id", e.target.value);
+                        setValue("class_ids", []);
+                        setValue("exam_id", "");
+                        setSelectedAcademicYearId(e.target.value);
+                      }}
+                    >
+                      <option value="">Select year</option>
+                      {years.map((y) => (
+                        <option key={y.id} value={y.id}>
+                          {y.name}{y.is_current ? " (Current)" : ""}
+                        </option>
+                      ))}
+                    </Select>
+                  </FormField>
+                </SessionPicker>
 
                 <FormField
                   label={SCHEDULE_PAGE.labels.class + " *"}

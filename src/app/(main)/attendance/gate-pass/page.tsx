@@ -29,6 +29,7 @@ import { formatDate } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { GatePassSheet } from '@/components/attendance/GatePassSheet';
 import type { GatePassRecord } from '@/types';
+import { PERMISSIONS } from '@/constants/permissions.registry';
 
 const STATUS_BADGE: Record<string, 'warning' | 'success' | 'info' | 'danger' | 'secondary'> = {
   PENDING: 'warning',
@@ -120,6 +121,7 @@ export default function GatePassPage() {
     actions: [
       {
         label: 'Create Gate Pass',
+        permission: PERMISSIONS.attendance.create,
         icon: <Plus size={14} />,
         onClick: openDialog,
       },
@@ -179,6 +181,7 @@ export default function GatePassPage() {
             actions={[
               {
                 label: 'Approve',
+                permission: PERMISSIONS.attendance.update,
                 icon: <Check size={14} />,
                 hidden: !isPending,
                 disabled: actionId === row.original.id,
@@ -191,6 +194,7 @@ export default function GatePassPage() {
               },
               {
                 label: 'Reject',
+                permission: PERMISSIONS.attendance.update,
                 icon: <X size={14} />,
                 variant: 'destructive',
                 hidden: !isPending,

@@ -14,8 +14,8 @@ import {
 import { Tabs } from '@/components/ui/tabs';
 import { useFinanceLedger, LEDGER_TABS } from '@/hooks/useFinanceLedger';
 import { useBulkImport } from '@/hooks/useBulkImport';
-import { usePermissions } from '@/hooks/usePermissions';
 import { PERMISSIONS } from '@/constants/permissions.registry';
+import { PermissionGate } from '@/components/ui/permission-gate';
 
 export default function FinanceLedgerPage() {
   const {
@@ -31,7 +31,6 @@ export default function FinanceLedgerPage() {
     fmt, fmtDate,
     refreshAfterExpenseImport, refreshAfterIncomeImport,
   } = useFinanceLedger();
-  const { hasPermission } = usePermissions();
   const expenseImport = useBulkImport('finance-expenses', { title: 'Expense Entries', onImported: refreshAfterExpenseImport });
   const incomeImport = useBulkImport('finance-income', { title: 'Income Entries', onImported: refreshAfterIncomeImport });
 
@@ -78,6 +77,7 @@ export default function FinanceLedgerPage() {
             actions={[
               {
                 label: 'Delete',
+                permission: PERMISSIONS.finance.delete,
                 icon: <Trash2 size={14} />,
                 variant: 'destructive',
                 confirm: { description: 'Are you sure you want to delete this expense record?' },
@@ -134,6 +134,7 @@ export default function FinanceLedgerPage() {
             actions={[
               {
                 label: 'Delete',
+                permission: PERMISSIONS.finance.delete,
                 icon: <Trash2 size={14} />,
                 variant: 'destructive',
                 confirm: { description: 'Are you sure you want to delete this income record?' },
@@ -190,6 +191,7 @@ export default function FinanceLedgerPage() {
             actions={[
               {
                 label: 'Delete',
+                permission: PERMISSIONS.finance.delete,
                 icon: <Trash2 size={14} />,
                 variant: 'destructive',
                 confirm: { description: 'Are you sure you want to delete this transfer record?' },
@@ -214,14 +216,16 @@ export default function FinanceLedgerPage() {
             icon: <FileSpreadsheet size={14} />,
             variant: 'outline',
             onClick: expenseImport.open,
-            hidden: activeTab !== 'expenses' || !hasPermission(PERMISSIONS.finance.create),
+            hidden: activeTab !== 'expenses',
+            permission: PERMISSIONS.finance.create,
           },
           {
             label: 'Import Income',
             icon: <FileSpreadsheet size={14} />,
             variant: 'outline',
             onClick: incomeImport.open,
-            hidden: activeTab !== 'income' || !hasPermission(PERMISSIONS.finance.create),
+            hidden: activeTab !== 'income',
+            permission: PERMISSIONS.finance.create,
           },
         ]}
       />
@@ -234,42 +238,44 @@ export default function FinanceLedgerPage() {
       {/* ─── EXPENSES ─────────────────────────────────────────────────────────── */}
       {activeTab === 'expenses' && (
         <Div type="col" gap="lg">
-          <FormCard title="Record Finance Expense">
-            <Div type="grid" cols={1} gap="md" className="sm:grid-cols-2 lg:grid-cols-3">
-              <FormField label="Expense Head" required>
-                <ResponsiveSelect value={expenseForm.expense_head_id} onChange={e => setExpenseForm(f => ({ ...f, expense_head_id: e.target.value }))}
-                  customPlaceholder="Select Expense Head"
-                  options={expenseHeads.map(h => ({ value: h.id, label: h.name }))}
-                />
-              </FormField>
-              <FormField label="From Account" required>
-                <ResponsiveSelect value={expenseForm.from_account_id} onChange={e => setExpenseForm(f => ({ ...f, from_account_id: e.target.value }))}
-                  customPlaceholder="Select Account"
-                  options={accounts.map(a => ({ value: a.id, label: `${a.name} — ₹${parseFloat(a.current_balance).toLocaleString('en-IN')}` }))}
-                />
-              </FormField>
-              <FormField label="Total Expense Amount" required>
-                <Input type="number" min="0" step="0.01" placeholder="Enter Expense Amount" value={expenseForm.total_amount || ''} onChange={e => setExpenseForm(f => ({ ...f, total_amount: parseFloat(e.target.value) || 0 }))} />
-              </FormField>
-              <FormField label="Date of Expense" required>
-                <Input type="date" value={expenseForm.date_of_expense} onChange={e => setExpenseForm(f => ({ ...f, date_of_expense: e.target.value }))} />
-              </FormField>
-              <FormField label="Select Employee">
-                <ResponsiveSelect value={expenseForm.employee_id ?? ''} onChange={e => setExpenseForm(f => ({ ...f, employee_id: e.target.value || undefined }))}
-                  customPlaceholder="Select Employee (optional)"
-                  options={staffList.map(s => ({ value: s.id, label: `${s.first_name}${s.last_name ? ` ${s.last_name}` : ''}${s.employee_code ? ` (${s.employee_code})` : ''}` }))}
-                />
-              </FormField>
-              <FormField label="Remarks" required>
-                <Input placeholder="Enter Remarks" value={expenseForm.remarks ?? ''} onChange={e => setExpenseForm(f => ({ ...f, remarks: e.target.value }))} />
-              </FormField>
-            </Div>
-            <Div className="mt-4 flex justify-end">
-              <Button onClick={submitExpense} disabled={submitting}>
-                {submitting ? <Spinner /> : 'Add Expense'}
-              </Button>
-            </Div>
-          </FormCard>
+          <PermissionGate permission={PERMISSIONS.finance.create}>
+            <FormCard title="Record Finance Expense">
+              <Div type="grid" cols={1} gap="md" className="sm:grid-cols-2 lg:grid-cols-3">
+                <FormField label="Expense Head" required>
+                  <ResponsiveSelect value={expenseForm.expense_head_id} onChange={e => setExpenseForm(f => ({ ...f, expense_head_id: e.target.value }))}
+                    customPlaceholder="Select Expense Head"
+                    options={expenseHeads.map(h => ({ value: h.id, label: h.name }))}
+                  />
+                </FormField>
+                <FormField label="From Account" required>
+                  <ResponsiveSelect value={expenseForm.from_account_id} onChange={e => setExpenseForm(f => ({ ...f, from_account_id: e.target.value }))}
+                    customPlaceholder="Select Account"
+                    options={accounts.map(a => ({ value: a.id, label: `${a.name} — ₹${parseFloat(a.current_balance).toLocaleString('en-IN')}` }))}
+                  />
+                </FormField>
+                <FormField label="Total Expense Amount" required>
+                  <Input type="number" min="0" step="0.01" placeholder="Enter Expense Amount" value={expenseForm.total_amount || ''} onChange={e => setExpenseForm(f => ({ ...f, total_amount: parseFloat(e.target.value) || 0 }))} />
+                </FormField>
+                <FormField label="Date of Expense" required>
+                  <Input type="date" value={expenseForm.date_of_expense} onChange={e => setExpenseForm(f => ({ ...f, date_of_expense: e.target.value }))} />
+                </FormField>
+                <FormField label="Select Employee">
+                  <ResponsiveSelect value={expenseForm.employee_id ?? ''} onChange={e => setExpenseForm(f => ({ ...f, employee_id: e.target.value || undefined }))}
+                    customPlaceholder="Select Employee (optional)"
+                    options={staffList.map(s => ({ value: s.id, label: `${s.first_name}${s.last_name ? ` ${s.last_name}` : ''}${s.employee_code ? ` (${s.employee_code})` : ''}` }))}
+                  />
+                </FormField>
+                <FormField label="Remarks" required>
+                  <Input placeholder="Enter Remarks" value={expenseForm.remarks ?? ''} onChange={e => setExpenseForm(f => ({ ...f, remarks: e.target.value }))} />
+                </FormField>
+              </Div>
+              <Div className="mt-4 flex justify-end">
+                <Button onClick={submitExpense} disabled={submitting}>
+                  {submitting ? <Spinner /> : 'Add Expense'}
+                </Button>
+              </Div>
+            </FormCard>
+          </PermissionGate>
 
           <Div type="col" gap="sm">
             <P color="default" weight="semibold">Latest 25 Expense Finance Records</P>
@@ -286,42 +292,44 @@ export default function FinanceLedgerPage() {
       {/* ─── INCOME ───────────────────────────────────────────────────────────── */}
       {activeTab === 'income' && (
         <Div type="col" gap="lg">
-          <FormCard title="Record Finance Income">
-            <Div type="grid" cols={1} gap="md" className="sm:grid-cols-2 lg:grid-cols-3">
-              <FormField label="Income Head" required>
-                <ResponsiveSelect value={incomeForm.income_head_id} onChange={e => setIncomeForm(f => ({ ...f, income_head_id: e.target.value }))}
-                  customPlaceholder="Select Income Head"
-                  options={incomeHeads.map(h => ({ value: h.id, label: h.name }))}
-                />
-              </FormField>
-              <FormField label="In Account" required>
-                <ResponsiveSelect value={incomeForm.to_account_id} onChange={e => setIncomeForm(f => ({ ...f, to_account_id: e.target.value }))}
-                  customPlaceholder="Select Account"
-                  options={accounts.map(a => ({ value: a.id, label: `${a.name} — ₹${parseFloat(a.current_balance).toLocaleString('en-IN')}` }))}
-                />
-              </FormField>
-              <FormField label="Amount" required>
-                <Input type="number" min="0" step="0.01" placeholder="Enter Income Amount" value={incomeForm.amount || ''} onChange={e => setIncomeForm(f => ({ ...f, amount: parseFloat(e.target.value) || 0 }))} />
-              </FormField>
-              <FormField label="Date of Income" required>
-                <Input type="date" value={incomeForm.date_of_income} onChange={e => setIncomeForm(f => ({ ...f, date_of_income: e.target.value }))} />
-              </FormField>
-              <FormField label="Select Student">
-                <ResponsiveSelect value={incomeForm.student_id ?? ''} onChange={e => setIncomeForm(f => ({ ...f, student_id: e.target.value || undefined }))}
-                  customPlaceholder="Select Student (optional)"
-                  options={studentList.map(s => ({ value: s.id, label: `${s.first_name}${s.last_name ? ` ${s.last_name}` : ''}${s.admission_number ? ` — ${s.admission_number}` : ''}${s.class_name ? ` (${s.class_name}${s.section_name ? ` ${s.section_name}` : ''})` : ''}` }))}
-                />
-              </FormField>
-              <FormField label="Remarks" required>
-                <Input placeholder="Enter Remarks" value={incomeForm.remarks ?? ''} onChange={e => setIncomeForm(f => ({ ...f, remarks: e.target.value }))} />
-              </FormField>
-            </Div>
-            <Div className="mt-4 flex justify-end">
-              <Button onClick={submitIncome} disabled={submitting}>
-                {submitting ? <Spinner /> : 'Add Income'}
-              </Button>
-            </Div>
-          </FormCard>
+          <PermissionGate permission={PERMISSIONS.finance.create}>
+            <FormCard title="Record Finance Income">
+              <Div type="grid" cols={1} gap="md" className="sm:grid-cols-2 lg:grid-cols-3">
+                <FormField label="Income Head" required>
+                  <ResponsiveSelect value={incomeForm.income_head_id} onChange={e => setIncomeForm(f => ({ ...f, income_head_id: e.target.value }))}
+                    customPlaceholder="Select Income Head"
+                    options={incomeHeads.map(h => ({ value: h.id, label: h.name }))}
+                  />
+                </FormField>
+                <FormField label="In Account" required>
+                  <ResponsiveSelect value={incomeForm.to_account_id} onChange={e => setIncomeForm(f => ({ ...f, to_account_id: e.target.value }))}
+                    customPlaceholder="Select Account"
+                    options={accounts.map(a => ({ value: a.id, label: `${a.name} — ₹${parseFloat(a.current_balance).toLocaleString('en-IN')}` }))}
+                  />
+                </FormField>
+                <FormField label="Amount" required>
+                  <Input type="number" min="0" step="0.01" placeholder="Enter Income Amount" value={incomeForm.amount || ''} onChange={e => setIncomeForm(f => ({ ...f, amount: parseFloat(e.target.value) || 0 }))} />
+                </FormField>
+                <FormField label="Date of Income" required>
+                  <Input type="date" value={incomeForm.date_of_income} onChange={e => setIncomeForm(f => ({ ...f, date_of_income: e.target.value }))} />
+                </FormField>
+                <FormField label="Select Student">
+                  <ResponsiveSelect value={incomeForm.student_id ?? ''} onChange={e => setIncomeForm(f => ({ ...f, student_id: e.target.value || undefined }))}
+                    customPlaceholder="Select Student (optional)"
+                    options={studentList.map(s => ({ value: s.id, label: `${s.first_name}${s.last_name ? ` ${s.last_name}` : ''}${s.admission_number ? ` — ${s.admission_number}` : ''}${s.class_name ? ` (${s.class_name}${s.section_name ? ` ${s.section_name}` : ''})` : ''}` }))}
+                  />
+                </FormField>
+                <FormField label="Remarks" required>
+                  <Input placeholder="Enter Remarks" value={incomeForm.remarks ?? ''} onChange={e => setIncomeForm(f => ({ ...f, remarks: e.target.value }))} />
+                </FormField>
+              </Div>
+              <Div className="mt-4 flex justify-end">
+                <Button onClick={submitIncome} disabled={submitting}>
+                  {submitting ? <Spinner /> : 'Add Income'}
+                </Button>
+              </Div>
+            </FormCard>
+          </PermissionGate>
 
           <Div type="col" gap="sm">
             <P color="default" weight="semibold">Latest 25 Income Finance Records</P>
@@ -338,38 +346,40 @@ export default function FinanceLedgerPage() {
       {/* ─── TRANSFERS ────────────────────────────────────────────────────────── */}
       {activeTab === 'transfers' && (
         <Div type="col" gap="lg">
-          <FormCard title="Account Balance Transfer">
-            <Div type="grid" cols={1} gap="md" className="sm:grid-cols-2 lg:grid-cols-3">
-              <FormField label="From Account" required>
-                <ResponsiveSelect value={transferForm.from_account_id} onChange={e => setTransferForm(f => ({ ...f, from_account_id: e.target.value }))}
-                  customPlaceholder="Select Account"
-                  options={accounts.map(a => ({ value: a.id, label: `${a.name} — ₹${parseFloat(a.current_balance).toLocaleString('en-IN')}` }))}
-                />
-              </FormField>
-              <FormField label="To Account" required>
-                <ResponsiveSelect value={transferForm.to_account_id} onChange={e => setTransferForm(f => ({ ...f, to_account_id: e.target.value }))}
-                  customPlaceholder="Select Account"
-                  options={accounts.filter(a => a.id !== transferForm.from_account_id).map(a => ({ value: a.id, label: `${a.name} — ₹${parseFloat(a.current_balance).toLocaleString('en-IN')}` }))}
-                />
-              </FormField>
-              <FormField label="Amount" required>
-                <Input type="number" min="0" step="0.01" placeholder="Enter Amount" value={transferForm.amount || ''} onChange={e => setTransferForm(f => ({ ...f, amount: parseFloat(e.target.value) || 0 }))} />
-              </FormField>
-              <FormField label="Date of Transaction" required>
-                <Input type="date" value={transferForm.date_of_transaction} onChange={e => setTransferForm(f => ({ ...f, date_of_transaction: e.target.value }))} />
-              </FormField>
-              <Div className="sm:col-span-2">
-                <FormField label="Remarks" required>
-                  <Input placeholder="Enter Remarks" value={transferForm.remarks ?? ''} onChange={e => setTransferForm(f => ({ ...f, remarks: e.target.value }))} />
+          <PermissionGate permission={PERMISSIONS.finance.create}>
+            <FormCard title="Account Balance Transfer">
+              <Div type="grid" cols={1} gap="md" className="sm:grid-cols-2 lg:grid-cols-3">
+                <FormField label="From Account" required>
+                  <ResponsiveSelect value={transferForm.from_account_id} onChange={e => setTransferForm(f => ({ ...f, from_account_id: e.target.value }))}
+                    customPlaceholder="Select Account"
+                    options={accounts.map(a => ({ value: a.id, label: `${a.name} — ₹${parseFloat(a.current_balance).toLocaleString('en-IN')}` }))}
+                  />
                 </FormField>
+                <FormField label="To Account" required>
+                  <ResponsiveSelect value={transferForm.to_account_id} onChange={e => setTransferForm(f => ({ ...f, to_account_id: e.target.value }))}
+                    customPlaceholder="Select Account"
+                    options={accounts.filter(a => a.id !== transferForm.from_account_id).map(a => ({ value: a.id, label: `${a.name} — ₹${parseFloat(a.current_balance).toLocaleString('en-IN')}` }))}
+                  />
+                </FormField>
+                <FormField label="Amount" required>
+                  <Input type="number" min="0" step="0.01" placeholder="Enter Amount" value={transferForm.amount || ''} onChange={e => setTransferForm(f => ({ ...f, amount: parseFloat(e.target.value) || 0 }))} />
+                </FormField>
+                <FormField label="Date of Transaction" required>
+                  <Input type="date" value={transferForm.date_of_transaction} onChange={e => setTransferForm(f => ({ ...f, date_of_transaction: e.target.value }))} />
+                </FormField>
+                <Div className="sm:col-span-2">
+                  <FormField label="Remarks" required>
+                    <Input placeholder="Enter Remarks" value={transferForm.remarks ?? ''} onChange={e => setTransferForm(f => ({ ...f, remarks: e.target.value }))} />
+                  </FormField>
+                </Div>
               </Div>
-            </Div>
-            <Div className="mt-4 flex justify-end">
-              <Button onClick={submitTransfer} disabled={submitting}>
-                {submitting ? <Spinner /> : <><ArrowRightLeft size={14} className="mr-1" />Transfer</>}
-              </Button>
-            </Div>
-          </FormCard>
+              <Div className="mt-4 flex justify-end">
+                <Button onClick={submitTransfer} disabled={submitting}>
+                  {submitting ? <Spinner /> : <><ArrowRightLeft size={14} className="mr-1" />Transfer</>}
+                </Button>
+              </Div>
+            </FormCard>
+          </PermissionGate>
 
           <Div type="col" gap="sm">
             <P color="default" weight="semibold">Account Balance Transfer Transactions</P>

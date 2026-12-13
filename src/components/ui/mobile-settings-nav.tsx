@@ -2,16 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { SETTINGS_ITEMS } from "@/constants/settings";
+import { useSettingsItems } from "@/hooks/useSettingsItems";
 import { cn } from "@/lib/utils";
 
 export function MobileSettingsNav() {
   const pathname = usePathname();
+  const settingsItems = useSettingsItems();
 
   return (
     <div className="md:hidden border-b border-border bg-background">
       <div className="flex gap-6 overflow-x-auto px-4 no-scrollbar">
-        {SETTINGS_ITEMS.map((item) => {
+        {settingsItems.map((item) => {
           const href = `/settings/${item.slug}/`;
           const active = pathname === href;
           return (

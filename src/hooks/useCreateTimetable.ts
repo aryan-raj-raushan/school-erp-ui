@@ -66,7 +66,7 @@ export function useCreateTimetable() {
     try {
       const [clsRes, staffRes, subRes] = await Promise.all([
         ClassesService.list({ limit: 100 }),
-        import('@/services/staff.service').then((m) => m.StaffService.listAll()),
+        import('@/services/staff.service').then((m) => m.StaffService.listOptions()),
         SubjectsService.listAll(),
       ]);
       setClasses(clsRes.items);

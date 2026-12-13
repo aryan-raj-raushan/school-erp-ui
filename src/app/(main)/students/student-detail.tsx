@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import type { ChangeEvent } from "react";
 import type { UseFormRegisterReturn } from "react-hook-form";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useAcademicYears } from "@/hooks/useAcademicYears";
 import { useClassSections } from "@/hooks/useClassSections";
 import {
@@ -62,6 +62,9 @@ import { DocumentViewButton } from "@/components/shared/DocumentViewButton";
 import { WhatsAppButton } from "@/components/shared/WhatsAppButton";
 import { useIsMobileReady } from "@/hooks/useIsMobileReady";
 import { SALUTATION_OPTIONS } from "@/constants/person.constants";
+import { PERMISSIONS } from "@/constants/permissions.registry";
+import { useStartInEdit } from "@/hooks/useStartInEdit";
+import { SessionPicker } from "@/components/shared/SessionPicker";
 
 // ─── Section Wrapper ───────────────────────────────────────────────────────────
 
@@ -114,8 +117,7 @@ function SectionCard({
 // ─── Main Form Component ───────────────────────────────────────────────────────
 
 export function StudentDetail({ id }: { id: string }) {
-  const searchParams = useSearchParams();
-  const isEditMode = searchParams.get("edit") === "true";
+  const isEditMode = useStartInEdit(PERMISSIONS.students.update);
 
   const router = useRouter();
   const viewportIsMobile = useIsMobileReady();
@@ -264,6 +266,7 @@ export function StudentDetail({ id }: { id: string }) {
     actions: [
       {
         label: STUDENT_PAGE.buttons.edit,
+        permission: PERMISSIONS.students.update,
         showNoLabel: isMobile,
         icon: <Pencil size={14} />,
         onClick: () => setIsEditing(true),
@@ -577,21 +580,23 @@ export function StudentDetail({ id }: { id: string }) {
               title={STUDENT_PAGE.sections.academicInfo}
             >
               <FormGrid>
-                <FormField
-                  label={STUDENT_PAGE.labels.academicYear}
-                  required
-                  error={errors.academic_info?.academic_year_id?.message}
-                >
-                  <ResponsiveSelect
-                    {...register("academic_info.academic_year_id")}
-                    disabled={isReadOnly}
-                    customPlaceholder="Select academic year"
-                    options={years.map((y) => ({
-                      value: y.id,
-                      label: `${y.name}${y.is_current ? " (Current)" : ""}`,
-                    }))}
-                  />
-                </FormField>
+                <SessionPicker years={years} value={watchedAcademicYearId}>
+                  <FormField
+                    label={STUDENT_PAGE.labels.academicYear}
+                    required
+                    error={errors.academic_info?.academic_year_id?.message}
+                  >
+                    <ResponsiveSelect
+                      {...register("academic_info.academic_year_id")}
+                      disabled={isReadOnly}
+                      customPlaceholder="Select academic year"
+                      options={years.map((y) => ({
+                        value: y.id,
+                        label: `${y.name}${y.is_current ? " (Current)" : ""}`,
+                      }))}
+                    />
+                  </FormField>
+                </SessionPicker>
                 <FormField
                   label={STUDENT_PAGE.labels.class}
                   required

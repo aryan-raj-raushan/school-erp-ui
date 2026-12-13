@@ -58,7 +58,7 @@ export function useEditSyllabus(id: string) {
     try {
       const [syllabus, clsRes] = await Promise.all([
         SyllabusService.getById(id),
-        ClassesService.list({ limit: 100 }),
+        ClassesService.list({ access: 'teaching', limit: 100 }),
       ]);
       setClasses(clsRes.items);
       setSavedAttachments(syllabus.attachments ?? []);

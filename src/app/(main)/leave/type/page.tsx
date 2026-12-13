@@ -26,6 +26,7 @@ import {
   LEAVE_PAY_TYPE_LABEL,
 } from '@/constants/emp-leave.constants';
 import type { LeaveTypeFilters, LeaveType } from '@/types/leave.types';
+import { PERMISSIONS } from '@/constants/permissions.registry';
 
 function LeaveTypeContent() {
   const router = useRouter();
@@ -94,12 +95,14 @@ function LeaveTypeContent() {
             actions={[
               {
                 label: LEAVE_TYPE_PAGE.buttons.edit,
+                permission: PERMISSIONS.leave.approve,
                 icon: <Pencil size={14} />,
                 onClick: () =>
                   router.push(`/leave/type/view?id=${row.original.id}&edit=true`),
               },
               {
                 label: LEAVE_TYPE_PAGE.buttons.delete,
+                permission: PERMISSIONS.leave.approve,
                 icon: <Trash2 size={14} />,
                 variant: 'destructive',
                 confirm: {
@@ -121,7 +124,7 @@ function LeaveTypeContent() {
         title={LEAVE_TYPE_PAGE.pageHeading.title}
         subtitle={pagination ? `${pagination.total} leave types` : ''}
         actions={
-          <Button onClick={() => router.push('/leave/type/create-new')}>
+          <Button permission={PERMISSIONS.leave.approve} onClick={() => router.push('/leave/type/create-new')}>
             <Plus size={16} />
             {LEAVE_TYPE_PAGE.buttons.addLeaveType}
           </Button>

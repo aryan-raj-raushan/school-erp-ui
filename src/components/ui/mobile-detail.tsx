@@ -3,6 +3,8 @@
 import * as React from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { usePermissions } from "@/hooks/usePermissions";
+import type { RequiredPermission } from "@/constants/permissions.registry";
 import { ListAvatar } from "./mobile-list";
 
 // ─── DetailHero ───────────────────────────────────────────────────────────────
@@ -14,6 +16,8 @@ export interface HeroAction {
   /** Renders an anchor (e.g. `tel:`/`sms:`) instead of a button. */
   href?: string;
   hidden?: boolean;
+  /** Hidden from users who hold none of these permissions. */
+  permission?: RequiredPermission;
 }
 
 export interface DetailHeroProps {
@@ -37,7 +41,8 @@ export function DetailHero({
   badge,
   actions = [],
 }: DetailHeroProps) {
-  const visible = actions.filter((a) => !a.hidden);
+  const { can } = usePermissions();
+  const visible = actions.filter((a) => !a.hidden && can(a.permission));
   return (
     <section className="rounded-3xl border border-border/60 bg-white p-4 shadow-sm dark:bg-neutral-900">
       <div className="flex items-center gap-4">
@@ -185,10 +190,16 @@ export function DetailField({
 export function StickyActionBar({
   children,
   className,
+  permission,
 }: {
   children: React.ReactNode;
   className?: string;
+  /** Hidden from users who hold none of these permissions. */
+  permission?: RequiredPermission;
 }) {
+  const { can } = usePermissions();
+  if (!can(permission)) return null;
+
   return (
     <div
       className={cn(

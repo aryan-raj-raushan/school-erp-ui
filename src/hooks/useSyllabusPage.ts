@@ -18,7 +18,7 @@ export function useSyllabusPage() {
 
   const fetchStaticData = useCallback(async () => {
     try {
-      const clsRes = await ClassesService.list({ limit: 100 });
+      const clsRes = await ClassesService.list({ access: 'teaching', limit: 100 });
       setClasses(clsRes.items);
     } catch { /* ignore */ }
   }, []);

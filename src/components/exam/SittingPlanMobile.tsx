@@ -11,6 +11,7 @@ import {
 } from "@/components/ui";
 import { haptic } from "@/lib/haptics";
 import type { StudentSlot } from "@/hooks/exam/useExamSittingAndAdmit";
+import { EXAM_SITTING_EDIT } from "@/constants/permissions.registry";
 
 type Held = { studentId: string; fromSeat: number | null; name: string };
 
@@ -218,6 +219,7 @@ export function SittingPlanMobile({
           className="flex-[2]"
           disabled={!hasChanges}
           loading={isSaving}
+          permission={EXAM_SITTING_EDIT}
           onClick={onSave}
         >
           <Save size={18} /> Save plan
@@ -267,12 +269,14 @@ export function SittingPlanMobile({
             ? [
                 {
                   label: "Move to another seat",
+                  permission: EXAM_SITTING_EDIT,
                   icon: <MoveRight size={18} />,
                   onClick: () =>
                     setHeld({ studentId: menuSlot.student_id, fromSeat: seatMenu, name: menuSlot.name }),
                 },
                 {
                   label: "Unassign",
+                  permission: EXAM_SITTING_EDIT,
                   icon: <UserMinus size={18} />,
                   destructive: true,
                   onClick: () => onUnassign(seatMenu),

@@ -30,6 +30,7 @@ import type { SchoolTiming, CreateSchoolTimingPayload } from '@/types/school-set
 import { useIsMobile } from '@/hooks/use-mobile';
 import { TimingsMobile } from '@/components/settings/TimingsMobile';
 import { confirmDelete } from '@/components/ui/confirm-dialog';
+import { PERMISSIONS } from '@/constants/permissions.registry';
 
 function fmtTime(t: string | null | undefined) {
   if (!t) return null;
@@ -229,6 +230,7 @@ export default function TimingsPage() {
         return (
           <Div className="flex items-center justify-end gap-1">
             <Button
+              permission={PERMISSIONS.schoolSettings.update}
               onClick={(e) => { e.stopPropagation(); handleOpenEdit(t); }}
               className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
               title="Edit"
@@ -238,6 +240,7 @@ export default function TimingsPage() {
               <Pencil size={14} />
             </Button>
             <Button
+              permission={PERMISSIONS.schoolSettings.update}
               onClick={(e) => { e.stopPropagation(); void confirmDelete('this timing schedule', () => remove(t.id)); }}
               className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
               title="Delete"
@@ -278,6 +281,7 @@ export default function TimingsPage() {
       actions: [
         {
           label: TIMINGS_PAGE.addButton,
+          permission: PERMISSIONS.schoolSettings.update,
           onClick: () => handleOpenCreate(),
         },
       ],
@@ -292,7 +296,7 @@ export default function TimingsPage() {
         <EmptyState
           title="No timing schedules yet"
           description="Add seasonal or special schedules to control school hours and late rules"
-          action={{ label: TIMINGS_PAGE.addButton, onClick: handleOpenCreate }}
+          action={{ label: TIMINGS_PAGE.addButton, permission: PERMISSIONS.schoolSettings.update, onClick: handleOpenCreate }}
         />
       ) : (
         <DataTable

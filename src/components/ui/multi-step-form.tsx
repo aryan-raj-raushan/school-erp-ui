@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "./button";
 import { StickyActionBar } from "./mobile-detail";
 import { StepProgress, type StepProgressItem } from "./mobile-form";
+import type { RequiredPermission } from "@/constants/permissions.registry";
 
 // ─── StepPanel ────────────────────────────────────────────────────────────────
 
@@ -45,6 +46,8 @@ export interface MultiStepFormProps {
   onSubmit: () => void;
   submitLabel: string;
   isSubmitting?: boolean;
+  /** Hides Save and Submit from users who hold none of these permissions. */
+  permission?: RequiredPermission;
   /** Edit mode: shows a Save button in the header so any step can be saved directly. */
   quickSave?: boolean;
   /** Shows a Cancel button in the header (e.g. to leave edit mode). */
@@ -72,6 +75,7 @@ export function MultiStepForm({
   onSubmit,
   submitLabel,
   isSubmitting,
+  permission,
   quickSave,
   onCancel,
   banner,
@@ -100,6 +104,7 @@ export function MultiStepForm({
                 <Button
                   type="button"
                   size="sm"
+                  permission={permission}
                   loading={isSubmitting}
                   onClick={onSubmit}
                 >
@@ -132,6 +137,7 @@ export function MultiStepForm({
               type="button"
               size="lg"
               className="flex-[2]"
+              permission={permission}
               loading={isSubmitting}
               onClick={onSubmit}
             >

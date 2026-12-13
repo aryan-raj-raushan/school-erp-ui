@@ -216,6 +216,7 @@ export const LEAVE_APPLY_PAGE = {
   pageHeading: {
     title: 'Apply Leave',
     subtitle: 'Apply leave for yourself or on behalf of an employee',
+    selfSubtitle: 'Apply leave for yourself',
   },
   sections: {
     selectEmployee: 'Select Employee',

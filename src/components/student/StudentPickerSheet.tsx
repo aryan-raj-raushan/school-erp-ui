@@ -10,6 +10,7 @@ import {
 import { useAcademicClassSection } from "@/hooks/useAcademicClassSection";
 import { useStudents } from "@/hooks/useStudentV2";
 import { haptic } from "@/lib/haptics";
+import { SessionPicker } from "@/components/shared/SessionPicker";
 
 export interface StudentPickerSheetProps {
   isOpen: boolean;
@@ -81,16 +82,18 @@ export function StudentPickerSheet({
   return (
     <BottomSheet isOpen={isOpen} onClose={onClose} title="Choose a student" maxHeight="90dvh">
       <div className="flex flex-col gap-3 pt-1">
-        <MobileSelectField
-          label="Academic year"
-          value={selectedAcademicYearId}
-          onChange={setSelectedAcademicYearId}
-          placeholder="Select year"
-          options={years.map((y) => ({
-            value: y.id,
-            label: `${y.name}${y.is_current ? " (Current)" : ""}`,
-          }))}
-        />
+        <SessionPicker years={years} value={selectedAcademicYearId} onChange={setSelectedAcademicYearId}>
+          <MobileSelectField
+            label="Academic year"
+            value={selectedAcademicYearId}
+            onChange={setSelectedAcademicYearId}
+            placeholder="Select year"
+            options={years.map((y) => ({
+              value: y.id,
+              label: `${y.name}${y.is_current ? " (Current)" : ""}`,
+            }))}
+          />
+        </SessionPicker>
         <div className="grid grid-cols-2 gap-3">
           <MobileSelectField
             label="Class"

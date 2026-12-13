@@ -12,6 +12,7 @@ import {
 } from "@/components/ui";
 import { PARENT_RELATION_OPTIONS } from "@/constants/students.constants";
 import type { GuardianRow } from "@/services/students-v2.service";
+import { PERMISSIONS } from "@/constants/permissions.registry";
 
 export interface ParentsMobileListProps {
   parents: GuardianRow[];
@@ -119,6 +120,7 @@ export function ParentsMobileList({
                 },
                 {
                   label: "Remove guardian",
+                  permission: PERMISSIONS.parents.update,
                   icon: <Trash2 size={18} />,
                   destructive: true,
                   confirm: {

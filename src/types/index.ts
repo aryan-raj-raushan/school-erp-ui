@@ -74,6 +74,8 @@ export interface UserProfile {
   company_role_name?: string | null;
   /** Resolved permission slugs from /auth/me — populated for school users */
   permissions?: string[];
+  /** True for teachers, who only see their own class sections */
+  class_restricted?: boolean;
   /** null until a new staff member or parent confirms their details after first login */
   profile_confirmed_at?: string | null;
   gender?: string | null;

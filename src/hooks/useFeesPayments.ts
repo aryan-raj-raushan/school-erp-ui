@@ -12,8 +12,7 @@ import {
   type GenerateDemandReceiptParams, type FilterMonthlyDuesParams,
   PAYMENT_MODES,
 } from '@/services/fees.service';
-import { apiGateway } from '@/lib/api-gateway/api-gateway.instance';
-import { ENDPOINTS } from '@/lib/api-gateway/endpoints';
+import { FinanceService, type FinanceAccountOption } from '@/services/finance.service';
 import { StudentsService } from '@/services/students.service';
 import { StudentsService as StudentProfilesService } from '@/services/students-v2.service';
 import type { Student } from '@/types';
@@ -22,13 +21,6 @@ import { billBalanceDue, type PaymentsTab } from '@/constants/fee-payments.const
 import { errorMessage } from '@/lib/api-error';
 import { confirmCreate } from '@/components/ui/confirm-dialog';
 import { useSessionState } from './useSessionState';
-
-interface FinanceAccount {
-  id: string;
-  name: string;
-  account_type: string;
-  balance: string;
-}
 
 export function useFeesPayments() {
   // ─── Tab ────────────────────────────────────────────────────────────────────
@@ -90,7 +82,7 @@ export function useFeesPayments() {
   const [loadingStudentBills, setLoadingStudentBills] = useState(false);
 
   // ─── Finance accounts ────────────────────────────────────────────────────────
-  const [financeAccounts, setFinanceAccounts] = useState<FinanceAccount[]>([]);
+  const [financeAccounts, setFinanceAccounts] = useState<FinanceAccountOption[]>([]);
   const [loadingAccounts, setLoadingAccounts] = useState(false);
 
   // ─── Monthly payment ─────────────────────────────────────────────────────────
@@ -226,8 +218,7 @@ export function useFeesPayments() {
     if (financeAccounts.length > 0) return;
     setLoadingAccounts(true);
     try {
-      const res = await apiGateway.get<{ data: FinanceAccount[] }>(ENDPOINTS.financeAccounts.list);
-      setFinanceAccounts((res as any).data ?? res);
+      setFinanceAccounts(await FinanceService.listAccountOptions());
     } catch { /* non-critical */ }
     finally { setLoadingAccounts(false); }
   }, [financeAccounts.length]);

@@ -42,6 +42,7 @@ import { StudentCardMobile } from "@/components/student/StudentCardMobile";
 import { useIsMobileReady } from "@/hooks/useIsMobileReady";
 import { exportCardAsPng, exportCardsAsZip, waitForPaint } from "@/lib/card-export";
 import { errorMessage } from "@/lib/api-error";
+import { sessionOptions } from "@/lib/session-options";
 
 // ─── Main page ────────────────────────────────────────────────────────────────
 
@@ -210,10 +211,7 @@ function GenerateDesktop() {
       key: "academic_year_id",
       label: "Academic Year",
       placeholder: "Select year",
-      options: years.map((y) => ({
-        value: y.id,
-        label: `${y.name}${y.is_current ? " (Current)" : ""}`,
-      })),
+      options: sessionOptions(years),
       resetKeys: ["class_id", "section_id", "student_id"],
     },
     {

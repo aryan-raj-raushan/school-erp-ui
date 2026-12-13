@@ -34,12 +34,18 @@ import { useLeaveTypes } from '@/hooks/leave/useLeaveTypes';
 import { useRouter } from 'next/navigation';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { LeaveReviewSheet } from '@/components/leave/LeaveReviewSheet';
+import { PERMISSIONS } from '@/constants/permissions.registry';
+import { useClassRestricted } from '@/hooks/useClassRestricted';
+import { usePermissions } from '@/hooks/usePermissions';
+import { SessionPicker } from '@/components/shared/SessionPicker';
 
 function LeaveApplicationsContent() {
   const router = useRouter();
   const isMobile = useIsMobile();
   const user = useAuthStore((s) => s.user);
-  const isAdmin = user?.role === 'SCHOOL_ADMIN';
+  const isSchoolAdmin = user?.role === 'SCHOOL_ADMIN';
+  const isClassRestricted = useClassRestricted();
+  const canReviewStaff = usePermissions().hasPermission(PERMISSIONS.leave.approve) && !isClassRestricted;
   const employeeId = user?.id ?? '';
 
   const { years } = useAcademicYears();
@@ -165,9 +171,8 @@ function LeaveApplicationsContent() {
         id: 'actions',
         header: LEAVE_APPLICATION_PAGE.table.actions,
         cell: ({ row }) => {
-          const canReview = isAdmin && row.original.status === 'PENDING';
+          const canReview = canReviewStaff && row.original.status === 'PENDING';
           const canCancel =
-            !isAdmin &&
             row.original.employee_id === employeeId &&
             row.original.status === 'PENDING';
           return (
@@ -200,7 +205,7 @@ function LeaveApplicationsContent() {
         },
       },
     ],
-    [isAdmin, employeeId, allLeaveTypes, openReviewModal, cancelLeave],
+    [canReviewStaff, employeeId, allLeaveTypes, openReviewModal, cancelLeave],
   );
 
   return (
@@ -209,7 +214,7 @@ function LeaveApplicationsContent() {
         title={LEAVE_APPLICATION_PAGE.pageHeading.title}
         subtitle={pagination ? `${pagination.total} applications` : ''}
         actions={
-          !isAdmin ? (
+          !isSchoolAdmin ? (
             <Button
               onClick={() =>
                 isMobile ? router.push('/leave/apply') : openApplyModal(employeeId)
@@ -233,17 +238,23 @@ function LeaveApplicationsContent() {
           customPlaceholder={LEAVE_APPLICATION_PAGE.filters.allStatus || 'All Statuses'}
         />
 
-        <ResponsiveSelect
-          width="sm"
-          value={filters.academic_year_id ?? ''}
-          onChange={(e) =>
-            handleFilterChange({
-              academic_year_id: e.target.value || undefined,
-            })
-          }
-          options={years.map((y) => ({ value: y.id, label: y.name }))}
-          customPlaceholder={LEAVE_APPLICATION_PAGE.filters.allYears}
-        />
+        <SessionPicker
+          years={years}
+          value={filters.academic_year_id}
+          onChange={(id) => handleFilterChange({ academic_year_id: id })}
+        >
+          <ResponsiveSelect
+            width="sm"
+            value={filters.academic_year_id ?? ''}
+            onChange={(e) =>
+              handleFilterChange({
+                academic_year_id: e.target.value || undefined,
+              })
+            }
+            options={years.map((y) => ({ value: y.id, label: y.name }))}
+            customPlaceholder={LEAVE_APPLICATION_PAGE.filters.allYears}
+          />
+        </SessionPicker>
 
         <ResponsiveSelect
           width="sm"
@@ -296,16 +307,22 @@ function LeaveApplicationsContent() {
           <form onSubmit={handleApply}>
             <Div className="px-4 py-4">
               <Div type="col" gap="md">
-                <FormField
-                  label={`${LEAVE_APPLICATION_PAGE.labels.academicYear} *`}
-                  error={applyErrors.academic_year_id?.message}
+                <SessionPicker
+                  years={years}
+                  value={applyForm.watch('academic_year_id')}
+                  onChange={(id) => applyForm.setValue('academic_year_id', id)}
                 >
-                  <ResponsiveSelect
-                    {...applyRegister('academic_year_id')}
-                    customPlaceholder="Select academic year"
-                    options={years.map((y) => ({ value: y.id, label: y.name }))}
-                  />
-                </FormField>
+                  <FormField
+                    label={`${LEAVE_APPLICATION_PAGE.labels.academicYear} *`}
+                    error={applyErrors.academic_year_id?.message}
+                  >
+                    <ResponsiveSelect
+                      {...applyRegister('academic_year_id')}
+                      customPlaceholder="Select academic year"
+                      options={years.map((y) => ({ value: y.id, label: y.name }))}
+                    />
+                  </FormField>
+                </SessionPicker>
 
                 <FormField
                   label={`${LEAVE_APPLICATION_PAGE.labels.leaveType} *`}

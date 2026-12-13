@@ -62,13 +62,14 @@ export interface RecentHomework {
   due_date: string | null;
 }
 
+/** Sections the signed-in user has no permission for come back as null. */
 export interface AdminDashboard {
   date: string;
   currentAcademicYear: { id: string; name: string; is_active: boolean } | null;
   counts: {
-    students: number;
-    staff: number;
-    parents: number;
+    students: number | null;
+    staff: number | null;
+    parents: number | null;
     classes: number;
     subjects: number;
   };
@@ -78,8 +79,7 @@ export interface AdminDashboard {
     present: number;
     absent: number;
     trend: AttendanceTrendRow[];
-  };
-  /** Null when the signed-in user lacks fees.view. */
+  } | null;
   fees: {
     totalBilled: number;
     totalCollected: number;
@@ -87,14 +87,13 @@ export interface AdminDashboard {
     pendingCount: number;
     byStatus: FeeStatusRow[];
   } | null;
-  admissions: { byStatus: AdmissionStatusRow[] };
-  students: { byGender: GenderRow[]; byClass: ClasswiseStudentRow[] };
-  leave: { pending: { teacher: number; student: number } };
+  admissions: { byStatus: AdmissionStatusRow[] } | null;
+  students: { byGender: GenderRow[]; byClass: ClasswiseStudentRow[] } | null;
+  leave: { pending: { teacher: number; student: number } } | null;
   events: { upcoming: UpcomingEvent[] };
-  homework: { byStatus: HomeworkStatusRow[]; recent: RecentHomework[] };
-  exams: { upcoming: UpcomingExam[] };
-  /** Null when the signed-in user lacks finance.view. */
-  finance: { totalIncome: number; totalExpenses: number; pendingSalaryCount: number } | null;
+  homework: { byStatus: HomeworkStatusRow[]; recent: RecentHomework[] } | null;
+  exams: { upcoming: UpcomingExam[] } | null;
+  finance: { totalIncome: number; totalExpenses: number; pendingSalaryCount: number | null } | null;
 }
 
 export interface TeacherDashboard {

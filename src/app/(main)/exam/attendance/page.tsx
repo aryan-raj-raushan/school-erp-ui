@@ -27,6 +27,8 @@ import {
   ATTENDANCE_STATUS_OPTIONS,
   ATTENDANCE_BADGE,
 } from "@/constants/exam.constants";
+import { PERMISSIONS } from "@/constants/permissions.registry";
+import { sessionOptions } from "@/lib/session-options";
 
 type AttendanceRow = {
   id: string;
@@ -57,7 +59,7 @@ function AttendanceListContent() {
     setSelectedAcademicYearId,
     selectedClassId,
     handleClassChange,
-  } = useAcademicClassSection({ autoSelectCurrentYear: false });
+  } = useAcademicClassSection({ autoSelectCurrentYear: false, access: "assigned" });
 
   const {
     filters: storedFilters,
@@ -178,10 +180,7 @@ function AttendanceListContent() {
         key: "academic_year_id",
         label: "Academic Year",
         placeholder: ATTENDANCE_PAGE.filters.allYears,
-        options: years.map((y) => ({
-          value: y.id,
-          label: `${y.name}${y.is_current ? " (Current)" : ""}`,
-        })),
+        options: sessionOptions(years),
         resetKeys: ["class_id", "exam_id", "schedule_id"],
       },
       {
@@ -285,6 +284,7 @@ function AttendanceListContent() {
       },
       {
         label: ATTENDANCE_PAGE.buttons.mark,
+        permission: PERMISSIONS.exams.create,
         icon: <ClipboardList size={14} />,
         onClick: () => router.push(EXAM_ROUTES.attendance.mark),
       },

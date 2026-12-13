@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   Pencil,
@@ -16,6 +16,8 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { HolidayEventMobileForm } from "@/components/settings/HolidayEventMobileForm";
 import { HolidayEventMobileView } from "@/components/holiday-events/HolidayEventsMobile";
 import { Div, H1, H2, H3, P, Button, Input, FormField, Badge, Spinner, InfoRow, ResponsiveSelect, Span } from "@/components/ui";
+import { PERMISSIONS } from "@/constants/permissions.registry";
+import { useStartInEdit } from "@/hooks/useStartInEdit";
 
 const TYPE_OPTIONS = [
   { value: "EVENT", label: "Event" },
@@ -30,8 +32,7 @@ const APPLIES_TO_OPTIONS = [
 
 export function HolidayEventDetail({ id }: { id: string }) {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const startEditing = searchParams.get("edit") === "true";
+  const startEditing = useStartInEdit(PERMISSIONS.events.update);
   const isNew = id === "create-new";
 
   const { years } = useAcademicYears();
@@ -173,7 +174,7 @@ export function HolidayEventDetail({ id }: { id: string }) {
                 <X size={14} /> Cancel
               </Button>
             ) : (
-              <Button size="sm" onClick={() => setIsEditing(true)}>
+              <Button permission={PERMISSIONS.events.update} size="sm" onClick={() => setIsEditing(true)}>
                 <Pencil size={14} /> Edit
               </Button>
             )}

@@ -34,7 +34,9 @@ export function useNavItems() {
       .map((item) => {
         if (!item.items?.length) return item;
         const items = item.items.filter(
-          (sub) => !sub.permissions || sub.permissions.some((p) => permissions.includes(p)),
+          (sub) =>
+            !(sub.schoolWide && user?.class_restricted) &&
+            (!sub.permissions || sub.permissions.some((p) => permissions.includes(p))),
         );
         return { ...item, items };
       })

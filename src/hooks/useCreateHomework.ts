@@ -98,7 +98,7 @@ export function useCreateHomework() {
   const fetchData = useCallback(async () => {
     setIsLoadingData(true);
     try {
-      const clsRes = await ClassesService.list({ limit: 100 });
+      const clsRes = await ClassesService.list({ access: 'teaching', limit: 100 });
       setClasses(clsRes.items);
     } catch (err) { toast.error(errorMessage(err, 'Failed to load form data')); }
     finally { setIsLoadingData(false); }
@@ -115,13 +115,10 @@ export function useCreateHomework() {
     }
     setIsLoadingSubjects(true);
     try {
-      const mappings = await ClassSubjectTeacherService.list({
+      setSubjects(await ClassSubjectTeacherService.listSubjects({
         academic_year_id: watchedAcademicYearId,
         class_id: watchedClassId,
-      });
-      const unique = new Map<string, HomeworkSubjectOption>();
-      mappings.forEach((m) => unique.set(m.subject_id, { id: m.subject_id, name: m.subject_name }));
-      setSubjects(Array.from(unique.values()));
+      }));
     } catch (err) {
       toast.error(errorMessage(err, 'Failed to load subjects for this class'));
       setSubjects([]);

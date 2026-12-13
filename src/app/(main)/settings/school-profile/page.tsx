@@ -25,6 +25,7 @@ import {
 import { SALUTATION_OPTIONS } from '@/constants/person.constants';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { SchoolProfileMobileForm } from '@/components/settings/SchoolProfileMobileForm';
+import { PERMISSIONS } from '@/constants/permissions.registry';
 
 export default function SchoolProfilePage() {
   const isMobile = useIsMobile();
@@ -77,6 +78,7 @@ export default function SchoolProfilePage() {
       actions: [
         {
           label: isSaving ? SCHOOL_PROFILE_PAGE.saving : SCHOOL_PROFILE_PAGE.save,
+          permission: PERMISSIONS.schoolSettings.update,
           onClick: () => save(),
         },
       ],
@@ -289,7 +291,7 @@ export default function SchoolProfilePage() {
         </Div>
 
         <Div type="row" justify="end">
-          <Button onClick={save} loading={isSaving}>
+          <Button permission={PERMISSIONS.schoolSettings.update} onClick={save} loading={isSaving}>
             {isSaving ? SCHOOL_PROFILE_PAGE.saving : SCHOOL_PROFILE_PAGE.save}
           </Button>
         </Div>

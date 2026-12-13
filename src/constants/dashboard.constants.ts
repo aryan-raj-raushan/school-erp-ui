@@ -45,19 +45,19 @@ export const DASH_CHART_COLORS = [
 export const SCHOOL_ADMIN_ACTIONS: DashAction[] = [
   { label: 'Add student', icon: UserPlus, href: '/students/create-new', accent: 'violet', permission: PERMISSIONS.students.create },
   { label: 'Attendance', icon: ClipboardCheck, href: '/attendance/students', accent: 'emerald', permission: PERMISSIONS.attendance.view },
-  { label: 'Collect fee', icon: Receipt, href: '/fees/payments', accent: 'amber', permission: PERMISSIONS.fees.create },
+  { label: 'Collect fee', icon: Receipt, href: '/fees/payments', accent: 'amber', permission: PERMISSIONS.fees.approve },
   { label: 'Leave', icon: CalendarOff, href: '/leave/applications', accent: 'rose', permission: PERMISSIONS.leave.approve },
   { label: 'Add staff', icon: UserCog, href: ROUTES.staffNew, accent: 'blue', permission: PERMISSIONS.staff.create },
-  { label: 'Holidays', icon: Megaphone, href: '/school/holidays-events', accent: 'pink' },
+  { label: 'Holidays', icon: Megaphone, href: '/school/holidays-events', accent: 'pink', permission: PERMISSIONS.events.create },
 ];
 
 export const TEACHER_ACTIONS: DashAction[] = [
-  { label: 'Attendance', icon: ClipboardCheck, href: '/attendance/students', accent: 'emerald' },
-  { label: 'Homework', icon: BookOpen, href: ROUTES.homework, accent: 'blue' },
-  { label: 'New homework', icon: FileText, href: ROUTES.homeworkNew, accent: 'violet' },
-  { label: 'Students', icon: Users, href: ROUTES.students, accent: 'indigo' },
-  { label: 'Exams', icon: GraduationCap, href: '/exam/exams', accent: 'amber' },
-  { label: 'Leave', icon: CalendarOff, href: '/leave/apply', accent: 'rose' },
+  { label: 'Attendance', icon: ClipboardCheck, href: '/attendance/students', accent: 'emerald', permission: PERMISSIONS.attendance.view },
+  { label: 'Homework', icon: BookOpen, href: ROUTES.homework, accent: 'blue', permission: PERMISSIONS.homework.view },
+  { label: 'New homework', icon: FileText, href: ROUTES.homeworkNew, accent: 'violet', permission: PERMISSIONS.homework.create },
+  { label: 'Students', icon: Users, href: ROUTES.students, accent: 'indigo', permission: PERMISSIONS.students.view },
+  { label: 'Exams', icon: GraduationCap, href: '/exam/exams', accent: 'amber', permission: PERMISSIONS.exams.view },
+  { label: 'Leave', icon: CalendarOff, href: '/leave/apply', accent: 'rose', permission: PERMISSIONS.leave.view },
 ];
 
 export const PLATFORM_ACTIONS: DashAction[] = [

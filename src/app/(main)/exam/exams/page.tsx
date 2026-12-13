@@ -27,6 +27,8 @@ import {
   EXAM_ROUTES,
   EXAM_TERM_OPTIONS,
 } from "@/constants/exam.constants";
+import { PERMISSIONS } from "@/constants/permissions.registry";
+import { sessionOptions } from "@/lib/session-options";
 
 type PersistedExamFilters = Pick<
   ExamFilters,
@@ -52,7 +54,7 @@ function ExamsContent() {
     setSelectedAcademicYearId,
     selectedClassId,
     handleClassChange,
-  } = useAcademicClassSection({ autoSelectCurrentYear: true });
+  } = useAcademicClassSection({ autoSelectCurrentYear: true, access: "assigned" });
 
   const {
     filters: storedFilters,
@@ -155,10 +157,7 @@ function ExamsContent() {
         key: "academic_year_id",
         label: "Academic Year",
         placeholder: EXAMS_PAGE.filters.allYears,
-        options: years.map((y) => ({
-          value: y.id,
-          label: `${y.name}${y.is_current ? " (Current)" : ""}`,
-        })),
+        options: sessionOptions(years),
         resetKeys: ["class_id"],
       },
       {
@@ -273,11 +272,13 @@ function ExamsContent() {
               actions={[
                 {
                   label: "Edit",
+                  permission: PERMISSIONS.exams.update,
                   icon: <Pencil size={14} />,
                   onClick: () => router.push(EXAM_ROUTES.exams.edit(exam.id)),
                 },
                 {
                   label: exam.is_published ? "Unpublish" : "Publish",
+                  permission: PERMISSIONS.exams.publish,
                   icon: exam.is_published ? (
                     <Send size={14} className="text-amber-500" />
                   ) : (
@@ -287,6 +288,7 @@ function ExamsContent() {
                 },
                 {
                   label: "Delete",
+                  permission: PERMISSIONS.exams.delete,
                   icon: <Trash2 size={14} />,
                   variant: "destructive",
                   confirm: {
@@ -311,6 +313,7 @@ function ExamsContent() {
     actions: [
       {
         label: EXAMS_PAGE.buttons.add,
+        permission: PERMISSIONS.exams.create,
         icon: <Plus size={14} />,
         onClick: () => router.push(EXAM_ROUTES.exams.create),
       },

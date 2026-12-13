@@ -1,3 +1,5 @@
+import type { ClassAccess } from '@/services/classes.service';
+
 export type StudentStatus =
   | "ACTIVE"
   | "INACTIVE"
@@ -222,6 +224,7 @@ export interface StudentFilters {
   gender?: Gender;
   is_enabled?: boolean;
   search?: string;
+  access?: ClassAccess;
   page?: number;
   limit?: number;
 }

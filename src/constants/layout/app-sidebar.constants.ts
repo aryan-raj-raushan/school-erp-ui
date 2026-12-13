@@ -144,7 +144,12 @@ export const SCHOOL_NAV_MAIN: NavItemConfig[] = [
     title: "Attendance",
     url: "#",
     icon: ClipboardCheck,
-    permissions: [PERMISSIONS.attendance.view, PERMISSIONS.attendance.create, PERMISSIONS.attendance.update],
+    permissions: [
+      PERMISSIONS.attendance.view,
+      PERMISSIONS.attendance.create,
+      PERMISSIONS.attendance.update,
+      PERMISSIONS.staff.view,
+    ],
     items: [
       {
         title: "Student Attendance",
@@ -154,11 +159,11 @@ export const SCHOOL_NAV_MAIN: NavItemConfig[] = [
       {
         title: "Staff Attendance",
         url: "/attendance/staffs",
-        permissions: [PERMISSIONS.attendance.view, PERMISSIONS.attendance.create],
+        permissions: [PERMISSIONS.staff.view],
       },
       { title: "Gate Passes", url: "/attendance/gate-pass", permissions: [PERMISSIONS.attendance.view] },
       { title: "Student Reports", url: "/attendance/report/students", permissions: [PERMISSIONS.attendance.view] },
-      { title: "Staff Reports", url: "/attendance/report/staffs", permissions: [PERMISSIONS.attendance.view] },
+      { title: "Staff Reports", url: "/attendance/report/staffs", permissions: [PERMISSIONS.staff.view] },
     ],
   },
   {
@@ -230,8 +235,8 @@ export const SCHOOL_NAV_MAIN: NavItemConfig[] = [
       { title: "Leave Applications", url: "/leave/applications", permissions: [PERMISSIONS.leave.view] },
       { title: "Apply Leave", url: "/leave/apply", permissions: [PERMISSIONS.leave.view] },
       { title: "Student Leave", url: "/leave/student", permissions: [PERMISSIONS.leave.approve] },
-      { title: "Teacher Leave", url: "/leave/teacher", permissions: [PERMISSIONS.leave.approve] },
-      { title: "Leave Balances", url: "/leave/balance", permissions: [PERMISSIONS.leave.approve] },
+      { title: "Teacher Leave", url: "/leave/teacher", permissions: [PERMISSIONS.leave.approve], schoolWide: true },
+      { title: "Leave Balances", url: "/leave/balance", permissions: [PERMISSIONS.leave.approve], schoolWide: true },
     ],
   },
   {
@@ -241,7 +246,13 @@ export const SCHOOL_NAV_MAIN: NavItemConfig[] = [
     permissions: SCHOOL_SETUP_PERMISSIONS,
     items: [
       { title: "School Setup", url: ROUTES.schoolSetup, permissions: SCHOOL_SETUP_PERMISSIONS, hidden: true },
-      ...SCHOOL_SETUP_LINKS.map(({ title, url, permissions }) => ({ title, url, permissions, hidden: true })),
+      ...SCHOOL_SETUP_LINKS.map(({ title, url, permissions, schoolWide }) => ({
+        title,
+        url,
+        permissions,
+        schoolWide,
+        hidden: true,
+      })),
     ],
   },
 ];

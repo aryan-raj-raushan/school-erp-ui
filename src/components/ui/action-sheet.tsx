@@ -12,6 +12,8 @@ import { X, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { haptic } from "@/lib/haptics";
 import { useBackLayer } from "@/hooks/useBackLayer";
+import { usePermissions } from "@/hooks/usePermissions";
+import type { RequiredPermission } from "@/constants/permissions.registry";
 
 const subscribeNoop = () => () => {};
 
@@ -157,6 +159,8 @@ export interface SheetAction {
   onClick: () => void;
   destructive?: boolean;
   hidden?: boolean;
+  /** Hidden from users who hold none of these permissions. */
+  permission?: RequiredPermission;
   /** Destructive actions ask for a second tap inside the same sheet; `false` skips it. */
   confirm?: false | { title?: string; description?: string; confirmLabel?: string };
 }
@@ -177,13 +181,14 @@ export function ActionSheet({
   actions,
 }: ActionSheetProps) {
   const [pending, setPending] = React.useState<SheetAction | null>(null);
+  const { can } = usePermissions();
 
   function close() {
     setPending(null);
     onClose();
   }
 
-  const visible = actions.filter((a) => !a.hidden);
+  const visible = actions.filter((a) => !a.hidden && can(a.permission));
 
   function run(action: SheetAction) {
     void haptic("light");

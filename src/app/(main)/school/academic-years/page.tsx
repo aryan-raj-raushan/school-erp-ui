@@ -11,6 +11,7 @@ import {
   type ColumnDef,
 } from '@/components/ui';
 import { Pencil } from 'lucide-react';
+import { PERMISSIONS } from '@/constants/permissions.registry';
 
 type AcademicYearRow = {
   id: string;
@@ -70,11 +71,11 @@ export default function AcademicYearsPage() {
         header: ACADEMIC_YEARS_PAGE.table.actions,
         cell: ({ row }) => (
           <Div type="row" gap="xs">
-            <Button size="sm" variant="ghost" onClick={() => navigateToEdit(row.original.id)}>
+            <Button permission={PERMISSIONS.academic_years.update} size="sm" variant="ghost" onClick={() => navigateToEdit(row.original.id)}>
               <Icon icon={Pencil} type="sm" />
             </Button>
             {!row.original.is_current && (
-              <Button size="sm" variant="outline" onClick={() => setCurrent(row.original.id)}>
+              <Button permission={PERMISSIONS.academic_years.update} size="sm" variant="outline" onClick={() => setCurrent(row.original.id)}>
                 {ACADEMIC_YEARS_PAGE.setCurrentButton}
               </Button>
             )}
@@ -92,7 +93,7 @@ export default function AcademicYearsPage() {
         subtitle={ACADEMIC_YEARS_PAGE.description}
         illustration="/illustrations/graduation.svg"
         actions={
-          <Button onClick={navigateToNew}>
+          <Button permission={PERMISSIONS.academic_years.create} onClick={navigateToNew}>
             {ACADEMIC_YEARS_PAGE.addButton}
           </Button>
         }

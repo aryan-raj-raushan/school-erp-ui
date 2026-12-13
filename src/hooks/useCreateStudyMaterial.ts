@@ -69,7 +69,7 @@ export function useCreateStudyMaterial() {
   useEffect(() => {
     if (!watchedAcademicYearId) return;
     setIsLoadingData(true);
-    ClassesService.list({ academic_year_id: watchedAcademicYearId, limit: 100 })
+    ClassesService.list({ academic_year_id: watchedAcademicYearId, access: 'teaching', limit: 100 })
       .then((clsRes) => setClasses(clsRes.items))
       .catch(() => {})
       .finally(() => setIsLoadingData(false));
@@ -83,15 +83,11 @@ export function useCreateStudyMaterial() {
       return;
     }
     setIsLoadingSubjects(true);
-    ClassSubjectTeacherService.list({
+    ClassSubjectTeacherService.listSubjects({
       academic_year_id: watchedAcademicYearId,
       class_id: watchedClassId,
     })
-      .then((mappings) => {
-        const unique = new Map<string, StudyMaterialSubjectOption>();
-        mappings.forEach((m) => unique.set(m.subject_id, { id: m.subject_id, name: m.subject_name }));
-        setSubjects(Array.from(unique.values()));
-      })
+      .then(setSubjects)
       .catch((err) => {
         toast.error(errorMessage(err, 'Failed to load subjects for this class'));
         setSubjects([]);

@@ -8,10 +8,12 @@ import { useScheduleBulkActions } from "@/hooks/exam/useScheduleBulkActions";
 import { useAcademicClassSection } from "@/hooks/useAcademicClassSection";
 import { useExams } from "@/hooks/exam/useExams";
 import { useHallDetails } from "@/hooks/exam/useExamHall";
+import { useClassRestricted } from "@/hooks/useClassRestricted";
+import { usePermissions } from "@/hooks/usePermissions";
 import { useFilterParams } from "@/hooks/useFilterParams";
 import { useStorageFilter } from "@/hooks/useStorageFilter";
 import { STORAGE_FILTER_KEYS } from "@/constants/storage-filter-keys.constants";
-import { StaffService } from "@/services/staff.service";
+import { StaffService, type StaffOption } from "@/services/staff.service";
 import {
   Div,
   P,
@@ -36,8 +38,9 @@ import {
   SUBJECT_TYPE_OPTIONS,
 } from "@/constants/exam.constants";
 import type { ExamSchedule } from "@/types/exam.types";
-import type { Staff } from "@/types";
 import { confirmDelete } from '@/components/ui/confirm-dialog';
+import { EXAM_SCHEDULE_EDIT, EXAM_SCHEDULE_DELETE } from '@/constants/permissions.registry';
+import { sessionOptions } from '@/lib/session-options';
 
 type PersistedScheduleFilters = {
   academic_year_id?: string;
@@ -85,9 +88,12 @@ function ScheduleContent() {
       page: urlFilters.page ? Number(urlFilters.page) : 1,
     });
 
+  const { can } = usePermissions();
+  const classRestricted = useClassRestricted();
+  const canBulkEdit = can(EXAM_SCHEDULE_EDIT) && !classRestricted;
   const bulk = useScheduleBulkActions(refetch);
   const { details: hallRooms } = useHallDetails();
-  const [staff, setStaff] = useState<Staff[]>([]);
+  const [staff, setStaff] = useState<StaffOption[]>([]);
   const [bulkDate, setBulkDate] = useState("");
   const [bulkStart, setBulkStart] = useState("");
   const [bulkEnd, setBulkEnd] = useState("");
@@ -95,16 +101,9 @@ function ScheduleContent() {
   const [bulkHallId, setBulkHallId] = useState("");
 
   useEffect(() => {
-    const loadAllStaff = async () => {
-      const all: Staff[] = [];
-      for (let page = 1; ; page++) {
-        const { items } = await StaffService.list({ limit: STAFF_PAGE_SIZE, page });
-        all.push(...items);
-        if (items.length < STAFF_PAGE_SIZE) return all;
-      }
-    };
-    loadAllStaff().then(setStaff).catch(() => {});
-  }, []);
+    if (!canBulkEdit) return;
+    StaffService.listOptions().then(setStaff).catch(() => {});
+  }, [canBulkEdit]);
 
   const {
     years,
@@ -116,7 +115,7 @@ function ScheduleContent() {
     setSelectedAcademicYearId,
     handleClassChange,
     handleSectionChange,
-  } = useAcademicClassSection({ autoSelectCurrentYear: true });
+  } = useAcademicClassSection({ autoSelectCurrentYear: true, access: "assigned" });
 
   useEffect(() => {
     if (currentYear && !filters.academic_year_id) {
@@ -184,10 +183,7 @@ function ScheduleContent() {
         key: "academic_year_id",
         label: "Academic Year",
         placeholder: SCHEDULE_PAGE.filters.allYears,
-        options: years.map((y) => ({
-          value: y.id,
-          label: `${y.name}${y.is_current ? " (Current)" : ""}`,
-        })),
+        options: sessionOptions(years),
         resetKeys: ["class_id", "section_id", "exam_id"],
       },
       {
@@ -242,37 +238,41 @@ function ScheduleContent() {
 
   const columns = useMemo<ColumnDef<ExamSchedule>[]>(
     () => [
-      {
-        id: "select",
-        header: () => (
-          <button
-            type="button"
-            onClick={() => bulk.toggleAll(schedules.filter((s) => !s.locked).map((s) => s.id))}
-            className="flex items-center justify-center"
-          >
-            {bulk.selectedIds.size > 0 && bulk.selectedIds.size === schedules.filter((s) => !s.locked).length ? (
-              <CheckSquare size={14} className="text-primary" />
-            ) : (
-              <Square size={14} className="text-muted-foreground" />
-            )}
-          </button>
-        ),
-        cell: ({ row }) =>
-          row.original.locked ? (
-            <span title="Locked">
-              <Lock size={13} className="text-muted-foreground" />
-            </span>
-          ) : (
-            <button type="button" onClick={() => bulk.toggle(row.original.id)} className="flex items-center justify-center">
-              {bulk.selectedIds.has(row.original.id) ? (
-                <CheckSquare size={14} className="text-primary" />
+      ...((canBulkEdit
+        ? [
+          {
+            id: "select",
+            header: () => (
+              <button
+                type="button"
+                onClick={() => bulk.toggleAll(schedules.filter((s) => !s.locked).map((s) => s.id))}
+                className="flex items-center justify-center"
+              >
+                {bulk.selectedIds.size > 0 && bulk.selectedIds.size === schedules.filter((s) => !s.locked).length ? (
+                  <CheckSquare size={14} className="text-primary" />
+                ) : (
+                  <Square size={14} className="text-muted-foreground" />
+                )}
+              </button>
+            ),
+            cell: ({ row }) =>
+              row.original.locked ? (
+                <span title="Locked">
+                  <Lock size={13} className="text-muted-foreground" />
+                </span>
               ) : (
-                <Square size={14} className="text-muted-foreground" />
-              )}
-            </button>
-          ),
-        size: 36,
-      },
+                <button type="button" onClick={() => bulk.toggle(row.original.id)} className="flex items-center justify-center">
+                  {bulk.selectedIds.has(row.original.id) ? (
+                    <CheckSquare size={14} className="text-primary" />
+                  ) : (
+                    <Square size={14} className="text-muted-foreground" />
+                  )}
+                </button>
+              ),
+            size: 36,
+          },
+          ]
+        : []) satisfies ColumnDef<ExamSchedule>[]),
       {
         id: "sno",
         header: SCHEDULE_PAGE.table.sno,
@@ -335,11 +335,13 @@ function ScheduleContent() {
             actions={[
               {
                 label: "Edit",
+                permission: EXAM_SCHEDULE_EDIT,
                 icon: <Pencil size={14} />,
                 onClick: () => router.push(EXAM_ROUTES.schedule.edit(row.original.id)),
               },
               {
                 label: "Delete",
+                permission: EXAM_SCHEDULE_DELETE,
                 icon: <Trash2 size={14} />,
                 variant: "destructive",
                 confirm: {
@@ -354,7 +356,7 @@ function ScheduleContent() {
         ),
       },
     ],
-    [allSections, router, bulk.selectedIds, bulk.toggle, bulk.toggleAll, schedules]
+    [allSections, router, canBulkEdit, bulk.selectedIds, bulk.toggle, bulk.toggleAll, schedules]
   );
 
   const pageHeaderConfig: PageHeaderConfig = {
@@ -364,6 +366,7 @@ function ScheduleContent() {
     actions: [
       {
         label: SCHEDULE_PAGE.buttons.add,
+        permission: EXAM_SCHEDULE_EDIT,
         icon: <Plus size={14} />,
         onClick: () => router.push(EXAM_ROUTES.schedule.create),
       },
@@ -412,6 +415,7 @@ function ScheduleContent() {
                 size="sm"
                 loading={bulk.isApplying}
                 disabled={!bulkDate && !bulkStart && !bulkEnd && !bulkInvigilatorId && !bulkHallId}
+                permission={EXAM_SCHEDULE_EDIT}
                 onClick={() =>
                   bulk.applyBulkUpdate({
                     exam_date: bulkDate || undefined,
@@ -424,13 +428,13 @@ function ScheduleContent() {
               >
                 Apply Changes
               </Button>
-              <Button size="sm" variant="outline" loading={bulk.isApplying} onClick={() => bulk.applyBulkLock(true)}>
+              <Button permission={EXAM_SCHEDULE_EDIT} size="sm" variant="outline" loading={bulk.isApplying} onClick={() => bulk.applyBulkLock(true)}>
                 <Lock size={13} /> Lock
               </Button>
-              <Button size="sm" variant="outline" loading={bulk.isApplying} onClick={() => bulk.applyBulkLock(false)}>
+              <Button permission={EXAM_SCHEDULE_EDIT} size="sm" variant="outline" loading={bulk.isApplying} onClick={() => bulk.applyBulkLock(false)}>
                 <Unlock size={13} /> Unlock
               </Button>
-              <Button size="sm" variant="destructive" loading={bulk.isApplying} onClick={() => void confirmDelete(`${bulk.selectedIds.size} selected schedule(s)`, bulk.applyBulkDelete)}>
+              <Button permission={EXAM_SCHEDULE_DELETE} size="sm" variant="destructive" loading={bulk.isApplying} onClick={() => void confirmDelete(`${bulk.selectedIds.size} selected schedule(s)`, bulk.applyBulkDelete)}>
                 <Trash2 size={13} /> Delete
               </Button>
             </Div>
@@ -466,8 +470,6 @@ function ScheduleContent() {
     </PageCol>
   );
 }
-
-const STAFF_PAGE_SIZE = 100;
 
 export default function SchedulePage() {
   return (

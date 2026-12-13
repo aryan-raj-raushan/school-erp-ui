@@ -29,6 +29,7 @@ import type {
   ShiftType,
   StaffShift,
 } from "@/types/staff-shifts.types";
+import { PERMISSIONS } from "@/constants/permissions.registry";
 
 const STEPS = [
   { id: "who", label: "Shift" },
@@ -222,7 +223,7 @@ export function ShiftsMobile({
         emptyIcon={<Clock size={28} />}
         emptyTitle="No shifts assigned"
         emptyDescription="Assign shifts to staff members to enable automatic late/absent detection."
-        fab={{ label: STAFF_SHIFTS_PAGE.addButton, onClick: onCreate }}
+        fab={{ label: STAFF_SHIFTS_PAGE.addButton, permission: PERMISSIONS.staffShifts.create, onClick: onCreate }}
       >
         <ul className="flex flex-col gap-2.5">
           {shifts.map((shift) => {
@@ -257,9 +258,10 @@ export function ShiftsMobile({
         actions={
           actionTarget
             ? [
-                { label: "Edit", icon: <Pencil size={18} />, onClick: () => onEdit(actionTarget) },
+                { label: "Edit", icon: <Pencil size={18} />, permission: PERMISSIONS.staffShifts.update, onClick: () => onEdit(actionTarget) },
                 {
                   label: "Delete",
+                  permission: PERMISSIONS.staffShifts.delete,
                   icon: <Trash2 size={18} />,
                   destructive: true,
                   confirm: {

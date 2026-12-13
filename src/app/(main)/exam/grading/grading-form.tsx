@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, Pencil } from "lucide-react";
 import { useExamGradingDetail } from "@/hooks/exam/useExamGrading";
 import { PageHeader } from "@/components/ui/page-header";
@@ -11,12 +11,13 @@ import {
 import { GRADING_PAGE, EXAM_ROUTES } from "@/constants/exam.constants";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { GradingMobileForm, GradingMobileView } from "@/components/exam/GradingMobile";
+import { PERMISSIONS } from "@/constants/permissions.registry";
+import { useStartInEdit } from "@/hooks/useStartInEdit";
 
 export function GradingFormContent({ slug }: { slug: string }) {
   const router = useRouter();
   const isMobile = useIsMobile();
-  const searchParams = useSearchParams();
-  const isEditMode = searchParams.get("edit") === "true";
+  const isEditMode = useStartInEdit(PERMISSIONS.exams.update);
 
   const {
     grade, isLoading, isEditing, setIsEditing,
@@ -60,7 +61,7 @@ export function GradingFormContent({ slug }: { slug: string }) {
               <ArrowLeft size={14} /> {GRADING_PAGE.buttons.back}
             </Button>
             {!isEditing && (
-              <Button size="sm" onClick={() => setIsEditing(true)}>
+              <Button permission={PERMISSIONS.exams.update} size="sm" onClick={() => setIsEditing(true)}>
                 <Pencil size={14} /> {GRADING_PAGE.buttons.edit}
               </Button>
             )}

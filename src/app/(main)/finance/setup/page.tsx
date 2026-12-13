@@ -90,11 +90,13 @@ export default function FinanceSetupPage() {
             actions={[
               {
                 label: 'Edit',
+                permission: PERMISSIONS.finance.update,
                 icon: <Pencil size={14} />,
                 onClick: () => openEditAccount(row.original),
               },
               {
                 label: 'Delete',
+                permission: PERMISSIONS.finance.delete,
                 icon: <Trash2 size={14} />,
                 variant: 'destructive',
                 confirm: {
@@ -149,11 +151,13 @@ export default function FinanceSetupPage() {
             actions={[
               {
                 label: 'Edit',
+                permission: PERMISSIONS.finance.update,
                 icon: <Pencil size={14} />,
                 onClick: () => openEditHead(row.original),
               },
               {
                 label: 'Delete',
+                permission: PERMISSIONS.finance.delete,
                 icon: <Trash2 size={14} />,
                 variant: 'destructive',
                 confirm: {
@@ -177,13 +181,13 @@ export default function FinanceSetupPage() {
         actions={
           <Div type="row" gap="sm">
             {canImport && (
-              <Button variant="outline" onClick={activeImport.open}>
+              <Button permission={PERMISSIONS.finance.create} variant="outline" onClick={activeImport.open}>
                 <FileSpreadsheet size={16} /> Import Excel
               </Button>
             )}
             {tab === 'accounts'
-              ? <Button onClick={openAddAccount}><Plus size={16} /> Add Account</Button>
-              : <Button onClick={openAddHead}><Plus size={16} /> Add Head</Button>}
+              ? <Button permission={PERMISSIONS.finance.create} onClick={openAddAccount}><Plus size={16} /> Add Account</Button>
+              : <Button permission={PERMISSIONS.finance.create} onClick={openAddHead}><Plus size={16} /> Add Head</Button>}
           </Div>
         }
       />

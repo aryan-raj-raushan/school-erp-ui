@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Button } from "./button";
 import { StickyActionBar } from "./mobile-detail";
+import type { RequiredPermission } from "@/constants/permissions.registry";
 
 export interface MobileFormScreenProps {
   title: string;
@@ -11,6 +12,8 @@ export interface MobileFormScreenProps {
   onSubmit: () => Promise<unknown> | unknown;
   /** Omit for settings-style screens that only have Save. */
   onCancel?: () => void;
+  /** Hides the Cancel / Save bar from users who hold none of these permissions. */
+  permission?: RequiredPermission;
   children: React.ReactNode;
 }
 
@@ -24,6 +27,7 @@ export function MobileFormScreen({
   isSubmitting,
   onSubmit,
   onCancel,
+  permission,
   children,
 }: MobileFormScreenProps) {
   return (
@@ -39,7 +43,7 @@ export function MobileFormScreen({
 
       {children}
 
-      <StickyActionBar>
+      <StickyActionBar permission={permission}>
         {onCancel && (
           <Button type="button" variant="outline" size="lg" className="flex-1" onClick={onCancel}>
             Cancel

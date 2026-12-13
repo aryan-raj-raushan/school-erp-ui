@@ -26,13 +26,15 @@ import {
   LEAVE_VALIDITY_LABEL,
   LEAVE_PAY_TYPE_LABEL,
 } from '@/constants/emp-leave.constants';
+import { PERMISSIONS } from '@/constants/permissions.registry';
+import { useStartInEdit } from '@/hooks/useStartInEdit';
 
 function LeaveTypeViewContent() {
   const router = useRouter();
   const isMobile = useIsMobile();
   const searchParams = useSearchParams();
   const id = searchParams.get('id') ?? undefined;
-  const startEditing = searchParams.get('edit') === 'true';
+  const startEditing = useStartInEdit(PERMISSIONS.leave.approve);
 
   const {
     leaveType,
@@ -127,7 +129,7 @@ function LeaveTypeViewContent() {
               {LEAVE_TYPE_PAGE.buttons.cancel}
             </Button>
           ) : (
-            <Button size="sm" onClick={() => setIsEditing(true)}>
+            <Button permission={PERMISSIONS.leave.approve} size="sm" onClick={() => setIsEditing(true)}>
               <Pencil size={14} />
               {LEAVE_TYPE_PAGE.buttons.edit}
             </Button>

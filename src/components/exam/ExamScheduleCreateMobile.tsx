@@ -25,6 +25,7 @@ import {
   type ScheduleFormInput,
 } from "@/hooks/exam/useExamSchedule";
 import { SCHEDULE_PAGE, EXAM_ROUTES, SUBJECT_TYPE_OPTIONS } from "@/constants/exam.constants";
+import { SessionPicker } from "@/components/shared/SessionPicker";
 
 type ScheduleControl = Control<ScheduleFormInput, unknown>;
 
@@ -239,23 +240,25 @@ export function ExamScheduleCreateMobile() {
       />
 
       <FormGroup title="Exam">
-        <MobileSelectField
-          label={SCHEDULE_PAGE.labels.academicYear}
-          required
-          value={yearId ?? ""}
-          placeholder="Select year"
-          error={errors.academic_year_id?.message}
-          options={years.map((y) => ({
-            value: y.id,
-            label: `${y.name}${y.is_current ? " (Current)" : ""}`,
-          }))}
-          onChange={(value) => {
-            setValue("academic_year_id", value, { shouldValidate: true });
-            setValue("class_ids", []);
-            setValue("exam_id", "");
-            setSelectedAcademicYearId(value);
-          }}
-        />
+        <SessionPicker years={years} value={yearId}>
+          <MobileSelectField
+            label={SCHEDULE_PAGE.labels.academicYear}
+            required
+            value={yearId ?? ""}
+            placeholder="Select year"
+            error={errors.academic_year_id?.message}
+            options={years.map((y) => ({
+              value: y.id,
+              label: `${y.name}${y.is_current ? " (Current)" : ""}`,
+            }))}
+            onChange={(value) => {
+              setValue("academic_year_id", value, { shouldValidate: true });
+              setValue("class_ids", []);
+              setValue("exam_id", "");
+              setSelectedAcademicYearId(value);
+            }}
+          />
+        </SessionPicker>
         <MobileMultiSelectField
           label={SCHEDULE_PAGE.labels.class}
           required

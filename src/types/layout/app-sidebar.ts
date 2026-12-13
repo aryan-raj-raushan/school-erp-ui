@@ -10,6 +10,8 @@ export interface NavSubItemConfig {
   permissions?: (AppPermission | PlatformPermissionSlug)[];
   /** Kept for route permissions and page titles, but reached from inside its page instead of the sidebar */
   hidden?: boolean;
+  /** Covers the whole school, so teachers limited to their own sections never get it, whatever their permissions */
+  schoolWide?: boolean;
 }
 
 export interface NavItemConfig {

@@ -25,6 +25,7 @@ import {
   WORKING_DAY_OPTIONS,
 } from "@/constants/school-settings.constants";
 import type { CreateSchoolTimingPayload, SchoolTiming } from "@/types/school-settings.types";
+import { PERMISSIONS } from "@/constants/permissions.registry";
 
 const STEPS = [
   { id: "schedule", label: "Schedule" },
@@ -243,7 +244,7 @@ export function TimingsMobile({
         emptyIcon={<Clock size={28} />}
         emptyTitle="No timing schedules yet"
         emptyDescription="Add seasonal or special schedules to control school hours and late rules."
-        fab={{ label: TIMINGS_PAGE.addButton, onClick: onCreate }}
+        fab={{ label: TIMINGS_PAGE.addButton, permission: PERMISSIONS.schoolSettings.update, onClick: onCreate }}
       >
         <ul className="flex flex-col gap-2.5">
           {timings.map((timing) => {
@@ -281,11 +282,13 @@ export function TimingsMobile({
             ? [
                 {
                   label: "Edit",
+                  permission: PERMISSIONS.schoolSettings.update,
                   icon: <Pencil size={18} />,
                   onClick: () => onEdit(actionTarget),
                 },
                 {
                   label: "Delete",
+                  permission: PERMISSIONS.schoolSettings.update,
                   icon: <Trash2 size={18} />,
                   destructive: true,
                   confirm: {

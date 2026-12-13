@@ -14,6 +14,7 @@ import {
   CONFLICT_RESOLUTION_OPTIONS,
 } from "@/constants/school-settings.constants";
 import type { UpdateSchoolSettingsPayload } from "@/types/school-settings.types";
+import { PERMISSIONS } from "@/constants/permissions.registry";
 
 const LOCK_HOUR_OPTIONS = [6, 12, 24, 48, 72, 168].map((hours) => ({
   value: String(hours),
@@ -37,6 +38,7 @@ export function SchoolConfigMobile({ form, updateField, isSaving, onSave }: Scho
       submitLabel="Save settings"
       isSubmitting={isSaving}
       onSubmit={onSave}
+      permission={PERMISSIONS.schoolSettings.update}
     >
       <FormGroup title="Attendance">
         <ChoiceChips

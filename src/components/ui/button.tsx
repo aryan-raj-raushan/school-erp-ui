@@ -1,8 +1,12 @@
+"use client";
+
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { Slot } from "radix-ui"
 import { cn } from "@/lib/utils"
 import { haptic } from "@/lib/haptics"
+import { usePermissions } from "@/hooks/usePermissions"
+import type { RequiredPermission } from "@/constants/permissions.registry"
 
 const buttonVariants = cva(
   "group/button inline-flex shrink-0 items-center justify-center rounded-full border border-transparent bg-clip-padding text-sm font-semibold whitespace-nowrap transition-all duration-200 outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -53,13 +57,17 @@ function Button({
   disabled,
   style,
   onClick,
+  permission,
   ...props
 }: React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean;
     loading?: boolean;
     fullWidth?: boolean;
+    /** Hidden from users who hold none of these permissions. */
+    permission?: RequiredPermission;
   }) {
+  const { can } = usePermissions()
   const Comp = asChild ? Slot.Root : "button"
 
   /* Primary variant uses CSS gradient vars so theme switching works */
@@ -71,6 +79,8 @@ function Button({
           ...style,
         }
       : style
+
+  if (!can(permission)) return null
 
   return (
     <Comp

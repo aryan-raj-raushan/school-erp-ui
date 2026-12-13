@@ -22,6 +22,7 @@ import {
 import { Eye } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { LeaveDecisionSheet } from "@/components/leave/LeaveSheets";
+import { PERMISSIONS } from "@/constants/permissions.registry";
 
 type Tab = "teacher" | "student";
 
@@ -96,6 +97,7 @@ export default function AdminLeaveView() {
               actions={[
                 {
                   label: "Review",
+                  permission: PERMISSIONS.leave.approve,
                   icon: <Eye size={14} />,
                   onClick: () => openReview(req.id, "teacher"),
                   hidden: req.status !== "PENDING",
@@ -152,6 +154,7 @@ export default function AdminLeaveView() {
               actions={[
                 {
                   label: "Review",
+                  permission: PERMISSIONS.leave.approve,
                   icon: <Eye size={14} />,
                   onClick: () => openReview(req.id, "student"),
                   hidden: req.status !== "PENDING",

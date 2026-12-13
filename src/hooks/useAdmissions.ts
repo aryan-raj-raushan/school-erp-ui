@@ -10,7 +10,7 @@ import {
   AdmissionEnquiriesService,
 } from "@/services/admissions.service";
 import { ClassesService } from "@/services/classes.service";
-import { StaffService } from "@/services/staff.service";
+import { StaffService, type StaffOption } from "@/services/staff.service";
 import { FORM_STORAGE_KEYS } from "@/constants/form-storage-keys.constants";
 import { useSavedForm } from "@/hooks/useSavedForm";
 import {
@@ -28,7 +28,7 @@ import type {
   AdmissionEnquiryFilters,
   AdmissionSourceFilters,
 } from "@/types/admissions.types";
-import type { PaginationMeta, Class, Staff } from "@/types";
+import type { PaginationMeta, Class } from "@/types";
 
 // ─────────────────────────────────────────────
 // Admission Sources
@@ -181,13 +181,13 @@ export function useAdmissionSourceDetail(id?: string) {
 // ─────────────────────────────────────────────
 export function useAdmissionLookups() {
   const [classes, setClasses] = useState<Class[]>([]);
-  const [teachers, setTeachers] = useState<Staff[]>([]);
+  const [teachers, setTeachers] = useState<StaffOption[]>([]);
 
   useEffect(() => {
     ClassesService.list()
       .then((r) => setClasses(r.items))
       .catch(() => {});
-    StaffService.listAll()
+    StaffService.listOptions()
       .then(setTeachers)
       .catch(() => {});
   }, []);
@@ -269,7 +269,7 @@ export function useAdmissionEnquiryDetail(id?: string) {
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [classes, setClasses] = useState<Class[]>([]);
   const [sources, setSources] = useState<AdmissionSource[]>([]);
-  const [teachers, setTeachers] = useState<Staff[]>([]);
+  const [teachers, setTeachers] = useState<StaffOption[]>([]);
 
   useEffect(() => {
     Promise.all([
@@ -277,7 +277,7 @@ export function useAdmissionEnquiryDetail(id?: string) {
       AdmissionSourcesService.list({ is_enabled: true }).then((r) =>
         setSources(r.items),
       ),
-      StaffService.listAll().then(setTeachers),
+      StaffService.listOptions().then(setTeachers),
     ]).catch(() => {});
   }, []);
 

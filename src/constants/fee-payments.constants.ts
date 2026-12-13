@@ -1,13 +1,15 @@
+import { PERMISSIONS, type RequiredPermission } from '@/constants/permissions.registry';
+
 export type PaymentsTab = 'student' | 'monthly' | 'create' | 'structure' | 'receipt' | 'discount' | 'extra';
 
-export const FEE_PAYMENTS_TABS: { value: PaymentsTab; label: string }[] = [
+export const FEE_PAYMENTS_TABS: { value: PaymentsTab; label: string; permission?: RequiredPermission }[] = [
   { value: 'student',   label: 'Student Payment' },
   { value: 'monthly',   label: 'Monthly Payment' },
-  { value: 'create',    label: 'Create / Generate Bills' },
+  { value: 'create',    label: 'Create / Generate Bills', permission: PERMISSIONS.fees.create },
   { value: 'structure', label: 'Structure View' },
   { value: 'receipt',   label: 'Demand Receipt' },
-  { value: 'discount',  label: 'Bulk Discount' },
-  { value: 'extra',     label: 'Bulk Extra' },
+  { value: 'discount',  label: 'Bulk Discount', permission: PERMISSIONS.fees.approve },
+  { value: 'extra',     label: 'Bulk Extra', permission: PERMISSIONS.fees.approve },
 ];
 
 export const FEE_BILL_STATUS_COLORS: Record<string, 'success' | 'warning' | 'danger' | 'default' | 'primary'> = {

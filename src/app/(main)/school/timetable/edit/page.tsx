@@ -16,6 +16,7 @@ import {
   PageHeader, SectionCard,
   ResponsiveSelect,
 } from '@/components/ui';
+import { SessionPicker } from '@/components/shared/SessionPicker';
 
 function periodDurationLabel(startTime?: string, endTime?: string): string | null {
   if (!startTime || !endTime) return null;
@@ -73,14 +74,16 @@ function EditTimetablePageInner() {
           <FormField label={SCHOOL_TIMETABLE_PAGE.form.name}>
             <Input placeholder={SCHOOL_TIMETABLE_PAGE.placeholders.name} value={name} onChange={(e) => setName(e.target.value)} />
           </FormField>
-          <FormField label={SCHOOL_TIMETABLE_PAGE.form.academicYear}>
-            <ResponsiveSelect
-              value={academicYearId}
-              onChange={(e) => setAcademicYearId(e.target.value)}
-              customPlaceholder={SCHOOL_TIMETABLE_PAGE.placeholders.selectAcademicYear}
-              options={years.map((y) => ({ value: y.id, label: `${y.name}${y.is_current ? ' (Current)' : ''}` }))}
-            />
-          </FormField>
+          <SessionPicker years={years} value={academicYearId}>
+            <FormField label={SCHOOL_TIMETABLE_PAGE.form.academicYear}>
+              <ResponsiveSelect
+                value={academicYearId}
+                onChange={(e) => setAcademicYearId(e.target.value)}
+                customPlaceholder={SCHOOL_TIMETABLE_PAGE.placeholders.selectAcademicYear}
+                options={years.map((y) => ({ value: y.id, label: `${y.name}${y.is_current ? ' (Current)' : ''}` }))}
+              />
+            </FormField>
+          </SessionPicker>
           <FormField label={SCHOOL_TIMETABLE_PAGE.form.class}>
             <ResponsiveSelect
               value={classId}

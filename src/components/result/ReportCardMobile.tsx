@@ -14,6 +14,7 @@ import { openExternal } from "@/lib/external-link";
 import { formatDate } from "@/lib/utils";
 import { EXAM_TERM_LABELS, REPORT_CARD_PAGE } from "@/constants/result.constants";
 import type { ReportCardItem } from "@/types/result.types";
+import { PERMISSIONS } from "@/constants/permissions.registry";
 
 export interface ReportCardMobileProps {
   reportCard: ReportCardItem;
@@ -102,7 +103,7 @@ export function ReportCardMobile({ reportCard, isPublishing, onPublish }: Report
         </p>
       )}
 
-      <StickyActionBar>
+      <StickyActionBar permission={PERMISSIONS.exams.update}>
         {reportCard.is_published ? (
           <Button
             type="button"

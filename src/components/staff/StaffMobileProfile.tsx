@@ -20,12 +20,14 @@ import {
 import { formatDate } from "@/lib/utils";
 import { BLOOD_GROUP_LABEL, GENDER_LABEL } from "@/constants";
 import type { Staff } from "@/types";
+import { PERMISSIONS } from "@/constants/permissions.registry";
 
 export interface StaffMobileProfileProps {
   staff: Staff;
   fullName: string;
   roleLabel?: string;
   reportingToName?: string;
+  classTeacherOf?: string;
   onEdit: () => void;
   onRefresh: () => Promise<unknown> | void;
 }
@@ -35,6 +37,7 @@ export function StaffMobileProfile({
   fullName,
   roleLabel,
   reportingToName,
+  classTeacherOf,
   onEdit,
   onRefresh,
 }: StaffMobileProfileProps) {
@@ -77,7 +80,7 @@ export function StaffMobileProfile({
               href: `mailto:${staff.email}`,
               hidden: !staff.email,
             },
-            { label: "Edit", icon: <Pencil size={18} />, onClick: onEdit },
+            { label: "Edit", icon: <Pencil size={18} />, permission: PERMISSIONS.staff.update, onClick: onEdit },
           ]}
         />
 
@@ -129,6 +132,7 @@ export function StaffMobileProfile({
               value={formatDate(staff.joining_date)}
             />
             <DetailField label="Reporting to" value={reportingToName} />
+            <DetailField label="Class teacher of" value={classTeacherOf} />
             <DetailField
               label="Qualification"
               value={staff.qualification}

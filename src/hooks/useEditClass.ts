@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { toast } from 'sonner';
 import { ClassesService, SectionsService } from '@/services/classes.service';
 import { AcademicYearsService } from '@/services/academic-years.service';
+import { StaffService, type StaffOption } from '@/services/staff.service';
 import { ALL_SECTION_NAMES, ROUTES } from '@/constants';
 import type { AcademicYear, Section } from '@/types';
 import { errorMessage } from '@/lib/api-error';
@@ -35,6 +36,8 @@ export function useEditClass(classId: string) {
   const router = useRouter();
   const [years, setYears] = useState<AcademicYear[]>([]);
   const [existingSections, setExistingSections] = useState<Section[]>([]);
+  const [teachers, setTeachers] = useState<StaffOption[]>([]);
+  const [teacherBySection, setTeacherBySection] = useState<Record<string, string>>({});
   const [isLoadingData, setIsLoadingData] = useState(true);
 
   const form = useForm<EditClassFormValues>({
@@ -53,6 +56,9 @@ export function useEditClass(classId: string) {
       ]);
       setYears(yearsRes.items);
       setExistingSections(sectionsRes.items);
+      setTeacherBySection(
+        Object.fromEntries(sectionsRes.items.map((s) => [s.name, s.class_teacher_id ?? ''])),
+      );
       form.reset({
         name: cls.name,
         academic_year_id: cls.academic_year_id,
@@ -73,6 +79,16 @@ export function useEditClass(classId: string) {
   }, [classId, form, router]);
 
   useEffect(() => { loadData(); }, [loadData]);
+
+  useEffect(() => {
+    StaffService.listActiveTeachers()
+      .then(setTeachers)
+      .catch((err) => toast.error(errorMessage(err, 'Failed to load teachers')));
+  }, []);
+
+  function setClassTeacher(section: string, teacherId: string) {
+    setTeacherBySection((current) => ({ ...current, [section]: teacherId }));
+  }
 
   function toggleSection(name: string) {
     const current = form.getValues('sections') ?? [];
@@ -109,8 +125,23 @@ export function useEditClass(classId: string) {
       const toAdd = values.sections.filter((n) => !existingNames.includes(n));
       const toRemove = existingSections.filter((s) => !values.sections.includes(s.name));
 
+      const toReassign = existingSections.filter(
+        (s) =>
+          values.sections.includes(s.name) &&
+          (teacherBySection[s.name] ?? '') !== (s.class_teacher_id ?? ''),
+      );
+
       await Promise.all([
-        ...toAdd.map((name) => SectionsService.create({ name, class_id: classId })),
+        ...toAdd.map((name) =>
+          SectionsService.create({
+            name,
+            class_id: classId,
+            class_teacher_id: teacherBySection[name] || undefined,
+          }),
+        ),
+        ...toReassign.map((s) =>
+          SectionsService.update(s.id, { class_teacher_id: teacherBySection[s.name] || null }),
+        ),
         ...toRemove.map((s) => SectionsService.remove(s.id)),
       ]);
 
@@ -136,6 +167,9 @@ export function useEditClass(classId: string) {
     toggleSection,
     setSections,
     toggleIsActive,
+    teachers,
+    teacherBySection,
+    setClassTeacher,
     handleBack,
   };
 }

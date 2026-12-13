@@ -17,6 +17,7 @@ import {
 } from "@/components/ui";
 import { Pencil } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { PERMISSIONS } from "@/constants/permissions.registry";
 
 type AcademicYearRow = {
   id: string;
@@ -82,6 +83,7 @@ export default function AcademicYearsPage() {
             <Button
               size="sm"
               variant="ghost"
+              permission={PERMISSIONS.academic_years.update}
               onClick={() => navigateToEdit(row.original.id)}
             >
               <Icon icon={Pencil} type="sm" />
@@ -90,6 +92,7 @@ export default function AcademicYearsPage() {
               <Button
                 size="sm"
                 variant="outline"
+                permission={PERMISSIONS.academic_years.update}
                 onClick={() => setCurrent(row.original.id)}
               >
                 {ACADEMIC_YEARS_PAGE.setCurrentButton}
@@ -108,6 +111,7 @@ export default function AcademicYearsPage() {
     actions: [
       {
         label: isMobile ? "Add year" :  ACADEMIC_YEARS_PAGE.addButton,
+        permission: PERMISSIONS.academic_years.create,
 
         onClick: () => navigateToNew(),
       },

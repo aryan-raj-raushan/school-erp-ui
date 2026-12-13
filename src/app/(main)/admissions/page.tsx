@@ -28,6 +28,7 @@ import {
   ADMISSION_ROUTES,
   STATUS_BADGE,
 } from "@/constants/admission.constants";
+import { PERMISSIONS } from "@/constants/permissions.registry";
 
 function AdmissionsDesktop() {
   const router = useRouter();
@@ -50,6 +51,7 @@ function AdmissionsDesktop() {
     actions: [
       {
         label: ADMISSION_PAGE.buttons.addEnquiry,
+        permission: PERMISSIONS.admissions.create,
         icon: <Plus size={16} />,
         onClick: () => router.push(ADMISSION_ROUTES.createNew),
       },
@@ -109,12 +111,14 @@ function AdmissionsDesktop() {
             actions={[
               {
                 label: "Edit",
+                permission: PERMISSIONS.admissions.update,
                 icon: <Pencil size={14} />,
                 onClick: () =>
                   router.push(ADMISSION_ROUTES.edit(row.original.id)),
               },
               {
                 label: "Delete",
+                permission: PERMISSIONS.admissions.delete,
                 icon: <Trash2 size={14} />,
                 variant: "destructive",
                 confirm: {

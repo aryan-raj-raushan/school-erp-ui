@@ -19,6 +19,7 @@ import {
 } from "@/constants/school-settings.constants";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { SchoolConfigMobile } from "@/components/settings/SchoolConfigMobile";
+import { PERMISSIONS } from "@/constants/permissions.registry";
 
 export default function SchoolConfigPage() {
   const isMobile = useIsMobile();
@@ -51,6 +52,7 @@ export default function SchoolConfigPage() {
     actions: [
       {
         label: isSaving ? "Saving..." : "Save",
+        permission: PERMISSIONS.schoolSettings.update,
 
         onClick: () => save(),
       },

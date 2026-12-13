@@ -35,7 +35,7 @@ export function useExamResults() {
     handleClassChange,
     handleSectionChange,
     isLoadingClasses,
-  } = useAcademicClassSection();
+  } = useAcademicClassSection({ access: 'assigned' });
 
   // ── Exam list filtered by year + class ───────────────────────────────────
   const { exams } = useExams({
@@ -160,6 +160,7 @@ export function useExamResults() {
       class_id: classId,
       section_id: sectionId || undefined,
       academic_year_id: academicYearId,
+      access: 'assigned',
       limit: 1000,
     })
       .then(({ items }) => setStudents(items))

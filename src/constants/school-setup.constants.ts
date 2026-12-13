@@ -24,6 +24,8 @@ export interface SchoolSetupLink {
   url: string;
   icon: LucideIcon;
   permissions: AppPermission[];
+  /** Not available to teachers limited to their own sections */
+  schoolWide?: boolean;
 }
 
 export interface SchoolSetupGroup {
@@ -114,6 +116,7 @@ export const SCHOOL_SETUP_GROUPS: SchoolSetupGroup[] = [
         url: "/leave/type",
         icon: CalendarCog,
         permissions: [PERMISSIONS.leave.approve],
+        schoolWide: true,
       },
       {
         title: "Leave Assignment",
@@ -121,6 +124,7 @@ export const SCHOOL_SETUP_GROUPS: SchoolSetupGroup[] = [
         url: "/leave/assigned",
         icon: UserCheck,
         permissions: [PERMISSIONS.leave.approve],
+        schoolWide: true,
       },
       {
         title: "Enquiry Sources",
@@ -147,6 +151,7 @@ export const SCHOOL_SETUP_GROUPS: SchoolSetupGroup[] = [
         url: "/rfid-setup",
         icon: Wifi,
         permissions: [PERMISSIONS.staff.update],
+        schoolWide: true,
       },
       {
         title: "Billing & Invoices",

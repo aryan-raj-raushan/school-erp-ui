@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import { useSearchParams } from "next/navigation";
 import { Pencil, X, Lock } from "lucide-react";
 import { useRoleDetail } from "@/hooks/useRoleDetail";
 import { PermissionMatrix } from "@/components/ui/permission-matrix";
@@ -21,11 +20,12 @@ import {
   PageHeader,
   PageHeaderConfig,
 } from "@/components/ui";
+import { PERMISSIONS } from "@/constants/permissions.registry";
+import { useStartInEdit } from "@/hooks/useStartInEdit";
 
 export function RoleDetail({ id }: { id: string }) {
   const isMobile = useIsMobile();
-  const searchParams = useSearchParams();
-  const startEditing = searchParams.get("edit") === "true";
+  const startEditing = useStartInEdit(PERMISSIONS.roles.update);
 
   const {
     isNew,
@@ -119,6 +119,7 @@ export function RoleDetail({ id }: { id: string }) {
         : [
             {
               label: "Edit",
+              permission: PERMISSIONS.roles.update,
               icon: <Pencil size={14} />,
               onClick: () => setIsEditing(true),
             },

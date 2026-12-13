@@ -22,6 +22,7 @@ import {
 import { useIsMobile } from "@/hooks/use-mobile";
 import { ClassMobileForm } from "@/components/settings/ClassMobileForm";
 import { SectionPicker } from '@/components/settings/SectionPicker';
+import { ClassTeacherFields } from '@/components/settings/ClassTeacherFields';
 
 function EditClassPageInner() {
   const isMobile = useIsMobile();
@@ -39,6 +40,7 @@ function EditClassPageInner() {
     handleBack,
     toggleSection, setSections,
     toggleIsActive,
+    teachers, teacherBySection, setClassTeacher,
   } = useEditClass(id);
   const {
     classTypeItems,
@@ -47,6 +49,15 @@ function EditClassPageInner() {
     updateClassType,
     deleteClassType,
   } = useClassTypeCrudSelect();
+
+  const classTeacherFields = (
+    <ClassTeacherFields
+      sections={watchedSections}
+      teachers={teachers}
+      teacherBySection={teacherBySection}
+      onChange={setClassTeacher}
+    />
+  );
 
   if (isLoadingData) {
     return (
@@ -66,6 +77,7 @@ function EditClassPageInner() {
         onCancel={handleBack}
         years={years}
         sectionNames={allSectionNames}
+        classTeacherFields={classTeacherFields}
         classTypes={{ classTypeItems, isClassTypesLoading, addClassType, updateClassType, deleteClassType }}
       />
     );
@@ -189,6 +201,8 @@ function EditClassPageInner() {
               onSetAll={setSections}
               error={form.formState.errors.sections?.message}
             />
+
+            {classTeacherFields}
 
             <FormField
               label={CLASSES_PAGE.form.description}

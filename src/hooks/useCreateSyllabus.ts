@@ -56,7 +56,7 @@ export function useCreateSyllabus() {
   const fetchData = useCallback(async () => {
     setIsLoadingData(true);
     try {
-      const clsRes = await ClassesService.list({ limit: 100 });
+      const clsRes = await ClassesService.list({ access: 'teaching', limit: 100 });
       setClasses(clsRes.items);
     } catch (err) { toast.error(errorMessage(err, 'Failed to load form data')); }
     finally { setIsLoadingData(false); }

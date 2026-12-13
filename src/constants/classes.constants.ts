@@ -22,6 +22,8 @@ export const CLASSES_PAGE = {
     noOfSessions: 'No. of Sessions',
     classCode: 'Class Code',
     sections: 'Class Section',
+    classTeacher: 'Class Teacher',
+    unlistedTeacher: 'Current teacher (inactive)',
     description: 'Description',
     isActive: 'Enabled',
     submit: 'Create Class',
@@ -35,6 +37,7 @@ export const CLASSES_PAGE = {
     classSequence: '1',
     noOfSessions: '1',
     classCode: 'Enter Course Code',
+    classTeacher: 'No class teacher',
     description: 'Enter Description',
   },
 } as const;

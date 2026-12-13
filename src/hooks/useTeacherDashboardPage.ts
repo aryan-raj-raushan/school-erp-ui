@@ -2,6 +2,8 @@
 
 import { useTeacherDashboard } from './useTeacherDashboard';
 import { useDashboardIdentity } from './useDashboardShared';
+import { usePermissions } from './usePermissions';
+import { PERMISSIONS, type AppPermission } from '@/constants/permissions.registry';
 import { TEACHER_ACTIONS } from '@/constants/dashboard.constants';
 import { ROUTES } from '@/constants';
 import {
@@ -15,9 +17,19 @@ import {
 } from '@/lib/dashboard.utils';
 import type { DashStat } from '@/types/dashboard.types';
 
+/** Which permission unlocks each stat tile. */
+const STAT_PERMISSION: Record<string, AppPermission> = {
+  rate: PERMISSIONS.attendance.view,
+  present: PERMISSIONS.attendance.view,
+  absent: PERMISSIONS.attendance.view,
+  homework: PERMISSIONS.homework.view,
+  exams: PERMISSIONS.exams.view,
+};
+
 export function useTeacherDashboardPage() {
   const { data, isLoading, error, refresh } = useTeacherDashboard();
   const identity = useDashboardIdentity();
+  const { can } = usePermissions();
 
   const summary = data?.attendanceSummary ?? [];
   const att = summariseAttendance(summary);
@@ -26,7 +38,7 @@ export function useTeacherDashboardPage() {
   const homework = homeworkAgenda(data?.recentHomework ?? []);
 
   const stats: DashStat[] = [
-    { key: 'rate', label: 'Attendance', value: att.rate != null ? `${att.rate}%` : '—', sub: 'School-wide today', href: '/attendance/students' },
+    { key: 'rate', label: 'Attendance', value: att.rate != null ? `${att.rate}%` : '—', sub: 'My classes today', href: '/attendance/students' },
     { key: 'present', label: 'Present', value: fmtNumber(att.present), sub: `of ${fmtNumber(att.total)} marked`, href: '/attendance/students' },
     {
       key: 'absent',
@@ -46,8 +58,10 @@ export function useTeacherDashboardPage() {
     error,
     overline: identity.today ? `${identity.today} · Teacher workspace` : '',
     title: identity.headline,
-    stats,
-    actions: TEACHER_ACTIONS,
+    stats: stats.filter((stat) => can(STAT_PERMISSION[stat.key])),
+    actions: TEACHER_ACTIONS.filter((action) => can(action.permission)),
+    showAttendance: can(PERMISSIONS.attendance.view),
+    showHomework: can(PERMISSIONS.homework.view),
     attendance: { rate: att.rate, total: att.total, segments: attendanceSegments(summary) },
     homework,
     upcoming: byDate([...exams, ...events]),

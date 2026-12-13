@@ -40,6 +40,9 @@ import {
 } from '@/constants/result.constants';
 import type { ReportCardItem, ReportCardFilters } from '@/types/result.types';
 import { confirmDelete } from '@/components/ui/confirm-dialog';
+import { PERMISSIONS } from '@/constants/permissions.registry';
+import { sessionOptions } from '@/lib/session-options';
+import { SessionPicker } from '@/components/shared/SessionPicker';
 
 type PersistedReportCardFilters = {
   academic_year_id?: string;
@@ -126,19 +129,21 @@ function GenerateModal({
               </Button>
             </Div>
 
-            <FormField label="Academic Year *" error={errors.academic_year_id?.message}>
-              <ResponsiveSelect
-                value={selectedAcademicYearId}
-                onChange={(e) => {
-                  setSelectedAcademicYearId(e.target.value);
-                  handleClassChange('');
-                  setValue('class_id', '');
-                  setValue('exam_id', '');
-                }}
-                customPlaceholder="Select Year"
-                options={years.map((y: any) => ({ value: y.id, label: y.name }))}
-              />
-            </FormField>
+            <SessionPicker years={years} value={selectedAcademicYearId} onChange={setSelectedAcademicYearId}>
+              <FormField label="Academic Year *" error={errors.academic_year_id?.message}>
+                <ResponsiveSelect
+                  value={selectedAcademicYearId}
+                  onChange={(e) => {
+                    setSelectedAcademicYearId(e.target.value);
+                    handleClassChange('');
+                    setValue('class_id', '');
+                    setValue('exam_id', '');
+                  }}
+                  customPlaceholder="Select Year"
+                  options={years.map((y: any) => ({ value: y.id, label: y.name }))}
+                />
+              </FormField>
+            </SessionPicker>
 
             <FormField label="Class *" error={errors.class_id?.message}>
               <ResponsiveSelect
@@ -346,7 +351,7 @@ function ReportCardsContent() {
         key: 'academic_year_id',
         label: 'Academic Year',
         placeholder: 'All Years',
-        options: years.map((y) => ({ value: y.id, label: y.name })),
+        options: sessionOptions(years),
         resetKeys: ['class_id', 'section_id', 'exam_id'],
       },
       {
@@ -512,6 +517,7 @@ function ReportCardsContent() {
                   variant="ghost"
                   title="Unpublish"
                   loading={isPublishing}
+                  permission={PERMISSIONS.exams.update}
                   onClick={() =>
                     publishReportCards(rc.exam_id ?? filters.exam_id!, false, {
                       studentId: rc.student_id,
@@ -527,6 +533,7 @@ function ReportCardsContent() {
                   title="Publish"
                   loading={isPublishing}
                   disabled={rc.status !== 'GENERATED'}
+                  permission={PERMISSIONS.exams.update}
                   onClick={() =>
                     publishReportCards(rc.exam_id ?? filters.exam_id!, true, {
                       studentId: rc.student_id,
@@ -540,6 +547,7 @@ function ReportCardsContent() {
                 size="icon-sm"
                 variant="destructive"
                 title="Delete"
+                permission={PERMISSIONS.exams.delete}
                 onClick={() => void confirmDelete('this report card', () => removeReportCard(rc.id))}
               >
                 <Trash2 size={14} />
@@ -562,7 +570,7 @@ function ReportCardsContent() {
             : REPORT_CARD_PAGE.pageHeading.subtitle
         }
         actions={
-          <Button onClick={openGenerateModal}>
+          <Button permission={PERMISSIONS.exams.create} onClick={openGenerateModal}>
             <FileText size={14} />
             {REPORT_CARD_PAGE.buttons.generate}
           </Button>

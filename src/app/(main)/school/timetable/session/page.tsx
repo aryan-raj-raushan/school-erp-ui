@@ -24,6 +24,7 @@ import {
   type ScheduleSlot,
 } from '@/components/ui';
 import type { DayOfWeek } from '@/services/timetable.service';
+import { sessionOptions } from '@/lib/session-options';
 
 function fmt12(time: string | null | undefined): string {
   if (!time) return '';
@@ -53,10 +54,7 @@ export default function SessionTimetablePage() {
         key: 'academic_year_id',
         label: 'Session',
         placeholder: 'All Sessions',
-        options: years.map((y) => ({
-          value: y.id,
-          label: `${y.name}${y.is_current ? ' (Current)' : ''}`,
-        })),
+        options: sessionOptions(years),
         disabled: isLoadingMeta,
       },
       {

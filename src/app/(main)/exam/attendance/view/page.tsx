@@ -54,7 +54,7 @@ function ViewAttendanceContent() {
     handleClassChange,
     handleSectionChange,
     isLoadingClasses,
-  } = useAcademicClassSection({ autoSelectCurrentYear: true });
+  } = useAcademicClassSection({ autoSelectCurrentYear: true, access: "assigned" });
 
   const {
     examId,

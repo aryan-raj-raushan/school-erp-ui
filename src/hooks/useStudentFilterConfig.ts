@@ -13,6 +13,7 @@ import {
 import type { Class, Section } from "@/types";
 import type { StudentFilters } from "@/types/students.types";
 import type { FilterField } from "@/components/ui";
+import { sessionOptions } from "@/lib/session-options";
 
 type PersistedStudentFilters = Pick<
   StudentFilters,
@@ -140,10 +141,7 @@ export function useStudentFilterConfig(
         key: "academic_year_id",
         label: "Academic Year",
         placeholder: STUDENT_PAGE.filters.allYears,
-        options: years.map((y) => ({
-          value: y.id,
-          label: `${y.name}${y.is_current ? " (Current)" : ""}`,
-        })),
+        options: sessionOptions(years),
         resetKeys: ["class_id", "section_id"],
       },
       {

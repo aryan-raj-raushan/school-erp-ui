@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, Pencil, X } from "lucide-react";
 import { useAdmissionSourceDetail } from "@/hooks/useAdmissions";
 import { useIsMobileReady } from "@/hooks/useIsMobileReady";
@@ -25,6 +25,8 @@ import {
   Spinner,
   StickyActionBar,
 } from "@/components/ui";
+import { PERMISSIONS } from "@/constants/permissions.registry";
+import { useStartInEdit } from "@/hooks/useStartInEdit";
 
 const LONG_DATE: Intl.DateTimeFormatOptions = {
   day: "2-digit",
@@ -38,8 +40,7 @@ function longDate(value?: string | null) {
 
 export function AdmissionSourceDetail({ id }: { id: string }) {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const startEditing = searchParams.get("edit") === "true";
+  const startEditing = useStartInEdit(PERMISSIONS.admissions.update);
   const viewportIsMobile = useIsMobileReady();
 
   const {
@@ -107,7 +108,7 @@ export function AdmissionSourceDetail({ id }: { id: string }) {
                   </DetailGrid>
                 </Div>
               </DetailSection>
-              <StickyActionBar>
+              <StickyActionBar permission={PERMISSIONS.admissions.update}>
                 <Button type="button" size="lg" className="flex-1" onClick={() => setIsEditing(true)}>
                   <Pencil size={16} /> Edit source
                 </Button>
@@ -140,7 +141,7 @@ export function AdmissionSourceDetail({ id }: { id: string }) {
             <X size={14} /> Cancel
           </Button>
         ) : (
-          <Button size="sm" onClick={() => setIsEditing(true)}>
+          <Button permission={PERMISSIONS.admissions.update} size="sm" onClick={() => setIsEditing(true)}>
             <Pencil size={14} /> Edit
           </Button>
         )}

@@ -41,8 +41,8 @@ export function useAdminDashboardPage() {
   const isSchoolAdmin = useAuthStore((st) => st.user?.role) === Role.SCHOOL_ADMIN;
   const allowed = (permission?: AppPermission) => !permission || hasPermission(permission);
 
-  const teacherLeave = data?.leave.pending.teacher ?? 0;
-  const studentLeave = data?.leave.pending.student ?? 0;
+  const teacherLeave = data?.leave?.pending.teacher ?? 0;
+  const studentLeave = data?.leave?.pending.student ?? 0;
   const pendingLeave = teacherLeave + studentLeave;
   const feeBills = data?.fees?.pendingCount ?? 0;
   const salariesDue = data?.finance?.pendingSalaryCount ?? 0;
@@ -120,11 +120,11 @@ export function useAdminDashboardPage() {
       admissions: hasPermission(PERMISSIONS.admissions.view),
     },
     attendance: {
-      rate: data?.attendance.rate ?? null,
-      present: data?.attendance.present ?? 0,
-      absent: data?.attendance.absent ?? 0,
-      segments: attendanceSegments(data?.attendance.today ?? []),
-      trend: (data?.attendance.trend ?? []).map((r) => ({
+      rate: data?.attendance?.rate ?? null,
+      present: data?.attendance?.present ?? 0,
+      absent: data?.attendance?.absent ?? 0,
+      segments: attendanceSegments(data?.attendance?.today ?? []),
+      trend: (data?.attendance?.trend ?? []).map((r) => ({
         label: fmtTrendLabel(r.date),
         present: r.present,
         absent: r.absent,
@@ -135,13 +135,13 @@ export function useAdminDashboardPage() {
       metrics: feeMetrics,
       finance: financeMetrics,
     },
-    classRows: (data?.students.byClass ?? []).map((r) => ({ label: r.class_name, value: Number(r.count) })),
-    gender: toSegments((data?.students.byGender ?? []).map((r) => ({ name: (r.gender ?? 'Unknown').toLowerCase(), value: Number(r.count) }))),
-    admissions: toSegments((data?.admissions.byStatus ?? []).map((r) => ({ name: r.status.replace(/_/g, ' ').toLowerCase(), value: Number(r.count) }))),
+    classRows: (data?.students?.byClass ?? []).map((r) => ({ label: r.class_name, value: Number(r.count) })),
+    gender: toSegments((data?.students?.byGender ?? []).map((r) => ({ name: (r.gender ?? 'Unknown').toLowerCase(), value: Number(r.count) }))),
+    admissions: toSegments((data?.admissions?.byStatus ?? []).map((r) => ({ name: r.status.replace(/_/g, ' ').toLowerCase(), value: Number(r.count) }))),
     agenda: {
-      exams: examAgenda(data?.exams.upcoming ?? []),
+      exams: examAgenda(data?.exams?.upcoming ?? []),
       events: eventAgenda(data?.events.upcoming ?? []),
-      homework: homeworkAgenda(data?.homework.recent ?? []),
+      homework: homeworkAgenda(data?.homework?.recent ?? []),
     },
   };
 }

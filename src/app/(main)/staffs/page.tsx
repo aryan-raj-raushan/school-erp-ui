@@ -34,7 +34,6 @@ import { STAFF_STATUS_OPTIONS, STAFF_PAGE, formatPersonName } from "@/constants"
 import { StaffMobileList } from "@/components/staff/StaffMobileList";
 import { useIsMobileReady } from "@/hooks/useIsMobileReady";
 import { useBulkImport } from "@/hooks/useBulkImport";
-import { usePermissions } from "@/hooks/usePermissions";
 import { PERMISSIONS } from "@/constants/permissions.registry";
 import { WhatsAppButton } from "@/components/shared/WhatsAppButton";
 import { CredentialsDialog } from "@/components/shared/CredentialsDialog";
@@ -57,11 +56,9 @@ function StaffsDesktop() {
     navigateToNew,
     navigateToView,
     navigateToEdit,
-    isAdmin,
     roles,
     refetch,
   } = useStaffsPage();
-  const { hasPermission } = usePermissions();
   const staffImport = useBulkImport("staff", { title: "Staff", onImported: () => refetch() });
 
   const {
@@ -148,13 +145,13 @@ function StaffsDesktop() {
         icon: <FileSpreadsheet size={14} />,
         variant: "outline",
         onClick: staffImport.open,
-        hidden: !hasPermission(PERMISSIONS.staff.create),
+        permission: PERMISSIONS.staff.create,
       },
       {
         label: STAFF_PAGE.addButton,
+        permission: PERMISSIONS.staff.create,
         icon: <Plus size={14} />,
         onClick: navigateToNew,
-        hidden: !isAdmin,
       },
     ],
   };
@@ -223,14 +220,14 @@ function StaffsDesktop() {
               actions={[
                 {
                   label: "Edit",
+                  permission: PERMISSIONS.staff.update,
                   icon: <Pencil size={14} />,
                   onClick: () => navigateToEdit(row.original.id),
-                  hidden: !isAdmin,
                 },
                 {
                   label: "Reset login password",
+                  permission: PERMISSIONS.staff.update,
                   icon: <KeyRound size={14} />,
-                  hidden: !isAdmin,
                   confirm: {
                     description: `Issue a new temporary password for ${name}? Their current password will stop working.`,
                   },
@@ -238,8 +235,9 @@ function StaffsDesktop() {
                 },
                 {
                   label: "Offboard",
+                  permission: PERMISSIONS.staff.offboard,
                   icon: <UserX size={14} />,
-                  hidden: !isAdmin || !row.original.is_active,
+                  hidden: !row.original.is_active,
                   confirm: {
                     title: "Offboard Staff",
                     description: `Offboard ${name}? They will lose access to the system.`,
@@ -249,15 +247,16 @@ function StaffsDesktop() {
                 },
                 {
                   label: "Re-onboard",
+                  permission: PERMISSIONS.staff.offboard,
                   icon: <UserCheck size={14} />,
-                  hidden: !isAdmin || row.original.is_active,
+                  hidden: row.original.is_active,
                   onClick: () => reonboardStaff(row.original.id),
                 },
                 {
                   label: "Delete",
+                  permission: PERMISSIONS.staff.delete,
                   icon: <Trash2 size={14} />,
                   variant: "destructive",
-                  hidden: !isAdmin,
                   confirm: {
                     description: `Are you sure you want to delete ${name}? This action cannot be undone.`,
                   },
@@ -270,7 +269,6 @@ function StaffsDesktop() {
       },
     ],
     [
-      isAdmin,
       navigateToView,
       navigateToEdit,
       resetStaffPassword,

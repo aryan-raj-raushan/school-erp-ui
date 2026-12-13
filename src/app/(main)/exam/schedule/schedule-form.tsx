@@ -27,13 +27,15 @@ import {
   EXAM_ROUTES,
   SUBJECT_TYPE_OPTIONS,
 } from "@/constants/exam.constants";
+import { EXAM_SCHEDULE_EDIT } from "@/constants/permissions.registry";
+import { useStartInEdit } from "@/hooks/useStartInEdit";
 
 export function ScheduleFormContent() {
   const router = useRouter();
   const isMobile = useIsMobile();
   const params = useSearchParams();
   const id = params.get("id");
-  const isEdit = params.get("edit") === "true";
+  const isEdit = useStartInEdit(EXAM_SCHEDULE_EDIT);
 
   const { form, schedule, subSchedules, isLoading, isSubmitting, onSubmit } =
     useExamScheduleEdit(id);
@@ -123,6 +125,7 @@ export function ScheduleFormContent() {
               <Button
                 variant="outline"
                 size="sm"
+                permission={EXAM_SCHEDULE_EDIT}
                 onClick={() =>
                   router.push(EXAM_ROUTES.schedule.edit(schedule.id))
                 }

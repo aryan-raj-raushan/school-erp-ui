@@ -11,6 +11,7 @@ export interface NotificationRulesMobileProps {
   events: ReadonlyArray<NotificationEvent>;
   rules: ReadonlyArray<NotificationRule>;
   savingEvent: string | null;
+  readOnly: boolean;
   onUpdate: (event: NotificationEvent, patch: RulePatch) => void;
 }
 
@@ -24,13 +25,14 @@ export function NotificationRulesMobile({
   events,
   rules,
   savingEvent,
+  readOnly,
   onUpdate,
 }: NotificationRulesMobileProps) {
   return (
     <div className="flex flex-col gap-3 pt-3">
       {events.map((event) => {
         const rule = rules.find((r) => r.event_type === event);
-        const disabled = savingEvent === event;
+        const disabled = readOnly || savingEvent === event;
         return (
           <DetailSection
             key={event}
@@ -72,7 +74,7 @@ export function NotificationRulesMobile({
           </DetailSection>
         );
       })}
-      <p className="px-1 text-xs text-muted-foreground">Changes are saved immediately.</p>
+      {!readOnly && <p className="px-1 text-xs text-muted-foreground">Changes are saved immediately.</p>}
     </div>
   );
 }

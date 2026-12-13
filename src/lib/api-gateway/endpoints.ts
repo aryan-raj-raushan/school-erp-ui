@@ -96,6 +96,7 @@ export const ENDPOINTS = {
   },
   classSubjectTeachers: {
     list: "/class-subject-teachers",
+    subjects: "/class-subject-teachers/subjects",
     byId: (id: string) => `/class-subject-teachers/${id}`,
   },
   masterData: {
@@ -199,6 +200,7 @@ export const ENDPOINTS = {
   },
   staff: {
     list: "/staff",
+    options: "/staff/options",
     byId: (id: string) => `/staff/${id}`,
     offboard: (id: string) => `/staff/${id}/offboard`,
     reonboard: (id: string) => `/staff/${id}/reonboard`,
@@ -380,6 +382,7 @@ export const ENDPOINTS = {
   },
   financeAccounts: {
     list: "/finance/accounts",
+    options: "/finance/accounts/options",
     byId: (id: string) => `/finance/accounts/${id}`,
   },
   financeHeads: {

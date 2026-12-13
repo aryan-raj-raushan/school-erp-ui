@@ -16,6 +16,7 @@ import {
 } from "@/components/ui";
 import { useMultiStepForm, type FormStep } from "@/hooks/useMultiStepForm";
 import type { CreateStudyMaterialFormValues } from "@/hooks/useCreateStudyMaterial";
+import { SessionPicker } from "@/components/shared/SessionPicker";
 
 const CONTENT_TYPE_OPTIONS = [
   { value: "text", label: "Text" },
@@ -94,17 +95,19 @@ export function StudyMaterialMobileForm({
           description="Where this material belongs."
         />
         <FormGroup>
-          <ControlledSelectField
-            control={control}
-            name="academic_year_id"
-            label="Session"
-            required
-            placeholder="Select session"
-            options={years.map((y) => ({
-              value: y.id,
-              label: `${y.name}${y.is_current ? " (Current)" : ""}`,
-            }))}
-          />
+          <SessionPicker years={years} value={watch("academic_year_id")}>
+            <ControlledSelectField
+              control={control}
+              name="academic_year_id"
+              label="Session"
+              required
+              placeholder="Select session"
+              options={years.map((y) => ({
+                value: y.id,
+                label: `${y.name}${y.is_current ? " (Current)" : ""}`,
+              }))}
+            />
+          </SessionPicker>
           <ControlledSelectField
             control={control}
             name="class_id"

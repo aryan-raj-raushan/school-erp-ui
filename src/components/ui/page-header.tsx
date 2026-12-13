@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import type { VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
+import { usePermissions } from "@/hooks/usePermissions";
+import type { RequiredPermission } from "@/constants/permissions.registry";
 import { Div, PageActions } from "./layout";
 import { PageTitle, P } from "./typography";
 import { Button, type buttonVariants } from "./button";
@@ -23,6 +25,8 @@ export interface PageHeaderAction {
   loading?: boolean;
   /** Skip rendering this action — lets conditional buttons stay declarative instead of inline JSX. */
   hidden?: boolean;
+  /** Hidden from users who hold none of these permissions. */
+  permission?: RequiredPermission;
 }
 
 export interface PageHeaderProps {
@@ -72,9 +76,10 @@ export function PageHeader({
   backLabel = "Back",
 }: PageHeaderProps) {
   const router = useRouter();
+  const { can } = usePermissions();
 
   const visibleActions = isActionList(actions)
-    ? actions.filter((action) => !action.hidden)
+    ? actions.filter((action) => !action.hidden && can(action.permission))
     : actions;
 
     const isMobile = useIsMobile();

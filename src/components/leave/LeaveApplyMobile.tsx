@@ -23,6 +23,7 @@ import {
   LEAVE_STATUS_BADGE,
 } from "@/constants/emp-leave.constants";
 import { formatDate } from "@/lib/utils";
+import { SessionPicker } from "@/components/shared/SessionPicker";
 
 type LeaveApplyState = ReturnType<typeof useLeaveApply>;
 
@@ -150,63 +151,65 @@ export function LeaveApplyMobile({ state }: { state: LeaveApplyState }) {
       >
         <h1 className="text-xl font-bold">{PAGE.pageHeading.title}</h1>
 
-        <FormGroup title="Who is this for?">
-          {state.canApplyForOthers && (
+        {state.canApplyForOthers && (
+          <FormGroup title="Who is this for?">
             <ControlledChoiceChips
               control={control}
               name="apply_mode"
               label="Applying"
               options={MODE_OPTIONS}
             />
-          )}
-          {state.applyMode === "behalf" && (
-            <div data-invalid={errors.employee_id ? "true" : undefined}>
-              <button
-                type="button"
-                onClick={() => setEmployeeSheetOpen(true)}
-                className={`flex min-h-16 w-full items-center gap-3 rounded-2xl border bg-white px-4 py-2 text-left active:bg-muted dark:bg-neutral-900 ${
-                  errors.employee_id ? "border-destructive" : "border-border"
-                }`}
-              >
-                {state.selectedEmployee ? (
-                  <ListAvatar
-                    src={state.selectedEmployee.profile_image}
-                    name={employeeName}
-                    size={40}
-                  />
-                ) : (
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
-                    <UserRound size={20} />
+            {state.applyMode === "behalf" && (
+              <div data-invalid={errors.employee_id ? "true" : undefined}>
+                <button
+                  type="button"
+                  onClick={() => setEmployeeSheetOpen(true)}
+                  className={`flex min-h-16 w-full items-center gap-3 rounded-2xl border bg-white px-4 py-2 text-left active:bg-muted dark:bg-neutral-900 ${
+                    errors.employee_id ? "border-destructive" : "border-border"
+                  }`}
+                >
+                  {state.selectedEmployee ? (
+                    <ListAvatar
+                      src={state.selectedEmployee.profile_image}
+                      name={employeeName}
+                      size={40}
+                    />
+                  ) : (
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                      <UserRound size={20} />
+                    </span>
+                  )}
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                      {PAGE.labels.employee}
+                    </span>
+                    <span className="block truncate text-base">
+                      {employeeName || "Choose an employee"}
+                    </span>
                   </span>
+                  <ChevronRight size={18} className="text-muted-foreground" />
+                </button>
+                {errors.employee_id?.message && (
+                  <p className="mt-1.5 px-1 text-xs font-medium text-destructive">
+                    {errors.employee_id.message}
+                  </p>
                 )}
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                    {PAGE.labels.employee}
-                  </span>
-                  <span className="block truncate text-base">
-                    {employeeName || "Choose an employee"}
-                  </span>
-                </span>
-                <ChevronRight size={18} className="text-muted-foreground" />
-              </button>
-              {errors.employee_id?.message && (
-                <p className="mt-1.5 px-1 text-xs font-medium text-destructive">
-                  {errors.employee_id.message}
-                </p>
-              )}
-            </div>
-          )}
-        </FormGroup>
+              </div>
+            )}
+          </FormGroup>
+        )}
 
         <FormGroup title="Leave details">
-          <ControlledSelectField
-            control={control}
-            name="academic_year_id"
-            label={PAGE.labels.academicYear}
-            required
-            placeholder={PAGE.placeholders.selectYear}
-            options={years.map((y) => ({ value: y.id, label: y.name }))}
-          />
+          <SessionPicker years={years} value={yearId} onChange={(id) => form.setValue("academic_year_id", id)}>
+            <ControlledSelectField
+              control={control}
+              name="academic_year_id"
+              label={PAGE.labels.academicYear}
+              required
+              placeholder={PAGE.placeholders.selectYear}
+              options={years.map((y) => ({ value: y.id, label: y.name }))}
+            />
+          </SessionPicker>
           <ControlledSelectField
             control={control}
             name="leave_type_id"

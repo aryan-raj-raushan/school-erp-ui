@@ -16,6 +16,7 @@ import {
 import { PageHeader } from "@/components/ui/page-header";
 import { HALL_DETAILS_PAGE, EXAM_ROUTES } from "@/constants/exam.constants";
 import { confirmDelete } from '@/components/ui/confirm-dialog';
+import { PERMISSIONS } from '@/constants/permissions.registry';
 
 function HallDetailsContent() {
   const router = useRouter();
@@ -59,6 +60,7 @@ function HallDetailsContent() {
               size="icon-sm"
               variant="ghost"
               title="Edit"
+              permission={PERMISSIONS.exams.update}
               onClick={() =>
                 router.push(EXAM_ROUTES.hallDetails.edit(row.original.id))
               }
@@ -69,6 +71,7 @@ function HallDetailsContent() {
               size="icon-sm"
               variant="destructive"
               title="Delete"
+              permission={PERMISSIONS.exams.delete}
               onClick={() => void confirmDelete('this hall', () => remove(row.original.id))}
             >
               <Trash2 size={14} />
@@ -86,7 +89,7 @@ function HallDetailsContent() {
         title={HALL_DETAILS_PAGE.pageHeading.title}
         subtitle={HALL_DETAILS_PAGE.pageHeading.subtitle}
         actions={
-          <Button onClick={() => router.push(EXAM_ROUTES.hallDetails.create)}>
+          <Button permission={PERMISSIONS.exams.update} onClick={() => router.push(EXAM_ROUTES.hallDetails.create)}>
             <Plus size={16} /> {HALL_DETAILS_PAGE.buttons.add}
           </Button>
         }

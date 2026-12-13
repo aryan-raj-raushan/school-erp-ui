@@ -10,18 +10,23 @@ import {
   SalaryTransaction, CreateSalaryTransactionPayload,
   SALARY_HEAD_TYPES, SALARY_PAYMENT_MODES,
 } from '@/services/salary.service';
-import { StaffService } from '@/services/staff.service';
-import type { Staff } from '@/types';
+import { StaffService, type StaffOption } from '@/services/staff.service';
 import { FinanceService } from '@/services/finance.service';
-import type { FinanceAccount, FinanceHead } from '@/services/finance.service';
+import type { FinanceAccount, FinanceAccountOption, FinanceHead } from '@/services/finance.service';
+import { usePermissions } from './usePermissions';
+import { PERMISSIONS } from '@/constants/permissions.registry';
 import { confirmCreate } from '@/components/ui/confirm-dialog';
 
 export type SalaryTab = 'heads' | 'templates' | 'assignments' | 'transactions' | 'process' | 'payslip';
 
+/** The balance is only known to users who can view finance. */
+type SalaryAccount = FinanceAccountOption & Partial<Pick<FinanceAccount, 'current_balance'>>;
+
 export function useSalary() {
+  const canViewFinance = usePermissions().can(PERMISSIONS.finance.view);
   const [activeTab, setActiveTab] = useState<SalaryTab>('heads');
-  const [staffList, setStaffList] = useState<Staff[]>([]);
-  const [financeAccounts, setFinanceAccounts] = useState<FinanceAccount[]>([]);
+  const [staffList, setStaffList] = useState<StaffOption[]>([]);
+  const [financeAccounts, setFinanceAccounts] = useState<SalaryAccount[]>([]);
   const [expenseHeads, setExpenseHeads] = useState<FinanceHead[]>([]);
   const [submitting, setSubmitting] = useState(false);
 
@@ -154,10 +159,15 @@ export function useSalary() {
     fetchAssignments();
     fetchTransactions();
     // Load staff + finance data for dropdowns
-    StaffService.listAll().then(setStaffList).catch(() => {});
-    FinanceService.listAccounts({ limit: 100, is_enabled: true }).then(r => setFinanceAccounts(r.items)).catch(() => {});
+    StaffService.listOptions().then(setStaffList).catch(() => {});
+    (canViewFinance
+      ? FinanceService.listAccounts({ limit: 100, is_enabled: true }).then((r) => r.items)
+      : FinanceService.listAccountOptions()
+    )
+      .then(setFinanceAccounts)
+      .catch(() => {});
     FinanceService.listHeads({ limit: 100, head_type: 'Expense', is_enabled: true }).then(r => setExpenseHeads(r.items)).catch(() => {});
-  }, [fetchHeads, fetchTemplates, fetchAssignments, fetchTransactions]);
+  }, [fetchHeads, fetchTemplates, fetchAssignments, fetchTransactions, canViewFinance]);
 
   // ─── Head actions ───────────────────────────────────────────────────────────
 

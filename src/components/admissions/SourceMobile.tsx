@@ -25,6 +25,7 @@ import { ADMISSION_ROUTES } from "@/constants/admission.constants";
 import { formatDate } from "@/lib/utils";
 import type { AdmissionSourceFormValues } from "@/lib/validations/admissions.validation";
 import type { AdmissionSource } from "@/types/admissions.types";
+import { PERMISSIONS } from "@/constants/permissions.registry";
 
 function dateRange(source: AdmissionSource) {
   if (!source.start_date && !source.end_date) return "No date range";
@@ -59,6 +60,7 @@ export function SourceDetailSheet({ source, onClose, onEdit }: SourceDetailSheet
             type="button"
             size="lg"
             className="flex-[2]"
+            permission={PERMISSIONS.admissions.update}
             onClick={() => source && onEdit(source)}
           >
             <Pencil size={16} /> Edit
@@ -141,6 +143,7 @@ export function SourceMobileList() {
         onLoadMore={list.loadMore}
         fab={{
           label: "Add source",
+          permission: PERMISSIONS.admissions.create,
           onClick: () => router.push(ADMISSION_ROUTES.sourceCreateNew),
         }}
       >
@@ -186,11 +189,13 @@ export function SourceMobileList() {
                 },
                 {
                   label: "Edit",
+                  permission: PERMISSIONS.admissions.update,
                   icon: <Pencil size={18} />,
                   onClick: () => router.push(ADMISSION_ROUTES.sourceEdit(actionTarget.id)),
                 },
                 {
                   label: "Delete",
+                  permission: PERMISSIONS.admissions.delete,
                   icon: <Trash2 size={18} />,
                   destructive: true,
                   confirm: {

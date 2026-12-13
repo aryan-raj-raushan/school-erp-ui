@@ -47,7 +47,7 @@ export function useEditTimetable(id: string) {
       const [tt, clsRes, staffRes, subRes] = await Promise.all([
         TimetableService.getById(id),
         ClassesService.list({ limit: 100 }),
-        import('@/services/staff.service').then((m) => m.StaffService.listAll()),
+        import('@/services/staff.service').then((m) => m.StaffService.listOptions()),
         SubjectsService.listAll(),
       ]);
 

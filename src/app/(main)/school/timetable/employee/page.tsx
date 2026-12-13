@@ -28,7 +28,7 @@ export default function EmployeeTimetablePage() {
   const isMobile = useIsMobileSync();
   const [activeDay, setActiveDay] = useState<string>('');
   const {
-    teacherId, setTeacherId,
+    teacherId, setTeacherId, canPickStaff,
     staff, isLoadingStaff,
     entries, isLoading,
     days, dayLabels,
@@ -55,28 +55,32 @@ export default function EmployeeTimetablePage() {
       <PageHeader title={SCHOOL_TIMETABLE_PAGE.employee.title} />
 
       {/* Filter */}
-      <Div variant="glass-sm" padding="p-4">
-        <Div type="row" gap="md" align="end" wrap>
-          <Div type="col" gap="xs">
-            <FilterLabel>{SCHOOL_TIMETABLE_PAGE.employee.selectTeacher}</FilterLabel>
-            <ResponsiveSelect
-              value={teacherId}
-              onChange={(e) => setTeacherId(e.target.value)}
-              disabled={isLoadingStaff}
-              customPlaceholder="— Select Teacher —"
-              options={staff.map((s) => ({ value: s.id, label: s.name }))}
-            />
+      {(canPickStaff || entries.length > 0) && (
+        <Div variant="glass-sm" padding="p-4">
+          <Div type="row" gap="md" align="end" wrap>
+            {canPickStaff && (
+              <Div type="col" gap="xs">
+                <FilterLabel>{SCHOOL_TIMETABLE_PAGE.employee.selectTeacher}</FilterLabel>
+                <ResponsiveSelect
+                  value={teacherId}
+                  onChange={(e) => setTeacherId(e.target.value)}
+                  disabled={isLoadingStaff}
+                  customPlaceholder="— Select Teacher —"
+                  options={staff.map((s) => ({ value: s.id, label: s.name }))}
+                />
+              </Div>
+            )}
+            {selectedTeacher && !isLoading && entries.length > 0 && (
+              <Div type="col" gap="xs">
+                <FilterLabel>Total Periods</FilterLabel>
+                <Badge variant="primary" className="text-sm px-3 py-1.5 h-9 flex items-center">
+                  {entries.length} assigned
+                </Badge>
+              </Div>
+            )}
           </Div>
-          {selectedTeacher && !isLoading && entries.length > 0 && (
-            <Div type="col" gap="xs">
-              <FilterLabel>Total Periods</FilterLabel>
-              <Badge variant="primary" className="text-sm px-3 py-1.5 h-9 flex items-center">
-                {entries.length} assigned
-              </Badge>
-            </Div>
-          )}
         </Div>
-      </Div>
+      )}
 
       {/* States */}
       {isLoading ? (

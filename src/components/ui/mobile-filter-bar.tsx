@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { Badge } from "./badge";
 import { BottomSheet } from "./action-sheet";
 import type { FilterField } from "./filter-toolbar";
+import { useSessionFilter } from "@/hooks/useSessionFilter";
 
 export interface MobileFilterBarProps {
   fields: FilterField[];
@@ -68,13 +69,14 @@ function Chip({
  * `FilterField[]` config as the desktop `FilterToolbar`.
  */
 export function MobileFilterBar({
-  fields,
+  fields: allFields,
   values,
   onChange,
   onClear,
   sheetTitle = "Filters",
   searchDebounceMs = 350,
 }: MobileFilterBarProps) {
+  const fields = useSessionFilter(allFields, values, onChange);
   const [sheetOpen, setSheetOpen] = React.useState(false);
 
   const searchField = fields.find((f) => f.type === "search");

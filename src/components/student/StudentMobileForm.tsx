@@ -46,6 +46,7 @@ import {
   STUDENT_STATUS_OPTIONS,
 } from "@/constants/students.constants";
 import { SALUTATION_OPTIONS } from "@/constants/person.constants";
+import { SessionPicker } from "@/components/shared/SessionPicker";
 
 const STEPS: ReadonlyArray<FormStep<StudentFormValues>> = [
   {
@@ -534,17 +535,19 @@ export function StudentMobileForm({
             description="Where the student studies this year."
           />
           <FormGroup title="Class">
-            <ControlledSelectField
-              control={control}
-              name="academic_info.academic_year_id"
-              label="Academic year"
-              required
-              placeholder="Select year"
-              options={years.map((y) => ({
-                value: y.id,
-                label: `${y.name}${y.is_current ? " (Current)" : ""}`,
-              }))}
-            />
+            <SessionPicker years={years} value={yearId}>
+              <ControlledSelectField
+                control={control}
+                name="academic_info.academic_year_id"
+                label="Academic year"
+                required
+                placeholder="Select year"
+                options={years.map((y) => ({
+                  value: y.id,
+                  label: `${y.name}${y.is_current ? " (Current)" : ""}`,
+                }))}
+              />
+            </SessionPicker>
             <ControlledSelectField
               control={control}
               name="academic_info.class_id"

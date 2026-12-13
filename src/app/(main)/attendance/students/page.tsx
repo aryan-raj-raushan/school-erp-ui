@@ -29,6 +29,9 @@ import {
 } from "@/components/ui";
 import { formatDate } from "@/lib/utils";
 import { ATTENDANCE_MODE_LABEL, formatMarkedTime } from "@/lib/attendance-mode";
+import { PERMISSIONS } from "@/constants/permissions.registry";
+import { usePermissions } from "@/hooks/usePermissions";
+import { sessionOptions } from "@/lib/session-options";
 
 type StudentAttendanceRow = {
   id: string;
@@ -47,6 +50,7 @@ function todayISO() {
 
 export default function StudentAttendancePage() {
   const isMobile = useIsMobileReady();
+  const canMark = usePermissions().hasPermission(PERMISSIONS.attendance.create);
   const {
     years,
     classes,
@@ -112,10 +116,7 @@ export default function StudentAttendancePage() {
         key: "academic_year_id",
         label: "Academic Year",
         placeholder: "Select year",
-        options: years.map((y) => ({
-          value: y.id,
-          label: `${y.name}${y.is_current ? " (Current)" : ""}`,
-        })),
+        options: sessionOptions(years),
         resetKeys: ["class_id", "section_id"],
       },
       {
@@ -203,7 +204,7 @@ export default function StudentAttendancePage() {
         size: 120,
         cell: ({ row }) => {
           const entry = attendanceMap[row.original.id] ?? {};
-          const readOnly = isHoliday || entry.status === 'LEAVE' || entry.status === 'HOLIDAY' || !!entry.lockReason;
+          const readOnly = !canMark || isHoliday || entry.status === 'LEAVE' || entry.status === 'HOLIDAY' || !!entry.lockReason;
           return (
             <Div type="row" gap="xs" title={entry.lockReason ?? undefined}>
               <Button size="sm" variant={entry.status === "PRESENT" ? "success" : "outline"} disabled={readOnly} onClick={() => setStudentStatus(row.original.id, "PRESENT")}>P</Button>
@@ -236,7 +237,7 @@ export default function StudentAttendancePage() {
           const entry = attendanceMap[row.original.id] ?? {};
           return (
             <Switch
-              disabled={!!entry.lockReason}
+              disabled={!canMark || !!entry.lockReason}
               checked={entry.isLate ?? false}
               onCheckedChange={(checked) => setStudentLate(row.original.id, checked)}
             />
@@ -251,7 +252,7 @@ export default function StudentAttendancePage() {
           return (
             <Input
               placeholder={entry.lockReason ?? "Optional remarks"}
-              disabled={!!entry.lockReason}
+              disabled={!canMark || !!entry.lockReason}
               value={entry.remarks ?? ""}
               onChange={(e) =>
                 setStudentRemarks(row.original.id, e.target.value)
@@ -262,7 +263,7 @@ export default function StudentAttendancePage() {
         },
       },
     ],
-    [attendanceMap, isHoliday, setStudentStatus, setStudentLate, setStudentRemarks]
+    [attendanceMap, canMark, isHoliday, setStudentStatus, setStudentLate, setStudentRemarks]
   );
 
   if (isMobile === undefined) {
@@ -283,6 +284,7 @@ export default function StudentAttendancePage() {
         isLoading={isLoadingStudents}
         isSaving={isSaving}
         isHoliday={isHoliday}
+        canMark={canMark}
         holidayName={holidayEvent?.name}
         hasClassSelected={!!selectedClassSectionId}
         summary={pageHeaderConfig.subtitle ?? ""}
@@ -370,7 +372,7 @@ export default function StudentAttendancePage() {
 
       {hasStudents && !isHoliday && (
         <Div type="row" justify="end">
-          <Button loading={isSaving} onClick={saveAttendance} variant="success">
+          <Button permission={PERMISSIONS.attendance.create} loading={isSaving} onClick={saveAttendance} variant="success">
             {STUDENT_ATTENDANCE_PAGE.save}
           </Button>
         </Div>

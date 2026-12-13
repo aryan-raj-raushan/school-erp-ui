@@ -21,6 +21,7 @@ import {
   FilterToolbar,
   type FilterField,
 } from "@/components/ui";
+import { PERMISSIONS } from "@/constants/permissions.registry";
 
 const SHORT_DATE: Intl.DateTimeFormatOptions = {
   day: "2-digit",
@@ -78,6 +79,7 @@ function AdmissionSourcesDesktop() {
     actions: [
       {
         label: "Add Source",
+        permission: PERMISSIONS.admissions.create,
         icon: <Plus size={16} />,
         onClick: () => router.push(ADMISSION_ROUTES.sourceCreateNew),
       },
@@ -119,11 +121,13 @@ function AdmissionSourcesDesktop() {
             actions={[
               {
                 label: "Edit",
+                permission: PERMISSIONS.admissions.update,
                 icon: <Pencil size={14} />,
                 onClick: () => router.push(ADMISSION_ROUTES.sourceEdit(row.original.id)),
               },
               {
                 label: "Delete",
+                permission: PERMISSIONS.admissions.delete,
                 icon: <Trash2 size={14} />,
                 variant: "destructive",
                 confirm: {

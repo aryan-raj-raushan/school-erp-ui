@@ -17,6 +17,7 @@ import {
 } from "@/components/ui";
 import type { AcademicYear } from "@/types";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { PERMISSIONS } from "@/constants/permissions.registry";
 
 type FrozenYear = AcademicYear & { is_frozen?: boolean };
 
@@ -65,6 +66,7 @@ export default function AcademicYearPage() {
                 size="sm"
                 variant="outline"
                 loading={actionId === row.original.id}
+                permission={PERMISSIONS.academic_years.update}
                 onClick={() => unfreeze(row.original.id)}
               >
                 Unfreeze
@@ -74,6 +76,7 @@ export default function AcademicYearPage() {
                 size="sm"
                 variant="destructive"
                 loading={actionId === row.original.id}
+                permission={PERMISSIONS.academic_years.update}
                 onClick={() => freeze(row.original.id)}
               >
                 Freeze
@@ -91,6 +94,7 @@ export default function AcademicYearPage() {
     actions: [
       {
         label: "Rollover Year",
+        permission: PERMISSIONS.academic_years.update,
 
         onClick: () => setIsRolloverOpen(true),
       },

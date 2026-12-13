@@ -26,6 +26,7 @@ import {
   type ColumnDef,
 } from "@/components/ui";
 import { formatDate } from "@/lib/utils";
+import { sessionOptions } from "@/lib/session-options";
 
 const MONTHS = [
   { value: 1, label: "January" },
@@ -243,10 +244,7 @@ export default function StudentAttendanceReportPage() {
         key: "academic_year_id",
         label: "Academic Year",
         placeholder: "All years",
-        options: academicYears.map((y) => ({
-          value: y.id,
-          label: `${y.name}${y.is_current ? " (Current)" : ""}`,
-        })),
+        options: sessionOptions(academicYears),
       },
       {
         type: "select",

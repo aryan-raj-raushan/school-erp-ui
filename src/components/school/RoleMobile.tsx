@@ -20,6 +20,7 @@ import { PermissionMatrix } from "@/components/ui/permission-matrix";
 import { useMultiStepForm, type FormStep } from "@/hooks/useMultiStepForm";
 import type { RoleFormValues } from "@/hooks/useRoleDetail";
 import type { GroupedPermissions } from "@/services/permissions.service";
+import { PERMISSIONS } from "@/constants/permissions.registry";
 
 const STEPS: ReadonlyArray<FormStep<RoleFormValues>> = [
   { id: "general", label: "General", fields: ["name", "description", "is_active"] },
@@ -156,7 +157,7 @@ export function RoleMobileView({
           disabled
         />
       </DetailSection>
-      <StickyActionBar>
+      <StickyActionBar permission={PERMISSIONS.roles.update}>
         <Button type="button" size="lg" className="flex-1" onClick={onEdit}>
           <Pencil size={16} /> Edit role
         </Button>

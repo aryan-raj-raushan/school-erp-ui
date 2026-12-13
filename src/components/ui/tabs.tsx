@@ -4,10 +4,14 @@ import * as React from 'react';
 import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';
 import { useIsMobileSync } from '@/hooks/useIsMobileSync';
+import { usePermissions } from '@/hooks/usePermissions';
+import type { RequiredPermission } from '@/constants/permissions.registry';
 
 interface TabOption<T extends string> {
   value: T;
   label: string;
+  /** Hidden from users who hold none of these permissions. */
+  permission?: RequiredPermission;
 }
 
 interface TabsProps<T extends string> {
@@ -19,6 +23,7 @@ interface TabsProps<T extends string> {
 
 export function Tabs<T extends string>({ options, value, onChange, className }: TabsProps<T>) {
   const isMobile = useIsMobileSync();
+  const { can } = usePermissions();
   const tabRefs = React.useRef<Record<string, HTMLButtonElement | null>>({});
 
   React.useEffect(() => {
@@ -35,7 +40,7 @@ export function Tabs<T extends string>({ options, value, onChange, className }: 
         className,
       )}
     >
-      {options.map((opt) => (
+      {options.filter((opt) => can(opt.permission)).map((opt) => (
         <button
           key={opt.value}
           ref={(node) => {

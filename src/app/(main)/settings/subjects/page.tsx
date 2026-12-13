@@ -18,6 +18,7 @@ import { Pencil, Trash2 } from "lucide-react";
 import type { Subject } from "@/services/subjects.service";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { confirmDelete } from '@/components/ui/confirm-dialog';
+import { PERMISSIONS } from '@/constants/permissions.registry';
 
 export default function SubjectsPage() {
   const isMobile = useIsMobile();
@@ -65,6 +66,7 @@ export default function SubjectsPage() {
             <Button
               size="sm"
               variant="ghost"
+              permission={PERMISSIONS.subjects.update}
               onClick={() => navigateToEdit(row.original.id)}
             >
               <Icon icon={Pencil} type="sm" />
@@ -72,6 +74,7 @@ export default function SubjectsPage() {
             <Button
               size="sm"
               variant="ghost"
+              permission={PERMISSIONS.subjects.delete}
               onClick={() => void confirmDelete(`subject ${row.original.name}`, () => removeSubject(row.original.id))}
             >
               <Icon icon={Trash2} type="sm-danger" />
@@ -88,6 +91,7 @@ export default function SubjectsPage() {
     actions: [
       {
         label: SUBJECTS_PAGE.addButton,
+        permission: PERMISSIONS.subjects.create,
         onClick: () => navigateToNew(),
       },
     ],

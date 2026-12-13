@@ -3,10 +3,14 @@ import { ENDPOINTS } from '@/lib/api-gateway/endpoints';
 import { fetchAllPages } from '@/lib/api-gateway/fetch-all-pages';
 import type { Class, Section, Subject, PaginationMeta } from '@/types';
 
+/** Which classes a teacher gets back: their own section, the ones they teach, or both. Other roles always get all. */
+export type ClassAccess = 'own' | 'teaching' | 'assigned';
+
 export interface ClassFilters {
   page?: number;
   limit?: number;
   academic_year_id?: string;
+  access?: ClassAccess;
 }
 
 export interface CreateClassPayload {
@@ -28,6 +32,7 @@ export interface SectionFilters {
   page?: number;
   limit?: number;
   class_id?: string;
+  access?: ClassAccess;
 }
 
 export interface CreateSectionPayload {
@@ -35,7 +40,7 @@ export interface CreateSectionPayload {
   class_id: string;
   room_number?: string;
   max_strength?: number;
-  class_teacher_id?: string;
+  class_teacher_id?: string | null;
 }
 
 export interface UpdateSectionPayload extends Partial<CreateSectionPayload> {}

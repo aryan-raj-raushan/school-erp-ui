@@ -89,7 +89,7 @@ export function useEditHomework(homeworkId: string) {
     setIsLoadingData(true);
     try {
       const [clsRes, hwRes] = await Promise.all([
-        ClassesService.list({ limit: 100 }),
+        ClassesService.list({ access: 'teaching', limit: 100 }),
         HomeworkService.getById(homeworkId),
       ]);
       setClasses(clsRes.items);
@@ -111,10 +111,11 @@ export function useEditHomework(homeworkId: string) {
       });
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Failed to load homework');
+      router.replace(ROUTES.homework);
     } finally {
       setIsLoadingData(false);
     }
-  }, [homeworkId, form]);
+  }, [homeworkId, form, router]);
 
   useEffect(() => { fetchInitialData(); }, [fetchInitialData]);
 
@@ -127,13 +128,10 @@ export function useEditHomework(homeworkId: string) {
     }
     setIsLoadingSubjects(true);
     try {
-      const mappings = await ClassSubjectTeacherService.list({
+      setSubjects(await ClassSubjectTeacherService.listSubjects({
         academic_year_id: watchedAcademicYearId,
         class_id: watchedClassId,
-      });
-      const unique = new Map<string, HomeworkSubjectOption>();
-      mappings.forEach((m) => unique.set(m.subject_id, { id: m.subject_id, name: m.subject_name }));
-      setSubjects(Array.from(unique.values()));
+      }));
     } catch (err) {
       toast.error(errorMessage(err, 'Failed to load subjects for this class'));
       setSubjects([]);
@@ -146,12 +144,9 @@ export function useEditHomework(homeworkId: string) {
 
   const prevClassId = useRef<string>('');
   useEffect(() => {
-    if (!isLoadingData && watchedClassId && watchedClassId !== prevClassId.current) {
-      prevClassId.current = watchedClassId;
-      if (prevClassId.current !== '') {
-        form.setValue('subject_id', '');
-      }
-    }
+    if (isLoadingData || !watchedClassId || watchedClassId === prevClassId.current) return;
+    if (prevClassId.current) form.setValue('subject_id', '');
+    prevClassId.current = watchedClassId;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [watchedClassId, isLoadingData]);
 

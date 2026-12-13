@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Pencil, Copy } from "lucide-react";
 import { useExamDetail } from "@/hooks/exam/useExams";
 import { useExamLifecycle } from "@/hooks/exam/useExamLifecycle";
@@ -32,6 +32,9 @@ import {
   EXAM_TERM_OPTIONS,
 } from "@/constants/exam.constants";
 import type { ExamStatus } from "@/types/exam.types";
+import { PERMISSIONS } from "@/constants/permissions.registry";
+import { useStartInEdit } from "@/hooks/useStartInEdit";
+import { SessionPicker } from "@/components/shared/SessionPicker";
 
 const STATUS_BADGE: Record<ExamStatus, BadgeVariant> = {
   DRAFT: "default",
@@ -94,8 +97,7 @@ function CopyExamModal({
 
 export function ExamFormContent({ slug }: { slug: string }) {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const isEditMode = searchParams.get("edit") === "true";
+  const isEditMode = useStartInEdit(PERMISSIONS.exams.update);
   const isMobile = useIsMobile();
   const [showCopyModal, setShowCopyModal] = useState(false);
 
@@ -228,6 +230,7 @@ export function ExamFormContent({ slug }: { slug: string }) {
     actions: [
       {
         label: "Copy",
+        permission: PERMISSIONS.exams.create,
         icon: <Copy size={14} />,
         variant: "outline",
         showNoLabel: isMobile,
@@ -236,6 +239,7 @@ export function ExamFormContent({ slug }: { slug: string }) {
       },
       {
         label: EXAMS_PAGE.buttons.edit,
+        permission: PERMISSIONS.exams.update,
         icon: <Pencil size={14} />,
         showNoLabel: isMobile,
         hidden: isNew || isEditing,
@@ -265,6 +269,7 @@ export function ExamFormContent({ slug }: { slug: string }) {
                   size="xs"
                   variant="outline"
                   loading={isChangingStatus}
+                  permission={PERMISSIONS.exams.update}
                   onClick={() => changeStatus(s)}
                 >
                   {s.replace(/_/g, " ")}
@@ -279,28 +284,30 @@ export function ExamFormContent({ slug }: { slug: string }) {
         <Div variant="card" className="p-5 sm:p-6">
           <Div type="col" gap="md">
             <Div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <FormField
-                label={EXAMS_PAGE.labels.academicYear + " *"}
-                error={errors.academic_year_id?.message}
-              >
-                <Select
-                  {...register("academic_year_id")}
-                  disabled={isReadOnly || !isNew}
-                  onChange={(e) => {
-                    setValue("academic_year_id", e.target.value);
-                    setValue("class_ids", []);
-                    setSelectedAcademicYearId(e.target.value);
-                  }}
+              <SessionPicker years={years} value={watchedAcademicYearId}>
+                <FormField
+                  label={EXAMS_PAGE.labels.academicYear + " *"}
+                  error={errors.academic_year_id?.message}
                 >
-                  <option value="">Select academic year</option>
-                  {years.map((y) => (
-                    <option key={y.id} value={y.id}>
-                      {y.name}
-                      {y.is_current ? " (Current)" : ""}
-                    </option>
-                  ))}
-                </Select>
-              </FormField>
+                  <Select
+                    {...register("academic_year_id")}
+                    disabled={isReadOnly || !isNew}
+                    onChange={(e) => {
+                      setValue("academic_year_id", e.target.value);
+                      setValue("class_ids", []);
+                      setSelectedAcademicYearId(e.target.value);
+                    }}
+                  >
+                    <option value="">Select academic year</option>
+                    {years.map((y) => (
+                      <option key={y.id} value={y.id}>
+                        {y.name}
+                        {y.is_current ? " (Current)" : ""}
+                      </option>
+                    ))}
+                  </Select>
+                </FormField>
+              </SessionPicker>
 
               <FormField
                 label={

@@ -11,12 +11,13 @@ import { GridPreview } from "@/components/exam/GridPreview";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { HallDetailMobileForm, HallDetailMobileView } from "@/components/exam/HallDetailMobile";
 import { useWatch } from "react-hook-form";
+import { PERMISSIONS } from "@/constants/permissions.registry";
+import { useStartInEdit } from "@/hooks/useStartInEdit";
 
 function HallDetailFormContent({ slug }: { slug: string }) {
   const router = useRouter();
   const isMobile = useIsMobile();
-  const searchParams = useSearchParams();
-  const isEditMode = searchParams.get("edit") === "true";
+  const isEditMode = useStartInEdit(PERMISSIONS.exams.update);
   const gridRowsId = useId();
   const gridColsId = useId();
 
@@ -95,7 +96,7 @@ function HallDetailFormContent({ slug }: { slug: string }) {
               <ArrowLeft size={14} /> {HALL_DETAILS_PAGE.buttons.back}
             </Button>
             {!isNew && !isEditing && (
-              <Button size="sm" onClick={() => setIsEditing(true)}>
+              <Button permission={PERMISSIONS.exams.update} size="sm" onClick={() => setIsEditing(true)}>
                 <Pencil size={14} /> {HALL_DETAILS_PAGE.buttons.edit}
               </Button>
             )}

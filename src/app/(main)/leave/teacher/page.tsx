@@ -21,6 +21,7 @@ import {
 } from '@/components/ui';
 import { LEAVE_STATUS_BADGE } from '@/constants/leave.constants';
 import type { TeacherLeaveRequest } from '@/types';
+import { PERMISSIONS } from '@/constants/permissions.registry';
 
 export default function TeacherLeavePage() {
   const {
@@ -80,7 +81,7 @@ export default function TeacherLeavePage() {
       size: 100,
       cell: ({ row }) =>
         row.original.status === 'PENDING' ? (
-          <Button size="sm" onClick={() => openReview(row.original)}>Review</Button>
+          <Button permission={PERMISSIONS.leave.approve} size="sm" onClick={() => openReview(row.original)}>Review</Button>
         ) : null,
     },
   ];

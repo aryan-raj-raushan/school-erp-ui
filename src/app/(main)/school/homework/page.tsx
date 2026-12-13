@@ -34,6 +34,8 @@ import {
   ResponsiveSelect,
   ResponsiveModalContainer,
 } from "@/components/ui";
+import { PERMISSIONS } from "@/constants/permissions.registry";
+import { sessionOptions } from "@/lib/session-options";
 
 type PersistedHomeworkFilters = {
   academic_year_id?: string;
@@ -118,10 +120,7 @@ export default function HomeworkPage() {
         key: "academic_year_id",
         label: "Academic Year",
         placeholder: "Select year",
-        options: years.map((y) => ({
-          value: y.id,
-          label: `${y.name}${y.is_current ? " (Current)" : ""}`,
-        })),
+        options: sessionOptions(years),
       },
       {
         type: "select",
@@ -202,11 +201,13 @@ export default function HomeworkPage() {
               },
               {
                 label: "Edit",
+                permission: PERMISSIONS.homework.update,
                 icon: <Pencil size={14} />,
                 onClick: () => goToEdit(row.original),
               },
               {
                 label: "Delete",
+                permission: PERMISSIONS.homework.delete,
                 icon: <Trash2 size={14} />,
                 variant: "destructive",
                 confirm: {
@@ -227,6 +228,7 @@ export default function HomeworkPage() {
     actions: [
       {
         label: HOMEWORK_PAGE.addButton,
+        permission: PERMISSIONS.homework.create,
         icon: <Plus size={14} />,
         onClick: goToNew,
       },
@@ -321,7 +323,7 @@ export default function HomeworkPage() {
                 >
                   Cancel
                 </Button>
-                <Button loading={isSaving} onClick={saveSubmissions}>
+                <Button permission={PERMISSIONS.homework.update} loading={isSaving} onClick={saveSubmissions}>
                   {HOMEWORK_PAGE.submissions.save}
                 </Button>
               </Div>

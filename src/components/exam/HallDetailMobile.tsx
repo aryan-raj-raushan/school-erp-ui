@@ -19,6 +19,7 @@ import {
 import { GridPreview } from "@/components/exam/GridPreview";
 import { HALL_DETAILS_PAGE } from "@/constants/exam.constants";
 import type { HallDetailFormInput, HallDetailFormValues } from "@/hooks/exam/useExamHall";
+import { PERMISSIONS } from "@/constants/permissions.registry";
 
 interface HallDetailLike {
   room_name: string;
@@ -146,7 +147,7 @@ export function HallDetailMobileView({
           <GridPreview rows={Number(detail.grid_rows)} cols={Number(detail.grid_cols)} />
         )}
       </section>
-      <StickyActionBar>
+      <StickyActionBar permission={PERMISSIONS.exams.update}>
         <Button type="button" size="lg" className="flex-1" onClick={onEdit}>
           <DoorOpen size={16} /> Edit room
         </Button>

@@ -3,6 +3,9 @@
 import { useState, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
 import { TimetableService, type EmployeeTimetableEntry, type DayOfWeek } from '@/services/timetable.service';
+import { useAuthStore } from '@/store/auth.store';
+import { PERMISSIONS } from '@/constants/permissions.registry';
+import { usePermissions } from './usePermissions';
 import { DAYS_OF_WEEK, DAY_LABELS } from '@/constants';
 
 export interface StaffOption { id: string; name: string; }
@@ -14,13 +17,23 @@ export function useEmployeeTimetable() {
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingStaff, setIsLoadingStaff] = useState(false);
 
+  const user = useAuthStore((s) => s.user);
+  const { can } = usePermissions();
+  const canPickStaff = can(PERMISSIONS.staff.view);
+
   const loadStaff = useCallback(async () => {
+    if (!canPickStaff) {
+      if (!user) return;
+      setStaff([{ id: user.id, name: [user.first_name, user.last_name].filter(Boolean).join(' ') }]);
+      setTeacherId(user.id);
+      return;
+    }
     setIsLoadingStaff(true);
     try {
-      const staffRes = await import('@/services/staff.service').then((m) => m.StaffService.listAll());
+      const staffRes = await import('@/services/staff.service').then((m) => m.StaffService.listOptions());
       setStaff(staffRes.map((s: any) => ({ id: s.id, name: `${s.first_name} ${s.last_name}` })));
     } catch { /* ignore */ } finally { setIsLoadingStaff(false); }
-  }, []);
+  }, [canPickStaff, user]);
 
   useEffect(() => { loadStaff(); }, [loadStaff]);
 
@@ -45,7 +58,7 @@ export function useEmployeeTimetable() {
   const periods = maxPeriod > 0 ? Array.from({ length: maxPeriod }, (_, i) => i + 1) : [];
 
   return {
-    teacherId, setTeacherId,
+    teacherId, setTeacherId, canPickStaff,
     staff, isLoadingStaff,
     entries, isLoading,
     days: DAYS_OF_WEEK,

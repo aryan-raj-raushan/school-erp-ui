@@ -12,6 +12,12 @@ export interface StaffFilters {
   [key: string]: unknown;
 }
 
+/** What pickers need to list staff, readable without the staff list permission. */
+export type StaffOption = Pick<
+  Staff,
+  'id' | 'first_name' | 'last_name' | 'employee_code' | 'joining_date' | 'profile_image' | 'role' | 'is_active'
+>;
+
 export interface StaffProfileDetails {
   state?: string;
   pincode?: string;
@@ -120,6 +126,16 @@ export const StaffService = {
 
   async listAll(filters: Omit<StaffFilters, 'page' | 'limit'> = {}): Promise<Staff[]> {
     return fetchAllPages<Staff>(ENDPOINTS.staff.list, toStaffParams(filters));
+  },
+
+  async listOptions(): Promise<StaffOption[]> {
+    const res = await apiGateway.get<StaffOption[]>(ENDPOINTS.staff.options);
+    return res.data;
+  },
+
+  async listActiveTeachers(): Promise<StaffOption[]> {
+    const staff = await StaffService.listOptions();
+    return staff.filter((s) => s.is_active && (s.role === 'TEACHER' || s.role === 'CLASS_TEACHER'));
   },
 
   async getById(id: string): Promise<Staff> {

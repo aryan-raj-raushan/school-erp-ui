@@ -23,6 +23,7 @@ import { PARENT_RELATION_OPTIONS } from "@/constants/students.constants";
 import { ParentsMobileList } from "@/components/parent/ParentsMobileList";
 import { useIsMobileReady } from "@/hooks/useIsMobileReady";
 import { WhatsAppButton } from "@/components/shared/WhatsAppButton";
+import { PERMISSIONS } from "@/constants/permissions.registry";
 
 const RELATION_LABEL: Record<string, string> = {
   FATHER: "Father",
@@ -198,6 +199,7 @@ export default function ParentsPage() {
             actions={[
               {
                 label: "Delete",
+                permission: PERMISSIONS.parents.update,
                 icon: <Trash2 size={14} />,
                 variant: "destructive",
                 confirm: {

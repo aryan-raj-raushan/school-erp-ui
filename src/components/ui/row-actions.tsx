@@ -11,6 +11,8 @@ import {
   DropdownMenuItem,
 } from "./dropdown-menu";
 import { useIsMobileSync } from "@/hooks/useIsMobileSync";
+import { usePermissions } from "@/hooks/usePermissions";
+import type { RequiredPermission } from "@/constants/permissions.registry";
 import { ActionSheet, type SheetAction } from "./action-sheet";
 import { ConfirmDialog } from "./confirm-dialog";
 
@@ -22,6 +24,8 @@ export interface RowAction {
   disabled?: boolean;
   /** Skip rendering this action — lets conditional actions stay declarative. */
   hidden?: boolean;
+  /** Hidden from users who hold none of these permissions. */
+  permission?: RequiredPermission;
   /**
    * Require confirmation (via a responsive modal) before firing `onClick`.
    * Pass `true` for sensible defaults, or an object to customize the copy.
@@ -73,9 +77,10 @@ function resolveConfirmCopy(action: RowAction) {
  */
 export function RowActions({ actions, onView, viewLabel = "View" }: RowActionsProps) {
   const isMobile = useIsMobileSync();
+  const { can } = usePermissions();
   const [sheetOpen, setSheetOpen] = React.useState(false);
   const [pendingAction, setPendingAction] = React.useState<RowAction | null>(null);
-  const visibleActions = actions.filter((action) => !action.hidden);
+  const visibleActions = actions.filter((action) => !action.hidden && can(action.permission));
 
   function handleSelect(action: RowAction) {
     if (needsConfirm(action)) {

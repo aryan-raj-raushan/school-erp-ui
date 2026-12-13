@@ -27,6 +27,7 @@ import {
   STUDENT_ROUTES,
 } from "@/constants/students.constants";
 import type { StudentFilters, StudentListItem } from "@/types/students.types";
+import { PERMISSIONS } from "@/constants/permissions.registry";
 
 function fullName(student: StudentListItem) {
   return `${student.first_name} ${student.last_name ?? ""}`.trim();
@@ -82,6 +83,7 @@ export function StudentMobileList() {
         onLoadMore={list.loadMore}
         fab={{
           label: STUDENT_PAGE.buttons.addStudent,
+          permission: PERMISSIONS.students.create,
           onClick: () => router.push(STUDENT_ROUTES.createNew),
         }}
       >
@@ -130,6 +132,7 @@ export function StudentMobileList() {
                 },
                 {
                   label: "Edit",
+                  permission: PERMISSIONS.students.update,
                   icon: <Pencil size={18} />,
                   onClick: () =>
                     router.push(STUDENT_ROUTES.edit(actionTarget.id)),
@@ -152,6 +155,7 @@ export function StudentMobileList() {
                 },
                 {
                   label: actionTarget.is_enabled ? "Disable" : "Enable",
+                  permission: PERMISSIONS.students.update,
                   icon: actionTarget.is_enabled ? (
                     <ToggleRight size={18} />
                   ) : (
@@ -161,6 +165,7 @@ export function StudentMobileList() {
                 },
                 {
                   label: "Delete",
+                  permission: PERMISSIONS.students.delete,
                   icon: <Trash2 size={18} />,
                   destructive: true,
                   confirm: {

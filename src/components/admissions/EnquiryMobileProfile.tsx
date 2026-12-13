@@ -31,6 +31,7 @@ import type {
   EnquiryAction,
   EnquiryHistory,
 } from "@/types/admissions.types";
+import { PERMISSIONS } from "@/constants/permissions.registry";
 
 export interface EnquiryMobileProfileProps {
   enquiry: AdmissionEnquiry;
@@ -117,21 +118,21 @@ export function EnquiryMobileProfile({
           actions={[
             { label: "Call", icon: <Phone size={18} />, href: `tel:${phone}` },
             { label: "Message", icon: <MessageSquare size={18} />, href: `sms:${phone}` },
-            { label: "Edit", icon: <Pencil size={18} />, onClick: onEdit },
+            { label: "Edit", icon: <Pencil size={18} />, permission: PERMISSIONS.admissions.update, onClick: onEdit },
           ]}
         />
 
         {canAct && (
           <section className="grid grid-cols-3 gap-2">
-            <Button variant="outline" className="h-12 flex-col gap-0.5 text-xs" onClick={() => onAction("NEXT_FOLLOW_UP_UPDATE")}>
+            <Button permission={PERMISSIONS.admissions.create} variant="outline" className="h-12 flex-col gap-0.5 text-xs" onClick={() => onAction("NEXT_FOLLOW_UP_UPDATE")}>
               <RefreshCw size={16} />
               Follow-up
             </Button>
-            <Button className="h-12 flex-col gap-0.5 text-xs" onClick={() => onAction("ADMISSION_CONFIRMED")}>
+            <Button permission={PERMISSIONS.admissions.create} className="h-12 flex-col gap-0.5 text-xs" onClick={() => onAction("ADMISSION_CONFIRMED")}>
               <CheckCircle2 size={16} />
               Confirm
             </Button>
-            <Button variant="destructive" className="h-12 flex-col gap-0.5 text-xs" onClick={() => onAction("ENQUIRY_REJECTED")}>
+            <Button permission={PERMISSIONS.admissions.create} variant="destructive" className="h-12 flex-col gap-0.5 text-xs" onClick={() => onAction("ENQUIRY_REJECTED")}>
               <XCircle size={16} />
               Reject
             </Button>
@@ -192,7 +193,7 @@ export function EnquiryMobileProfile({
             )}
             <HistoryTimeline history={history} />
             {!isTerminal && (
-              <Button variant="outline" size="lg" onClick={onAddEntry}>
+              <Button permission={PERMISSIONS.admissions.create} variant="outline" size="lg" onClick={onAddEntry}>
                 <Plus size={18} /> Add entry
               </Button>
             )}

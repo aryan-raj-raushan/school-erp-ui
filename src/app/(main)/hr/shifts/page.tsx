@@ -27,6 +27,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { ShiftsMobile } from '@/components/hr/ShiftsMobile';
 import type { CreateStaffShiftPayload, ShiftType } from '@/types/staff-shifts.types';
 import { confirmDelete } from '@/components/ui/confirm-dialog';
+import { PERMISSIONS } from '@/constants/permissions.registry';
 
 const EMPTY_FORM: CreateStaffShiftPayload = {
   staff_id: '',
@@ -111,14 +112,14 @@ export default function StaffShiftsPage() {
       <PageHeader
         title={STAFF_SHIFTS_PAGE.title}
         subtitle={STAFF_SHIFTS_PAGE.subtitle}
-        actions={<Button onClick={handleOpenCreate}>{STAFF_SHIFTS_PAGE.addButton}</Button>}
+        actions={<Button permission={PERMISSIONS.staffShifts.create} onClick={handleOpenCreate}>{STAFF_SHIFTS_PAGE.addButton}</Button>}
       />
 
       {shifts.length === 0 ? (
         <EmptyState
           title="No shifts assigned"
           description="Assign shifts to staff members to enable automatic late/absent detection"
-          action={{ label: STAFF_SHIFTS_PAGE.addButton, onClick: handleOpenCreate }}
+          action={{ label: STAFF_SHIFTS_PAGE.addButton, permission: PERMISSIONS.staffShifts.create, onClick: handleOpenCreate }}
         />
       ) : (
         <Div type="col" gap="md">
@@ -140,8 +141,8 @@ export default function StaffShiftsPage() {
                 <P size="xs">{shift.effective_from} → {shift.effective_to}</P>
               </Div>
               <Div type="row" gap="xs">
-                <Button size="xs" variant="outline" onClick={() => handleOpenEdit(shift)}>Edit</Button>
-                <Button size="xs" variant="destructive" onClick={() => void confirmDelete('this shift', () => remove(shift.id))}>Delete</Button>
+                <Button permission={PERMISSIONS.staffShifts.update} size="xs" variant="outline" onClick={() => handleOpenEdit(shift)}>Edit</Button>
+                <Button permission={PERMISSIONS.staffShifts.delete} size="xs" variant="destructive" onClick={() => void confirmDelete('this shift', () => remove(shift.id))}>Delete</Button>
               </Div>
             </Div>
           ))}

@@ -5,9 +5,9 @@ import { toast } from 'sonner';
 import { ClassSubjectTeacherService } from '@/services/class-subject-teacher.service';
 import { ClassesService } from '@/services/classes.service';
 import { SubjectsService, type Subject } from '@/services/subjects.service';
-import { StaffService } from '@/services/staff.service';
+import { StaffService, type StaffOption } from '@/services/staff.service';
 import { useAcademicYears } from './useAcademicYears';
-import type { Class, Staff } from '@/types';
+import type { Class } from '@/types';
 import { errorMessage } from '@/lib/api-error';
 
 export function useClassSubjectTeacherMap() {
@@ -17,7 +17,7 @@ export function useClassSubjectTeacherMap() {
   const [classId, setClassId] = useState('');
   const [classes, setClasses] = useState<Class[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
-  const [teachers, setTeachers] = useState<Staff[]>([]);
+  const [teachers, setTeachers] = useState<StaffOption[]>([]);
   const [teacherBySubject, setTeacherBySubject] = useState<Record<string, string>>({});
   const [isLoadingData, setIsLoadingData] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -28,18 +28,14 @@ export function useClassSubjectTeacherMap() {
 
   const loadStaticData = useCallback(async () => {
     try {
-      const [clsRes, subRes, teacherRes, classTeacherRes] = await Promise.all([
+      const [clsRes, subRes, teacherRes] = await Promise.all([
         ClassesService.list({ limit: 100 }),
         SubjectsService.listAll(),
-        StaffService.listAll({ role: 'TEACHER', status: 'ACTIVE' }),
-        StaffService.listAll({ role: 'CLASS_TEACHER', status: 'ACTIVE' }),
+        StaffService.listActiveTeachers(),
       ]);
       setClasses(clsRes.items);
       setSubjects(subRes);
-      const merged = [...teacherRes, ...classTeacherRes];
-      const uniqueById = Array.from(new Map(merged.map((t) => [t.id, t])).values());
-      uniqueById.sort((a, b) => a.first_name.localeCompare(b.first_name));
-      setTeachers(uniqueById);
+      setTeachers(teacherRes);
     } catch (err) {
       toast.error(errorMessage(err, 'Failed to load form data'));
     }

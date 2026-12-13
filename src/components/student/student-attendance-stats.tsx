@@ -3,6 +3,7 @@
 import { Check, X, Save } from "lucide-react";
 import { Div, MiniStat, Button, P } from "@/components/ui";
 import { STUDENT_ATTENDANCE_PAGE } from "@/constants";
+import { PERMISSIONS } from "@/constants/permissions.registry";
 
 export interface StudentAttendanceStatsProps {
   total: number;
@@ -64,6 +65,7 @@ export function StudentAttendanceStats({
       {/* Mobile: icon-only actions */}
       <Div type="row" align="center" gap="xs" className="shrink-0 sm:hidden">
         <Button
+          permission={PERMISSIONS.attendance.create}
           size="icon-xs"
           variant="outline"
           onClick={onMarkAllPresent}
@@ -74,6 +76,7 @@ export function StudentAttendanceStats({
           P
         </Button>
         <Button
+          permission={PERMISSIONS.attendance.create}
           size="icon-xs"
           variant="outline"
           onClick={onMarkAllAbsent}
@@ -84,6 +87,7 @@ export function StudentAttendanceStats({
           A
         </Button>
         <Button
+          permission={PERMISSIONS.attendance.create}
           size="icon-xs"
           variant="success"
           loading={isSaving}
@@ -97,13 +101,13 @@ export function StudentAttendanceStats({
 
       {/* sm+: full text actions */}
       <div className="hidden sm:flex sm:items-center sm:gap-2 sm:shrink-0">
-        <Button size="sm" variant="outline" onClick={onMarkAllPresent}>
+        <Button permission={PERMISSIONS.attendance.create} size="sm" variant="outline" onClick={onMarkAllPresent}>
           {STUDENT_ATTENDANCE_PAGE.markAllPresent}
         </Button>
-        <Button size="sm" variant="outline" onClick={onMarkAllAbsent}>
+        <Button permission={PERMISSIONS.attendance.create} size="sm" variant="outline" onClick={onMarkAllAbsent}>
           {STUDENT_ATTENDANCE_PAGE.markAllAbsent}
         </Button>
-        <Button size="sm" variant="success" loading={isSaving} onClick={onSaveAttendance}>
+        <Button permission={PERMISSIONS.attendance.create} size="sm" variant="success" loading={isSaving} onClick={onSaveAttendance}>
           {STUDENT_ATTENDANCE_PAGE.save}
         </Button>
       </div>

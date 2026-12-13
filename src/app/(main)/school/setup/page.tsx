@@ -3,15 +3,19 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { LinkList, PageCol, PageHeader } from "@/components/ui";
+import { useClassRestricted } from "@/hooks/useClassRestricted";
 import { usePermissions } from "@/hooks/usePermissions";
 import { SCHOOL_SETUP_GROUPS } from "@/constants/school-setup.constants";
 
 export default function SchoolSetupPage() {
   const { hasAnyPermission } = usePermissions();
+  const isClassRestricted = useClassRestricted();
 
   const groups = SCHOOL_SETUP_GROUPS.map((group) => ({
     ...group,
-    items: group.items.filter((item) => hasAnyPermission(...item.permissions)),
+    items: group.items.filter(
+      (item) => !(item.schoolWide && isClassRestricted) && hasAnyPermission(...item.permissions),
+    ),
   })).filter((group) => group.items.length > 0);
 
   return (

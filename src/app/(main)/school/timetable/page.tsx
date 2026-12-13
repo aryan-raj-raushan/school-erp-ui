@@ -31,6 +31,8 @@ import {
 } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { TimetableMobileView } from "@/components/timetable/TimetableMobileView";
+import { PERMISSIONS } from "@/constants/permissions.registry";
+import { sessionOptions } from "@/lib/session-options";
 
 function ViewTimetableContent({ id }: { id: string }) {
 
@@ -76,12 +78,13 @@ function ViewTimetableContent({ id }: { id: string }) {
               <Download className="w-4 h-4 mr-1" />
               {!isMobile && <Span>Downlaod</Span>}
             </Button>
-            <Button onClick={goToEdit}>
+            <Button permission={PERMISSIONS.timetable.update} onClick={goToEdit}>
               <Pencil className="w-4 h-4 mr-1" />
                {!isMobile && <Span>Edit</Span>}
             </Button>
             {!isMobile && <Button
               variant={timetable.is_complete ? "outline" : "success"}
+              permission={PERMISSIONS.timetable.update}
               onClick={togglePublish}
             >
               {timetable.is_complete ? (
@@ -112,6 +115,7 @@ function ViewTimetableContent({ id }: { id: string }) {
 
         {isMobile && <Button
               variant={timetable.is_complete ? "outline" : "success"}
+              permission={PERMISSIONS.timetable.update}
               onClick={togglePublish}
             >
               {timetable.is_complete ? (
@@ -247,10 +251,7 @@ function TimetablePageContent() {
         key: "academic_year_id",
         label: "Academic Year",
         placeholder: "All Years",
-        options: years.map((y) => ({
-          value: y.id,
-          label: `${y.name}${y.is_current ? " (Current)" : ""}`,
-        })),
+        options: sessionOptions(years),
       },
       {
         type: "select",
@@ -311,11 +312,13 @@ function TimetablePageContent() {
             actions={[
               {
                 label: "Edit",
+                permission: PERMISSIONS.timetable.update,
                 icon: <Pencil size={14} />,
                 onClick: () => goToEdit(row.original.id),
               },
               {
                 label: row.original.is_complete ? "Move to Draft" : "Publish",
+                permission: PERMISSIONS.timetable.update,
                 icon: row.original.is_complete ? (
                   <Undo2 size={14} />
                 ) : (
@@ -325,6 +328,7 @@ function TimetablePageContent() {
               },
               {
                 label: "Delete",
+                permission: PERMISSIONS.timetable.delete,
                 icon: <Trash2 size={14} />,
                 variant: "destructive",
                 confirm: {
@@ -349,6 +353,7 @@ function TimetablePageContent() {
     actions: [
       {
         label: SCHOOL_TIMETABLE_PAGE.addButton,
+        permission: PERMISSIONS.timetable.create,
         icon: <Plus size={14} />,
         onClick: goToNew,
       },

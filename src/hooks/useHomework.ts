@@ -38,7 +38,7 @@ export function useHomework() {
   const loadInitialData = useCallback(async () => {
     try {
       const [clsRes, subRes] = await Promise.all([
-        ClassesService.list({ limit: 100 }),
+        ClassesService.list({ access: 'teaching', limit: 100 }),
         SubjectsService.listAll(),
       ]);
       setClasses(clsRes.items);
@@ -92,7 +92,7 @@ export function useHomework() {
     try {
       const [subs, studs] = await Promise.all([
         HomeworkService.getSubmissions(hw.id),
-        StudentsService.list({ class_id: hw.class_id ?? undefined, limit: 100 }),
+        StudentsService.list({ class_id: hw.class_id ?? undefined, access: 'teaching', limit: 100 }),
       ]);
       setSubmissions(subs);
       setStudents(studs.items);

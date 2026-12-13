@@ -14,6 +14,11 @@ export interface ClassSubjectTeacherMapping {
   created_at: string;
 }
 
+export interface ClassSubject {
+  id: string;
+  name: string;
+}
+
 export interface ClassSubjectTeacherFilters {
   academic_year_id: string;
   class_id: string;
@@ -36,6 +41,12 @@ export const ClassSubjectTeacherService = {
       ENDPOINTS.classSubjectTeachers.list,
       { params: filters },
     );
+    return res.data;
+  },
+
+  /** Subjects to choose from for a class; a teacher only gets the ones they teach there. */
+  async listSubjects(filters: ClassSubjectTeacherFilters): Promise<ClassSubject[]> {
+    const res = await apiGateway.get<ClassSubject[]>(ENDPOINTS.classSubjectTeachers.subjects, { params: filters });
     return res.data;
   },
 

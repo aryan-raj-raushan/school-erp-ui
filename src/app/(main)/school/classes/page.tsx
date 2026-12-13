@@ -11,6 +11,7 @@ import {
 } from '@/components/ui';
 import { Trash2, Pencil } from 'lucide-react';
 import { confirmDelete } from '@/components/ui/confirm-dialog';
+import { PERMISSIONS } from '@/constants/permissions.registry';
 
 export default function ClassesPage() {
   const { years } = useAcademicYears();
@@ -25,7 +26,7 @@ export default function ClassesPage() {
       <PageHeader
         title={CLASSES_PAGE.title}
         illustration="/illustrations/graduation.svg"
-        actions={<Button onClick={navigateToNew}>{CLASSES_PAGE.addClassButton}</Button>}
+        actions={<Button permission={PERMISSIONS.classes.create} onClick={navigateToNew}>{CLASSES_PAGE.addClassButton}</Button>}
       />
 
       <Table>
@@ -65,10 +66,10 @@ export default function ClassesPage() {
                     </TableCell>
                     <TableCell>
                       <Div type="row" gap="xs">
-                        <Button size="sm" variant="ghost" onClick={() => navigateToEdit(cls.id)}>
+                        <Button permission={PERMISSIONS.classes.update} size="sm" variant="ghost" onClick={() => navigateToEdit(cls.id)}>
                           <Icon icon={Pencil} type="sm" />
                         </Button>
-                        <Button size="sm" variant="ghost" onClick={() => void confirmDelete(`class ${cls.name}`, () => removeClass(cls.id), 'The class and its sections will be removed.')}>
+                        <Button permission={PERMISSIONS.classes.delete} size="sm" variant="ghost" onClick={() => void confirmDelete(`class ${cls.name}`, () => removeClass(cls.id), 'The class and its sections will be removed.')}>
                           <Icon icon={Trash2} type="sm-danger" />
                         </Button>
                       </Div>

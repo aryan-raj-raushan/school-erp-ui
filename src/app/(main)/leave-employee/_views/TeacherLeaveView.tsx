@@ -31,6 +31,7 @@ import {
 import { Plus } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { LeaveRequestSheet } from "@/components/leave/LeaveSheets";
+import { SessionPicker } from "@/components/shared/SessionPicker";
 
 type Tab = "requests" | "balance";
 
@@ -118,17 +119,19 @@ export default function TeacherLeaveView() {
       </Div>
 
       {/* AY filter for balance tab */}
-      <Div variant="card" padding="p-4">
-        <Div type="row" gap="md" align="center">
-          <FilterLabel noWrap>Academic Year (for balance)</FilterLabel>
-          <ResponsiveSelect
-            value={selectedAcademicYearId}
-            onChange={(e) => setSelectedAcademicYearId(e.target.value)}
-            customPlaceholder="Select year"
-            options={years.map((y) => ({ value: y.id, label: `${y.name}${y.is_current ? " (Current)" : ""}` }))}
-          />
+      <SessionPicker years={years} value={selectedAcademicYearId} onChange={setSelectedAcademicYearId}>
+        <Div variant="card" padding="p-4">
+          <Div type="row" gap="md" align="center">
+            <FilterLabel noWrap>Academic Year (for balance)</FilterLabel>
+            <ResponsiveSelect
+              value={selectedAcademicYearId}
+              onChange={(e) => setSelectedAcademicYearId(e.target.value)}
+              customPlaceholder="Select year"
+              options={years.map((y) => ({ value: y.id, label: `${y.name}${y.is_current ? " (Current)" : ""}` }))}
+            />
+          </Div>
         </Div>
-      </Div>
+      </SessionPicker>
 
       {/* Tabs */}
       {isMobile ? (

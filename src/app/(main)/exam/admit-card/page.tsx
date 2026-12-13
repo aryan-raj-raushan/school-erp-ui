@@ -23,6 +23,7 @@ import { AdmitCardBulkActions } from "@/components/exam/AdmitCardBulkActions";
 import { formatClock } from "@/components/exam/AdmitCardDocument";
 import { formatDate } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { SessionPicker } from "@/components/shared/SessionPicker";
 
 // ── Admit Card Preview ────────────────────────────────────────────────────────
 
@@ -234,21 +235,23 @@ function AdmitCardContent() {
 
             {isMobile ? (
               <Div type="col" gap="sm">
-                <MobileSelectField
-                  label={ADMIT_CARD_PAGE.labels.academicYear}
-                  required
-                  placeholder="Select year"
-                  value={selectedAcademicYearId}
-                  onChange={(value) => {
-                    setSelectedAcademicYearId(value);
-                    setExamId("");
-                    setStudentId("");
-                  }}
-                  options={years.map((y) => ({
-                    value: y.id,
-                    label: `${y.name}${y.is_current ? " (Current)" : ""}`,
-                  }))}
-                />
+                <SessionPicker years={years} value={selectedAcademicYearId} onChange={setSelectedAcademicYearId}>
+                  <MobileSelectField
+                    label={ADMIT_CARD_PAGE.labels.academicYear}
+                    required
+                    placeholder="Select year"
+                    value={selectedAcademicYearId}
+                    onChange={(value) => {
+                      setSelectedAcademicYearId(value);
+                      setExamId("");
+                      setStudentId("");
+                    }}
+                    options={years.map((y) => ({
+                      value: y.id,
+                      label: `${y.name}${y.is_current ? " (Current)" : ""}`,
+                    }))}
+                  />
+                </SessionPicker>
                 <MobileSelectField
                   label={ADMIT_CARD_PAGE.labels.exam}
                   required
@@ -302,26 +305,28 @@ function AdmitCardContent() {
               </Div>
             ) : (
               <>
-            <Div type="col" gap="xs">
-              <P color="muted" className="text-xs font-medium">
-                {ADMIT_CARD_PAGE.labels.academicYear} *
-              </P>
-              <Select
-                value={selectedAcademicYearId}
-                onChange={(e) => {
-                  setSelectedAcademicYearId(e.target.value);
-                  setExamId("");
-                  setStudentId("");
-                }}
-              >
-                <option value="">Select year</option>
-                {years.map((y) => (
-                  <option key={y.id} value={y.id}>
-                    {y.name}{y.is_current ? " (Current)" : ""}
-                  </option>
-                ))}
-              </Select>
-            </Div>
+            <SessionPicker years={years} value={selectedAcademicYearId} onChange={setSelectedAcademicYearId}>
+              <Div type="col" gap="xs">
+                <P color="muted" className="text-xs font-medium">
+                  {ADMIT_CARD_PAGE.labels.academicYear} *
+                </P>
+                <Select
+                  value={selectedAcademicYearId}
+                  onChange={(e) => {
+                    setSelectedAcademicYearId(e.target.value);
+                    setExamId("");
+                    setStudentId("");
+                  }}
+                >
+                  <option value="">Select year</option>
+                  {years.map((y) => (
+                    <option key={y.id} value={y.id}>
+                      {y.name}{y.is_current ? " (Current)" : ""}
+                    </option>
+                  ))}
+                </Select>
+              </Div>
+            </SessionPicker>
 
             <Div type="col" gap="xs">
               <P color="muted" className="text-xs font-medium">

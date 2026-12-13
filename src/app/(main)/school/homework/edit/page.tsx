@@ -109,7 +109,7 @@ function EditHomeworkPageInner() {
             <FormField label={HOMEWORK_PAGE.form.subject} error={errors.subject_id?.message}>
               <ResponsiveSelect
                 {...register('subject_id')}
-                defaultValue=""
+                value={watch('subject_id') ?? ''}
                 disabled={!watch('class_id') || isLoadingSubjects}
                 customPlaceholder={
                   !watch('class_id')

@@ -24,6 +24,7 @@ import {
 } from "@/constants/emp-leave.constants";
 import type { LeaveTypeFormValues } from "@/lib/validations/leave.validation";
 import type { LeaveType } from "@/types/leave.types";
+import { PERMISSIONS } from "@/constants/permissions.registry";
 
 const VALIDITY_CHOICES = LEAVE_VALIDITY_OPTIONS.filter((o) => o.value !== "");
 const PAY_TYPE_CHOICES = LEAVE_PAY_TYPE_OPTIONS.filter((o) => o.value !== "");
@@ -124,7 +125,7 @@ export function LeaveTypeMobileView({
           <DetailField label="Status" value={leaveType.is_enabled ? "Enabled" : "Disabled"} />
         </DetailGrid>
       </section>
-      <StickyActionBar>
+      <StickyActionBar permission={PERMISSIONS.leave.approve}>
         <Button type="button" size="lg" className="flex-1" onClick={onEdit}>
           <Pencil size={16} /> Edit leave type
         </Button>

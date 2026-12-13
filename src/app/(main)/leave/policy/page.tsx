@@ -17,6 +17,7 @@ import {
   ResponsiveSelect,
 } from '@/components/ui';
 import type { CreateLeavePolicyPayload } from '@/services/leave.service';
+import { PERMISSIONS } from '@/constants/permissions.registry';
 
 const EMPTY_FORM: CreateLeavePolicyPayload = {
   name: '',
@@ -83,14 +84,14 @@ export default function LeavePolicyPage() {
       <PageHeader
         title="Leave Policies"
         subtitle="Configure leave types and annual allocations for staff"
-        actions={<Button onClick={handleOpenCreate}>New Policy</Button>}
+        actions={<Button permission={PERMISSIONS.leave.approve} onClick={handleOpenCreate}>New Policy</Button>}
       />
 
       {policies.length === 0 ? (
         <EmptyState
           title="No leave policies"
           description="Create a leave policy with leave types and allocate to staff"
-          action={{ label: 'New Policy', onClick: handleOpenCreate }}
+          action={{ label: 'New Policy', permission: PERMISSIONS.leave.approve, onClick: handleOpenCreate }}
         />
       ) : (
         <Div type="col" gap="md">
@@ -101,7 +102,7 @@ export default function LeavePolicyPage() {
                   <P color="default" weight="medium">{policy.name}</P>
                   {policy.description && <P size="xs">{policy.description}</P>}
                 </Div>
-                <Button size="xs" variant="outline" onClick={() => handleOpenEdit(policy)}>Edit</Button>
+                <Button permission={PERMISSIONS.leave.approve} size="xs" variant="outline" onClick={() => handleOpenEdit(policy)}>Edit</Button>
               </Div>
               {policy.leave_types && policy.leave_types.length > 0 && (
                 <Div type="row" gap="xs" wrap>

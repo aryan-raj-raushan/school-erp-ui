@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import {
   Pencil,
   Plus,
@@ -50,11 +50,12 @@ import { ACTION_ICON } from "@/components/admissions/enquiry-action-icons";
 import { EnquiryMobileForm } from "@/components/admissions/EnquiryMobileForm";
 import { EnquiryMobileProfile } from "@/components/admissions/EnquiryMobileProfile";
 import { EnquiryHistorySheet } from "@/components/admissions/EnquiryHistorySheet";
+import { PERMISSIONS } from "@/constants/permissions.registry";
+import { useStartInEdit } from "@/hooks/useStartInEdit";
 
 export function AdmissionEnquiryDetail({ id }: { id: string }) {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const startEditing = searchParams.get("edit") === "true";
+  const startEditing = useStartInEdit(PERMISSIONS.admissions.update);
 
   const isNew = id === "create-new";
 
@@ -289,6 +290,7 @@ export function AdmissionEnquiryDetail({ id }: { id: string }) {
   const pageHeaderActions: PageHeaderAction[] = [
     {
       label: "Update Follow Up",
+      permission: PERMISSIONS.admissions.create,
       icon: <RefreshCw size={14} />,
       variant: "outline",
       hidden: !isViewMode || !showActionButtons,
@@ -296,12 +298,14 @@ export function AdmissionEnquiryDetail({ id }: { id: string }) {
     },
     {
       label: "Confirm Admission",
+      permission: PERMISSIONS.admissions.create,
       icon: <CheckCircle2 size={14} />,
       hidden: !isViewMode || !showActionButtons,
       onClick: () => openHistoryModalWithAction("ADMISSION_CONFIRMED"),
     },
     {
       label: "Reject",
+      permission: PERMISSIONS.admissions.create,
       icon: <XCircle size={14} />,
       variant: "destructive",
       hidden: !isViewMode || !showActionButtons,
@@ -309,6 +313,7 @@ export function AdmissionEnquiryDetail({ id }: { id: string }) {
     },
     {
       label: "Edit",
+      permission: PERMISSIONS.admissions.update,
       icon: <Pencil size={14} />,
       hidden: !isViewMode,
       onClick: () => setIsEditing(true),
@@ -809,7 +814,7 @@ export function AdmissionEnquiryDetail({ id }: { id: string }) {
               )}
             </Div>
             {canAddHistory && (
-              <Button size="sm" onClick={() => handleAddEntryClick()}>
+              <Button permission={PERMISSIONS.admissions.create} size="sm" onClick={() => handleAddEntryClick()}>
                 <Plus size={14} /> Add Entry
               </Button>
             )}

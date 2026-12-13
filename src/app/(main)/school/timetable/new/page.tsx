@@ -15,6 +15,7 @@ import {
   TableBody, TableRow, TableCell,
   ResponsiveSelect,
 } from '@/components/ui';
+import { SessionPicker } from '@/components/shared/SessionPicker';
 
 const TAB_OPTIONS = [
   { value: 'auto', label: SCHOOL_TIMETABLE_PAGE.autoGenerate.tabLabel },
@@ -68,13 +69,15 @@ function AutoGenerateForm() {
           <FormField label={SCHOOL_TIMETABLE_PAGE.form.name}>
             <Input placeholder={SCHOOL_TIMETABLE_PAGE.placeholders.name} value={name} onChange={(e) => setName(e.target.value)} />
           </FormField>
-          <FormField label={SCHOOL_TIMETABLE_PAGE.form.academicYear}>
-            <ResponsiveSelect
-              value={academicYearId}
-              onChange={(e) => setAcademicYearId(e.target.value)}
-              options={years.map((y) => ({ value: y.id, label: `${y.name}${y.is_current ? ' (Current)' : ''}` }))}
-            />
-          </FormField>
+          <SessionPicker years={years} value={academicYearId} onChange={setAcademicYearId}>
+            <FormField label={SCHOOL_TIMETABLE_PAGE.form.academicYear}>
+              <ResponsiveSelect
+                value={academicYearId}
+                onChange={(e) => setAcademicYearId(e.target.value)}
+                options={years.map((y) => ({ value: y.id, label: `${y.name}${y.is_current ? ' (Current)' : ''}` }))}
+              />
+            </FormField>
+          </SessionPicker>
           <FormField label={SCHOOL_TIMETABLE_PAGE.form.class}>
             <ResponsiveSelect
               value={classId}
@@ -197,15 +200,17 @@ function ManualForm() {
               options={MAX_PERIODS_OPTIONS.map((n) => ({ value: String(n), label: `${n} Periods` }))}
             />
           </FormField>
-          <FormField label={SCHOOL_TIMETABLE_PAGE.form.academicYear}>
-            <ResponsiveSelect
-              value={academicYearId}
-              onChange={(e) => setAcademicYearId(e.target.value)}
-              defaultValue=""
-              customPlaceholder={SCHOOL_TIMETABLE_PAGE.placeholders.selectAcademicYear}
-              options={years.map((y) => ({ value: y.id, label: `${y.name}${y.is_current ? ' (Current)' : ''}` }))}
-            />
-          </FormField>
+          <SessionPicker years={years} value={academicYearId} onChange={setAcademicYearId}>
+            <FormField label={SCHOOL_TIMETABLE_PAGE.form.academicYear}>
+              <ResponsiveSelect
+                value={academicYearId}
+                onChange={(e) => setAcademicYearId(e.target.value)}
+                defaultValue=""
+                customPlaceholder={SCHOOL_TIMETABLE_PAGE.placeholders.selectAcademicYear}
+                options={years.map((y) => ({ value: y.id, label: `${y.name}${y.is_current ? ' (Current)' : ''}` }))}
+              />
+            </FormField>
+          </SessionPicker>
           <FormField label={SCHOOL_TIMETABLE_PAGE.form.class}>
             <ResponsiveSelect
               value={classId}

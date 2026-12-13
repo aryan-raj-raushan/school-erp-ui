@@ -1,10 +1,10 @@
 "use client";
 
-import { Suspense, useEffect, useState, useMemo } from "react";
+import { Suspense, useState, useMemo } from "react";
 import { Search, Plus, Trash2, ArrowLeft } from "lucide-react";
 import { useLeaveAssigned } from "@/hooks/leave/useLeaveAssigned";
 import { useAcademicYears } from "@/hooks/useAcademicYears";
-import type { Staff } from "@/types";
+import type { StaffOption } from "@/services/staff.service";
 import type { EmployeeLeaveView } from "@/types/leave.types";
 import { PageHeader } from "@/components/ui/page-header";
 import {
@@ -26,10 +26,11 @@ import {
   LEAVE_VALIDITY_LABEL,
   LEAVE_PAY_TYPE_LABEL,
 } from "@/constants/emp-leave.constants";
-import { useStaffsPage } from "@/hooks/useStaffsPage";
+import { useStaffPicker } from "@/hooks/useStaffPicker";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { LeaveAssignSheet } from "@/components/leave/LeaveAssignSheet";
 import { confirmAction } from '@/components/ui/confirm-dialog';
+import { PERMISSIONS } from '@/constants/permissions.registry';
 
 // ─── Assignments DataTable Component ──────────────────────────────────────────
 interface AssignmentsDataTableProps {
@@ -126,6 +127,7 @@ function AssignmentsDataTable({
           <Button
             size="icon-sm"
             variant="destructive"
+            permission={PERMISSIONS.leave.approve}
             onClick={() => void confirmAction({ title: 'Revoke this leave assignment?', description: 'The staff member will lose this leave allocation.', confirmLabel: 'Revoke', destructive: true }).then((ok) => ok && onRevoke(row.original.id))}
             title={LEAVE_ASSIGNED_PAGE.buttons.revoke}
           >
@@ -150,28 +152,11 @@ function AssignmentsDataTable({
 
 // ─── Step 1: Employee picker ──────────────────────────────────────────────────
 interface EmployeePickerProps {
-  onSelect: (employee: Staff) => void;
+  onSelect: (employee: StaffOption) => void;
 }
 
 function EmployeePicker({ onSelect }: EmployeePickerProps) {
-  const [search, setSearch] = useState("");
-
-  const { staffList, isLoading, setFilters } = useStaffsPage({
-    search,
-    limit: 20,
-  });
-
-  useEffect(() => {
-    const t = setTimeout(() => {
-      setFilters((prev: any) => ({
-        ...prev,
-        search: search || undefined,
-        page: 1,
-      }));
-    }, 350);
-
-    return () => clearTimeout(t);
-  }, [search, setFilters]);
+  const { staffList, isLoading, search, setSearch } = useStaffPicker();
 
   return (
     <Div type="col" gap="lg">
@@ -231,9 +216,6 @@ function EmployeePicker({ onSelect }: EmployeePickerProps) {
                   </Div>
                   <Div type="col" gap="xs" className="flex-1 min-w-0">
                     <P className="font-medium truncate">{name}</P>
-                    <P color="muted" className="text-xs truncate">
-                      {staff.email ?? staff.phone_number ?? "—"}
-                    </P>
                     {staff.employee_code && (
                       <P color="muted" className="text-xs truncate">
                         {staff.employee_code}
@@ -252,7 +234,7 @@ function EmployeePicker({ onSelect }: EmployeePickerProps) {
 
 // ─── Step 2: Assignments table for the selected employee ──────────────────────
 interface AssignmentsViewProps {
-  employee: Staff;
+  employee: StaffOption;
   onBack: () => void;
 }
 
@@ -295,7 +277,7 @@ function AssignmentsView({ employee, onBack }: AssignmentsViewProps) {
               <ArrowLeft size={14} />
               {LEAVE_ASSIGNED_PAGE.buttons.back}
             </Button>
-            <Button onClick={openAssignModal}>
+            <Button permission={PERMISSIONS.leave.approve} onClick={openAssignModal}>
               <Plus size={16} />
               {LEAVE_ASSIGNED_PAGE.buttons.assignLeave}
             </Button>
@@ -416,7 +398,7 @@ function AssignmentsView({ employee, onBack }: AssignmentsViewProps) {
 
 // ─── Root page — orchestrates the two steps ───────────────────────────────────
 function LeaveAssignedContent() {
-  const [selectedEmployee, setSelectedEmployee] = useState<Staff | null>(null);
+  const [selectedEmployee, setSelectedEmployee] = useState<StaffOption | null>(null);
 
   if (selectedEmployee) {
     return (

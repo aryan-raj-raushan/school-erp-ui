@@ -11,6 +11,7 @@ export interface ClassTimingsMobileProps {
   classes: ReadonlyArray<Pick<Class, "id" | "name">>;
   timings: ReadonlyArray<Pick<SchoolTiming, "id" | "name">>;
   savingClassId: string | null;
+  readOnly: boolean;
   getOverrideForClass: (classId: string) => string | null | undefined;
   onChange: (classId: string, timingId: string | null) => void;
 }
@@ -20,6 +21,7 @@ export function ClassTimingsMobile({
   classes,
   timings,
   savingClassId,
+  readOnly,
   getOverrideForClass,
   onChange,
 }: ClassTimingsMobileProps) {
@@ -47,7 +49,7 @@ export function ClassTimingsMobile({
             value={getOverrideForClass(cls.id) ?? DEFAULT_TIMING}
             onChange={(value) => onChange(cls.id, value || null)}
             options={options}
-            disabled={savingClassId === cls.id}
+            disabled={readOnly || savingClassId === cls.id}
           />
           {savingClassId === cls.id && (
             <span className="absolute right-12 top-1/2 -translate-y-1/2">

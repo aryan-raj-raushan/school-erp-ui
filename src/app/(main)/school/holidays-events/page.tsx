@@ -33,6 +33,7 @@ import {
 } from "@/components/ui";
 import { CalendarViewModal } from "@/components/holiday-events/CalendarViewModal";
 import { confirmDelete } from '@/components/ui/confirm-dialog';
+import { PERMISSIONS } from '@/constants/permissions.registry';
 
 const TYPE_TABS = [
   { value: "", label: "All" },
@@ -112,7 +113,7 @@ function SchoolEventsDesktop() {
               <CalendarDays size={16} />
               Calendar view
             </Button>
-            <Button onClick={() => router.push("/school/holidays-events/create-new")}>
+            <Button permission={PERMISSIONS.events.create} onClick={() => router.push("/school/holidays-events/create-new")}>
               <Plus size={16} />
               Add New
             </Button>
@@ -248,6 +249,7 @@ function SchoolEventsDesktop() {
                     <Button
                       size="icon-sm"
                       variant="ghost"
+                      permission={PERMISSIONS.events.update}
                       onClick={() =>
                         router.push(`/school/holidays-events/view?id=${ev.id}&edit=true`)
                       }
@@ -258,6 +260,7 @@ function SchoolEventsDesktop() {
                     <Button
                       size="icon-sm"
                       variant="destructive"
+                      permission={PERMISSIONS.events.delete}
                       onClick={() => void confirmDelete('this holiday / event', () => deleteEvent(ev.id))}
                       title="Delete"
                     >

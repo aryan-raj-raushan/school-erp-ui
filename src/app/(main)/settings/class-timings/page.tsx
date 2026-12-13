@@ -14,6 +14,8 @@ import {
 import { CLASS_TIMINGS_PAGE } from "@/constants/school-settings.constants";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { ClassTimingsMobile } from "@/components/settings/ClassTimingsMobile";
+import { PERMISSIONS } from "@/constants/permissions.registry";
+import { usePermissions } from "@/hooks/usePermissions";
 
 export default function ClassTimingsPage() {
   const isMobile = useIsMobile();
@@ -25,6 +27,7 @@ export default function ClassTimingsPage() {
     getOverrideForClass,
     setClassTiming,
   } = useClassTimings();
+  const canUpdate = usePermissions().hasPermission(PERMISSIONS.schoolSettings.update);
 
   if (isLoading) {
     return (
@@ -47,6 +50,7 @@ export default function ClassTimingsPage() {
         classes={classes}
         timings={timings}
         savingClassId={savingClassId}
+        readOnly={!canUpdate}
         getOverrideForClass={getOverrideForClass}
         onChange={setClassTiming}
       />
@@ -93,7 +97,7 @@ export default function ClassTimingsPage() {
                   onChange={(e) =>
                     setClassTiming(cls.id, e.target.value || null)
                   }
-                  disabled={savingClassId === cls.id}
+                  disabled={!canUpdate || savingClassId === cls.id}
                   customPlaceholder="School Default"
                   options={timings.map((t) => ({ value: t.id, label: t.name }))}
                 />

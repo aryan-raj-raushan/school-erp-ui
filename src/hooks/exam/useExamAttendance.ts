@@ -99,6 +99,7 @@ export function useMarkAttendance({
       class_id: classId,
       section_id: sectionId || undefined,
       academic_year_id: academicYearId || undefined,
+      access: "assigned",
       limit: 500,
     })
       .then((r) => setStudents(r.items))

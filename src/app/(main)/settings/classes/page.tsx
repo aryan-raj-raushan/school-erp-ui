@@ -25,6 +25,7 @@ import {
 import { Trash2, Pencil } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { confirmDelete } from '@/components/ui/confirm-dialog';
+import { PERMISSIONS } from '@/constants/permissions.registry';
 
 export default function ClassesPage() {
   const isMobile = useIsMobile();
@@ -43,6 +44,7 @@ export default function ClassesPage() {
     actions: [
       {
         label: CLASSES_PAGE.addClassButton,
+        permission: PERMISSIONS.classes.create,
         onClick: () => navigateToNew(),
       },
     ],
@@ -103,6 +105,7 @@ export default function ClassesPage() {
                       <Button
                         size="sm"
                         variant="ghost"
+                        permission={PERMISSIONS.classes.update}
                         onClick={() => navigateToEdit(cls.id)}
                       >
                         <Icon icon={Pencil} type="sm" />
@@ -110,6 +113,7 @@ export default function ClassesPage() {
                       <Button
                         size="sm"
                         variant="ghost"
+                        permission={PERMISSIONS.classes.delete}
                         onClick={() => void confirmDelete(`class ${cls.name}`, () => removeClass(cls.id), 'The class and its sections will be removed.')}
                       >
                         <Icon icon={Trash2} type="sm-danger" />

@@ -3,14 +3,16 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { usePlatformFilePicker } from './usePlatformFilePicker';
 import { usePincodeAutofill } from './usePincodeLookup';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useClassTeacherSections } from './useClassTeacherSections';
+import { usePermissions } from './usePermissions';
+import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
 import { StaffService, type StaffProfileDetails } from '@/services/staff.service';
 import { UploadsService, documentFileError } from '@/services/uploads.service';
 import { RolesService, type Role } from '@/services/roles.service';
-import { ROUTES, REGEX, formatPersonName } from '@/constants';
+import { ROUTES, REGEX, PERMISSIONS, formatPersonName } from '@/constants';
 import { FORM_STORAGE_KEYS } from '@/constants/form-storage-keys.constants';
 import { useSavedForm } from '@/hooks/useSavedForm';
 import type { Staff } from '@/types';
@@ -18,6 +20,7 @@ import type { IssuedCredential } from '@/components/shared/CredentialsDialog';
 import { createStaffSchema, updateStaffSchema, type StaffFormValues } from '@/lib/validations/staff.validation';
 import { errorMessage } from '@/lib/api-error';
 import { confirmCreate } from '@/components/ui/confirm-dialog';
+import { useStartInEdit } from './useStartInEdit';
 
 export type { StaffFormValues };
 
@@ -32,6 +35,8 @@ export function getStaffRoleLabel(staff: Staff | null | undefined, roles: Role[]
   }
   return undefined;
 }
+
+const TEACHING_ROLE_SLUGS = ['teacher', 'class_teacher'];
 
 export type StaffDocumentKind = 'aadhaar' | 'pan';
 
@@ -59,7 +64,6 @@ function profileDetailsPayload(values: StaffFormValues): StaffProfileDetails {
 
 export function useStaffDetail(id: string | undefined) {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const isNew = !id || id === 'create-new';
 
   const [staff, setStaff] = useState<Staff | null>(null);
@@ -73,6 +77,9 @@ export function useStaffDetail(id: string | undefined) {
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const { isNative, pickImage } = usePlatformFilePicker();
+  const { hasPermission } = usePermissions();
+  const startInEdit = useStartInEdit(PERMISSIONS.staff.update);
+  const classTeacher = useClassTeacherSections(staffId, staffMembers);
 
   const form = useForm<StaffFormValues>({
     mode: 'onTouched',
@@ -153,8 +160,13 @@ export function useStaffDetail(id: string | undefined) {
   }, [staff, allRoles, form]);
 
   useEffect(() => {
-    if (searchParams.get('edit') === 'true' && !isNew) setIsEditing(true);
-  }, [searchParams, isNew]);
+    if (startInEdit && !isNew) setIsEditing(true);
+  }, [startInEdit, isNew]);
+
+  const selectedRoleSlug = allRoles.find((r) => r.id === form.watch('role_id'))?.slug.toLowerCase();
+  const canAssignSections =
+    hasPermission(PERMISSIONS.classes.update) &&
+    (TEACHING_ROLE_SLUGS.includes(selectedRoleSlug ?? '') || !!classTeacher.assignedLabel);
 
   async function handleImageUpload(file: File, staffId: string) {
     setIsUploadingImage(true);
@@ -237,6 +249,15 @@ export function useStaffDetail(id: string | undefined) {
     }
   }
 
+  async function saveClassTeacherSections(targetStaffId: string) {
+    if (!canAssignSections) return;
+    try {
+      await classTeacher.save(targetStaffId);
+    } catch (err) {
+      toast.error(errorMessage(err, 'Employee saved, but the class teacher sections could not be updated'));
+    }
+  }
+
   async function onSubmit(values: StaffFormValues) {
     try {
       const selectedRole = allRoles.find((r) => r.id === values.role_id);
@@ -287,6 +308,7 @@ export function useStaffDetail(id: string | undefined) {
             toast.error(errorMessage(err, 'Employee saved, but the documents could not be uploaded'));
           }
         }
+        await saveClassTeacherSections(created.id);
         savedForm.clearSavedForm();
         toast.success(`${created.first_name} added successfully`);
         if (login_credentials) {
@@ -304,6 +326,7 @@ export function useStaffDetail(id: string | undefined) {
         }
       } else {
         const updated = await StaffService.update(staffId ?? staff!.id, payload);
+        await saveClassTeacherSections(updated.id);
         toast.success(`${updated.first_name} updated`);
         setStaff(updated);
         setIsEditing(false);
@@ -361,6 +384,7 @@ export function useStaffDetail(id: string | undefined) {
   function handleBack() { router.push(ROUTES.staffs); }
   function handleCancelEdit() {
     setIsEditing(false);
+    classTeacher.reset();
     if (staff) resetFormFromStaff(staff);
   }
 
@@ -379,6 +403,10 @@ export function useStaffDetail(id: string | undefined) {
     isNative,
     roles, staffMembers,
     fullName, reportingToName,
+    classTeacherOf: classTeacher.assignedLabel,
+    classTeacherPicker: canAssignSections
+      ? { options: classTeacher.options, value: classTeacher.selectedIds, onChange: classTeacher.onChange }
+      : undefined,
     isSubmitting: form.formState.isSubmitting,
     handleSubmit: form.handleSubmit(onSubmit),
     handleBack, handleCancelEdit,

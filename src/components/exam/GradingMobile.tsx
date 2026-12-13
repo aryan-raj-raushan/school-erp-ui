@@ -19,6 +19,7 @@ import {
 import { GRADING_PAGE } from "@/constants/exam.constants";
 import type { GradingFormInput, GradingFormOutput } from "@/hooks/exam/useExamGrading";
 import type { ExamGrading } from "@/types/exam.types";
+import { PERMISSIONS } from "@/constants/permissions.registry";
 
 // ─── Single grade ─────────────────────────────────────────────────────────────
 
@@ -112,7 +113,7 @@ export function GradingMobileView({ grade, onEdit }: { grade: ExamGrading; onEdi
           <DetailField wide label="Description" value={grade.description} />
         </DetailGrid>
       </section>
-      <StickyActionBar>
+      <StickyActionBar permission={PERMISSIONS.exams.update}>
         <Button type="button" size="lg" className="flex-1" onClick={onEdit}>
           Edit grade
         </Button>

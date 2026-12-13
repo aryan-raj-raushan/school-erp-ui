@@ -27,6 +27,7 @@ import {
   ATTENDANCE_BADGE,
 } from "@/constants/exam.constants";
 import type { AttendanceStatus } from "@/types/exam.types";
+import { SessionPicker } from "@/components/shared/SessionPicker";
 
 type AttendanceRow = {
   student_id: string;
@@ -224,23 +225,25 @@ function MarkAttendanceContent() {
       {/* Filters */}
       <Div variant="card" className="p-5">
         <Div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <Div type="col" gap="xs">
-            <P color="muted" className="text-xs font-medium">
-              {ATTENDANCE_PAGE.labels.academicYear}
-            </P>
-            <Select
-              value={selectedAcademicYearId}
-              onChange={(e) => setSelectedAcademicYearId(e.target.value)}
-            >
-              <option value="">Select year</option>
-              {years.map((y) => (
-                <option key={y.id} value={y.id}>
-                  {y.name}
-                  {y.is_current ? " (Current)" : ""}
-                </option>
-              ))}
-            </Select>
-          </Div>
+          <SessionPicker years={years} value={selectedAcademicYearId} onChange={setSelectedAcademicYearId}>
+            <Div type="col" gap="xs">
+              <P color="muted" className="text-xs font-medium">
+                {ATTENDANCE_PAGE.labels.academicYear}
+              </P>
+              <Select
+                value={selectedAcademicYearId}
+                onChange={(e) => setSelectedAcademicYearId(e.target.value)}
+              >
+                <option value="">Select year</option>
+                {years.map((y) => (
+                  <option key={y.id} value={y.id}>
+                    {y.name}
+                    {y.is_current ? " (Current)" : ""}
+                  </option>
+                ))}
+              </Select>
+            </Div>
+          </SessionPicker>
 
           <Div type="col" gap="xs">
             <P color="muted" className="text-xs font-medium">

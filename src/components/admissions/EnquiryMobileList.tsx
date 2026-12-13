@@ -24,6 +24,7 @@ import type {
   AdmissionEnquiry,
   AdmissionEnquiryFilters,
 } from "@/types/admissions.types";
+import { PERMISSIONS } from "@/constants/permissions.registry";
 
 function statusLabel(status: AdmissionEnquiry["status"]) {
   return status.replace(/_/g, " ");
@@ -95,6 +96,7 @@ function EnquiryActionSheet({ target, onClose, onDelete }: EnquiryActionSheetPro
               },
               {
                 label: "Edit",
+                permission: PERMISSIONS.admissions.update,
                 icon: <Pencil size={18} />,
                 onClick: () => router.push(ADMISSION_ROUTES.edit(target.id)),
               },
@@ -107,6 +109,7 @@ function EnquiryActionSheet({ target, onClose, onDelete }: EnquiryActionSheetPro
               },
               {
                 label: "Delete",
+                permission: PERMISSIONS.admissions.delete,
                 icon: <Trash2 size={18} />,
                 destructive: true,
                 hidden: !onDelete,
@@ -154,6 +157,7 @@ export function EnquiryMobileList() {
         onLoadMore={list.loadMore}
         fab={{
           label: ADMISSION_PAGE.buttons.addEnquiry,
+          permission: PERMISSIONS.admissions.create,
           onClick: () => router.push(ADMISSION_ROUTES.createNew),
         }}
       >

@@ -11,6 +11,7 @@ import { EXAM_ROUTES, SITTING_PLAN_PAGE } from "@/constants/exam.constants";
 import type { StudentSlot } from "@/hooks/exam/useExamSittingAndAdmit";
 import { SittingPlanMobile } from "@/components/exam/SittingPlanMobile";
 import { useIsMobileSync } from "@/hooks/useIsMobileSync";
+import { EXAM_SITTING_EDIT } from "@/constants/permissions.registry";
 
 interface DragPayload {
   studentId: string;
@@ -231,7 +232,7 @@ function RoomSittingContent() {
         actions={
           <Div type="row" gap="sm">
             {hasChanges && (
-              <Button loading={isSaving} onClick={save} size="sm">
+              <Button permission={EXAM_SITTING_EDIT} loading={isSaving} onClick={save} size="sm">
                 <Save size={13} /> Save {saveLabel}
               </Button>
             )}

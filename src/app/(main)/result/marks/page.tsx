@@ -21,6 +21,8 @@ import {
   RESULT_MARKS_PAGE,
   EXAM_TERM_LABELS,
 } from "@/constants/result.constants";
+import { PERMISSIONS } from "@/constants/permissions.registry";
+import { sessionOptions } from "@/lib/session-options";
 
 type PersistedMarkFilters = {
   academic_year_id?: string;
@@ -153,10 +155,7 @@ function MarksContent() {
         key: "academic_year_id",
         label: "Academic Year",
         placeholder: RESULT_MARKS_PAGE.filters.selectYear,
-        options: years.map((y) => ({
-          value: y.id,
-          label: y.is_current ? `${y.name} (Current)` : y.name,
-        })),
+        options: sessionOptions(years),
         resetKeys: ["class_id", "section_id", "exam_id"],
       },
       {
@@ -209,6 +208,7 @@ function MarksContent() {
               <Button
                 size="sm"
                 variant="outline"
+                permission={PERMISSIONS.exams.create}
                 onClick={() => setIsEditMode(true)}
                 disabled={!canEdit}
               >
@@ -220,6 +220,7 @@ function MarksContent() {
                   size="sm"
                   variant="outline"
                   loading={isPublishing}
+                  permission={PERMISSIONS.exams.update}
                   onClick={() => setConfirmAction("unpublish")}
                 >
                   <EyeOff size={14} />
@@ -231,6 +232,7 @@ function MarksContent() {
                   variant="outline"
                   loading={isPublishing}
                   disabled={studentEntries.length === 0}
+                  permission={PERMISSIONS.exams.update}
                   onClick={() => setConfirmAction("publish")}
                 >
                   <Eye size={14} />

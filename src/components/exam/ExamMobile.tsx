@@ -29,6 +29,8 @@ import type { ExamFormValues } from "@/hooks/exam/useExams";
 import { EXAMS_PAGE, EXAM_TERM_OPTIONS } from "@/constants/exam.constants";
 import { formatDate } from "@/lib/utils";
 import type { Exam, ExamStatus } from "@/types/exam.types";
+import { PERMISSIONS } from "@/constants/permissions.registry";
+import { SessionPicker } from "@/components/shared/SessionPicker";
 
 const STATUS_BADGE: Record<ExamStatus, BadgeVariant> = {
   DRAFT: "default",
@@ -113,23 +115,25 @@ export function ExamMobileForm({
           description="Name, term and who sits it."
         />
         <FormGroup>
-          <MobileSelectField
-            label={EXAMS_PAGE.labels.academicYear}
-            required
-            disabled={!isNew}
-            placeholder="Select academic year"
-            value={yearId ?? ""}
-            error={errors.academic_year_id?.message}
-            onChange={(value) => {
-              setValue("academic_year_id", value, { shouldValidate: true });
-              setValue("class_ids", []);
-              onYearChange(value);
-            }}
-            options={years.map((y) => ({
-              value: y.id,
-              label: `${y.name}${y.is_current ? " (Current)" : ""}`,
-            }))}
-          />
+          <SessionPicker years={years} value={yearId} onChange={isNew ? onYearChange : undefined}>
+            <MobileSelectField
+              label={EXAMS_PAGE.labels.academicYear}
+              required
+              disabled={!isNew}
+              placeholder="Select academic year"
+              value={yearId ?? ""}
+              error={errors.academic_year_id?.message}
+              onChange={(value) => {
+                setValue("academic_year_id", value, { shouldValidate: true });
+                setValue("class_ids", []);
+                onYearChange(value);
+              }}
+              options={years.map((y) => ({
+                value: y.id,
+                label: `${y.name}${y.is_current ? " (Current)" : ""}`,
+              }))}
+            />
+          </SessionPicker>
           <Controller
             control={control}
             name="class_ids"
@@ -242,8 +246,8 @@ export function ExamMobileView({
           </Badge>
         }
         actions={[
-          { label: "Edit", icon: <Pencil size={18} />, onClick: onEdit },
-          { label: "Copy", icon: <Copy size={18} />, onClick: onCopy },
+          { label: "Edit", icon: <Pencil size={18} />, permission: PERMISSIONS.exams.update, onClick: onEdit },
+          { label: "Copy", icon: <Copy size={18} />, permission: PERMISSIONS.exams.create, onClick: onCopy },
         ]}
       />
 
@@ -256,6 +260,7 @@ export function ExamMobileView({
                 key={status}
                 variant="outline"
                 loading={isChangingStatus}
+                permission={PERMISSIONS.exams.update}
                 onClick={() => onChangeStatus(status)}
               >
                 {status.replace(/_/g, " ")}
@@ -277,7 +282,7 @@ export function ExamMobileView({
         </DetailGrid>
       </DetailSection>
 
-      <StickyActionBar>
+      <StickyActionBar permission={PERMISSIONS.exams.update}>
         <Button type="button" size="lg" className="flex-1" onClick={onEdit}>
           <Pencil size={16} /> Edit exam
         </Button>

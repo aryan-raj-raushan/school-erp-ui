@@ -28,6 +28,7 @@ import {
   REPORT_CARD_PAGE,
   EXAM_TERM_LABELS,
 } from '@/constants/result.constants';
+import { PERMISSIONS } from '@/constants/permissions.registry';
 
 function ReportCardViewContent() {
   const router = useRouter();
@@ -112,6 +113,7 @@ function ReportCardViewContent() {
               variant="outline"
               size="sm"
               loading={isPublishing}
+              permission={PERMISSIONS.exams.update}
               onClick={() =>
                 publishReportCards(reportCard.exam_id ?? '', false, {
                   studentId: reportCard.student_id,
@@ -126,6 +128,7 @@ function ReportCardViewContent() {
               size="sm"
               loading={isPublishing}
               disabled={reportCard.status !== 'GENERATED'}
+              permission={PERMISSIONS.exams.update}
               onClick={() =>
                 publishReportCards(reportCard.exam_id ?? '', true, {
                   studentId: reportCard.student_id,

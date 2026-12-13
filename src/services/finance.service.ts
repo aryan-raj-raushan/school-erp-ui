@@ -19,6 +19,9 @@ export interface FinanceAccount {
   created_at: string;
 }
 
+/** What payment forms need, readable without the finance permission. */
+export type FinanceAccountOption = Pick<FinanceAccount, 'id' | 'name' | 'account_type'>;
+
 export interface CreateAccountPayload {
   name: string;
   account_type: string;
@@ -180,6 +183,10 @@ export const FinanceService = {
   async listAccounts(params: Record<string, unknown> = {}): Promise<{ items: FinanceAccount[]; pagination: PaginationMeta }> {
     const res = await apiGateway.get<FinanceAccount[]>(ENDPOINTS.financeAccounts.list, { params });
     return { items: res.data, pagination: res.pagination! };
+  },
+  async listAccountOptions(): Promise<FinanceAccountOption[]> {
+    const res = await apiGateway.get<FinanceAccountOption[]>(ENDPOINTS.financeAccounts.options);
+    return res.data;
   },
   async createAccount(payload: CreateAccountPayload): Promise<FinanceAccount> {
     const res = await apiGateway.post<FinanceAccount>(ENDPOINTS.financeAccounts.list, payload);

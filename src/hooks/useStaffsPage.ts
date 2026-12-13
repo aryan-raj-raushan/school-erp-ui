@@ -6,16 +6,11 @@ import { toast } from "sonner";
 import { StaffService, type StaffFilters } from "@/services/staff.service";
 import { RolesService, type Role as ApiRole } from "@/services/roles.service";
 import { ROUTES } from "@/constants";
-import { Role } from "@/types";
 import type { Staff, PaginationMeta } from "@/types";
-import { useAuthStore } from "@/store/auth.store";
 import type { IssuedCredential } from "@/components/shared/CredentialsDialog";
 
 export function useStaffsPage(initialFilters: StaffFilters = {}) {
   const router = useRouter();
-  const user = useAuthStore((s) => s.user);
-  const isAdmin =
-    user?.role === Role.SCHOOL_ADMIN || user?.role === ("PRINCIPAL" as any);
   const [staffList, setStaffList] = useState<Staff[]>([]);
   const [issuedCredentials, setIssuedCredentials] = useState<IssuedCredential[]>([]);
   const [pagination, setPagination] = useState<PaginationMeta | null>(null);
@@ -129,7 +124,6 @@ export function useStaffsPage(initialFilters: StaffFilters = {}) {
     navigateToNew,
     navigateToView,
     navigateToEdit,
-    isAdmin,
     roles,
   };
 }

@@ -18,6 +18,7 @@ import {
 import { useStepper } from "@/hooks/useStepper";
 import type { UpdateSchoolProfilePayload } from "@/services/school-profile.service";
 import type { SchoolProfileErrors, SchoolProfileField } from "@/hooks/useSchoolProfile";
+import { PERMISSIONS } from "@/constants/permissions.registry";
 import { SALUTATION_OPTIONS } from "@/constants/person.constants";
 import {
   BOARD_TYPE_OPTIONS,
@@ -93,6 +94,7 @@ export function SchoolProfileMobileForm({
       onSubmit={onSave}
       submitLabel="Save profile"
       isSubmitting={isSaving}
+      permission={PERMISSIONS.schoolSettings.update}
       quickSave
     >
       <StepPanel id="basics">

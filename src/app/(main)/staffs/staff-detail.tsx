@@ -17,6 +17,7 @@ import {
   PageHeader,
   type PageHeaderConfig,
   FormGrid,
+  MultiSelect,
   PhotoUpload,
   PhoneField,
   ResponsiveSelect,
@@ -27,6 +28,7 @@ import { StaffMobileProfile } from "@/components/staff/StaffMobileProfile";
 import { StaffMobileForm } from "@/components/staff/StaffMobileForm";
 import { CredentialsDialog } from "@/components/shared/CredentialsDialog";
 import { StaffDocumentField } from "@/components/staff/StaffDocumentField";
+import { PERMISSIONS } from "@/constants/permissions.registry";
 
 const maskTail = (value?: string | null) =>
   value ? `${"•".repeat(Math.max(value.length - 4, 0))}${value.slice(-4)}` : undefined;
@@ -54,6 +56,8 @@ export function StaffDetail({ id }: { id: string }) {
     staffMembers,
     fullName,
     reportingToName,
+    classTeacherOf,
+    classTeacherPicker,
     isSubmitting,
     handleSubmit,
     handleBack,
@@ -92,6 +96,7 @@ export function StaffDetail({ id }: { id: string }) {
         fullName={fullName}
         roleLabel={getStaffRoleLabel(staff, roles)}
         reportingToName={reportingToName}
+        classTeacherOf={classTeacherOf}
         onEdit={() => setIsEditing(true)}
         onRefresh={refetch}
       />
@@ -119,6 +124,7 @@ export function StaffDetail({ id }: { id: string }) {
           roles={roles}
           managers={staffMembers}
           currentStaffId={resolvedId}
+          classTeacherPicker={classTeacherPicker}
           pincodeLookup={pincodeLookup}
           documents={documents}
           banner={
@@ -148,6 +154,7 @@ export function StaffDetail({ id }: { id: string }) {
     actions: [
       {
         label: "Edit",
+        permission: PERMISSIONS.staff.update,
         showNoLabel: isMobile,
         icon: <Pencil size={14} />,
         onClick: () => setIsEditing(true),
@@ -259,6 +266,7 @@ export function StaffDetail({ id }: { id: string }) {
           <ViewSection title="Employment">
             <ViewField label="Role" value={getStaffRoleLabel(staff, roles)} />
             <ViewField label="Reporting To" value={reportingToName} />
+            <ViewField label="Class Teacher Of" value={classTeacherOf} />
             <ViewField label="Joining Date" value={staff.joining_date ? formatDate(staff.joining_date) : undefined} />
             <ViewField label="Employee Code" value={staff.employee_code} />
             <ViewField label="Qualification" value={staff.qualification} />
@@ -448,6 +456,11 @@ export function StaffDetail({ id }: { id: string }) {
                       }))}
                   />
                 </FormField>
+                {classTeacherPicker && (
+                  <FormField label="Class Teacher Of">
+                    <MultiSelect {...classTeacherPicker} placeholder="Select sections" />
+                  </FormField>
+                )}
                 <FormField label="Joining Date">
                   <Input type="date" {...form.register("joining_date")} />
                 </FormField>

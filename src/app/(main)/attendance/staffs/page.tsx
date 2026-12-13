@@ -26,6 +26,8 @@ import {
 import { MapPin } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 import { ATTENDANCE_MODE_LABEL, formatMarkedTime, mapLink } from "@/lib/attendance-mode";
+import { PERMISSIONS } from "@/constants/permissions.registry";
+import { usePermissions } from "@/hooks/usePermissions";
 
 type StaffAttendanceRow = {
   id: string;
@@ -39,6 +41,7 @@ type PersistedStaffAttendanceFilters = Pick<{ date?: string }, "date">;
 
 export default function StaffAttendancePage() {
   const isMobile = useIsMobileSync();
+  const canMark = usePermissions().hasPermission(PERMISSIONS.staff.update);
   const {
     staff,
     attendanceMap,
@@ -142,7 +145,7 @@ export default function StaffAttendancePage() {
         header: "Status",
         cell: ({ row }) => {
           const entry = attendanceMap[row.original.id] ?? {};
-          const locked = !!entry.lockReason;
+          const locked = !canMark || !!entry.lockReason;
           return (
             <Div type="row" gap="xs" title={entry.lockReason ?? undefined}>
               <Button
@@ -207,7 +210,7 @@ export default function StaffAttendancePage() {
           const entry = attendanceMap[row.original.id] ?? {};
           return (
             <Switch
-              disabled={!!entry.lockReason}
+              disabled={!canMark || !!entry.lockReason}
               checked={entry.is_late ?? false}
               onCheckedChange={(checked) => setLate(row.original.id, checked)}
             />
@@ -222,7 +225,7 @@ export default function StaffAttendancePage() {
           return (
             <Input
               placeholder={entry.lockReason ?? "Optional remarks"}
-              disabled={!!entry.lockReason}
+              disabled={!canMark || !!entry.lockReason}
               value={entry.remarks ?? ""}
               onChange={(e) => setRemarks(row.original.id, e.target.value)}
               className="h-8 max-w-xs border-transparent bg-muted/40 text-xs placeholder:text-muted-foreground/70 hover:bg-muted/60 focus:border-input focus:bg-background"
@@ -231,7 +234,7 @@ export default function StaffAttendancePage() {
         },
       },
     ],
-    [attendanceMap, setStatus, setLate, setRemarks]
+    [attendanceMap, canMark, setStatus, setLate, setRemarks]
   );
 
   if (isMobile) {
@@ -242,6 +245,7 @@ export default function StaffAttendancePage() {
         isLoading={isLoading}
         isSaving={isSaving}
         summary={pageHeaderConfig.subtitle}
+        canMark={canMark}
         filterFields={filterFields}
         filterValues={filterValues}
         onFilterChange={(next) => {
@@ -314,7 +318,7 @@ export default function StaffAttendancePage() {
 
       {hasStaff && (
         <Div type="row" justify="end">
-          <Button loading={isSaving} onClick={saveAttendance} variant={"success"}>
+          <Button permission={PERMISSIONS.staff.update} loading={isSaving} onClick={saveAttendance} variant={"success"}>
             Save Attendance
           </Button>
         </Div>

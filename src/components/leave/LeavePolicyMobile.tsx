@@ -14,6 +14,7 @@ import {
 } from "@/components/ui";
 import { LEAVE_POLICY_PAGE } from "@/constants";
 import type { PolicyFormValues } from "@/hooks/useLeave";
+import { PERMISSIONS } from "@/constants/permissions.registry";
 
 // ─── Create sheet ─────────────────────────────────────────────────────────────
 
@@ -154,7 +155,7 @@ export function LeavePolicyDetailSheet({
       title={name}
       maxHeight="85dvh"
       footer={
-        <Button type="button" size="lg" className="w-full" onClick={onProvision}>
+        <Button permission={PERMISSIONS.leave.approve} type="button" size="lg" className="w-full" onClick={onProvision}>
           Provision staff
         </Button>
       }

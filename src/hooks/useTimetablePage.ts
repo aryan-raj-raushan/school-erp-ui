@@ -26,7 +26,7 @@ export function useTimetablePage() {
 
   const loadClasses = useCallback(async () => {
     try {
-      const res = await ClassesService.list({ limit: 100 });
+      const res = await ClassesService.list({ access: 'assigned', limit: 100 });
       setClasses(res.items);
     } catch { /* ignore */ }
   }, []);

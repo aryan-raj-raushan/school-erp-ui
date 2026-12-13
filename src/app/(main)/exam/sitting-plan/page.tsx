@@ -2,6 +2,7 @@
 
 import { Suspense, useState, useCallback, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useClassRestricted } from "@/hooks/useClassRestricted";
 import { Shuffle, CheckSquare, Square, AlertTriangle, Printer } from "lucide-react";
 import { useSittingPlanGrid } from "@/hooks/exam/useExamSittingAndAdmit";
 import { useAcademicClassSection } from "@/hooks/useAcademicClassSection";
@@ -30,6 +31,8 @@ import {
 } from "@/components/ui";
 import { SITTING_PLAN_PAGE, EXAM_ROUTES } from "@/constants/exam.constants";
 import type { ExamHallDetail } from "@/types/exam.types";
+import { EXAM_SITTING_EDIT } from "@/constants/permissions.registry";
+import { sessionOptions } from "@/lib/session-options";
 
 // ── Auto-Assign Panel ─────────────────────────────────────────────────────────
 
@@ -262,6 +265,7 @@ type PersistedSittingFilters = {
 
 function SittingPlanContent() {
   const router = useRouter();
+  const classRestricted = useClassRestricted();
   const [showAutoAssign, setShowAutoAssign] = useState(false);
 
   const { years, classes, selectedAcademicYearId, setSelectedAcademicYearId } =
@@ -355,10 +359,7 @@ function SittingPlanContent() {
         key: "academic_year_id",
         label: "Academic Year",
         placeholder: SITTING_PLAN_PAGE.filters.allYears,
-        options: years.map((y) => ({
-          value: y.id,
-          label: `${y.name}${y.is_current ? " (Current)" : ""}`,
-        })),
+        options: sessionOptions(years),
         resetKeys: ["exam_id"],
       },
       {
@@ -437,6 +438,8 @@ function SittingPlanContent() {
       },
       {
         label: SITTING_PLAN_PAGE.buttons.autoAssign,
+        permission: EXAM_SITTING_EDIT,
+        hidden: classRestricted,
         icon: <Shuffle size={14} />,
         variant: showAutoAssign ? "default" : "outline",
         onClick: () => setShowAutoAssign((p) => !p),
@@ -444,7 +447,7 @@ function SittingPlanContent() {
       {
         label: "Print Master Sheet",
         icon: <Printer size={14} />,
-        hidden: !examId,
+        hidden: !examId || classRestricted,
         onClick: () =>
           SittingPlanService.downloadMasterPdf({
             exam_id: examId,

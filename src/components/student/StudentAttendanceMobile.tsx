@@ -24,6 +24,7 @@ export interface StudentAttendanceMobileProps {
   isLoading: boolean;
   isSaving: boolean;
   isHoliday: boolean;
+  canMark: boolean;
   holidayName?: string;
   hasClassSelected: boolean;
   summary: string;
@@ -43,6 +44,7 @@ export function StudentAttendanceMobile({
   attendanceMap,
   holidayName,
   isHoliday,
+  canMark,
   hasClassSelected,
   onMarkAll,
   ...rest
@@ -76,8 +78,12 @@ export function StudentAttendanceMobile({
         { label: "All present", status: "PRESENT" },
         { label: "All absent", status: "ABSENT" },
       ]}
-      isLocked={isHoliday}
-      lockedMessage={`Holiday${holidayName ? `: ${holidayName}` : ""} — attendance marking is disabled for this date.`}
+      isLocked={isHoliday || !canMark}
+      lockedMessage={
+        isHoliday
+          ? `Holiday${holidayName ? `: ${holidayName}` : ""} — attendance marking is disabled for this date.`
+          : undefined
+      }
       hasSelection={hasClassSelected}
       emptySelectionText={STUDENT_ATTENDANCE_PAGE.empty}
       emptyRosterText={STUDENT_ATTENDANCE_PAGE.noStudents}

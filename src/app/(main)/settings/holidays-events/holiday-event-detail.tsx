@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Pencil, X, Clock } from "lucide-react";
 import { useSchoolEventDetail, useStaffRoles } from "@/hooks/useSchoolEvents";
 import { useAcademicYears } from "@/hooks/useAcademicYears";
@@ -23,6 +23,8 @@ import {
   PageHeader,
   type PageHeaderConfig,
 } from "@/components/ui";
+import { PERMISSIONS } from "@/constants/permissions.registry";
+import { useStartInEdit } from "@/hooks/useStartInEdit";
 
 const TYPE_OPTIONS = [
   { value: "EVENT", label: "Event" },
@@ -37,8 +39,7 @@ const APPLIES_TO_OPTIONS = [
 
 export function HolidayEventDetail({ id }: { id: string }) {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const startEditing = searchParams.get("edit") === "true";
+  const startEditing = useStartInEdit(PERMISSIONS.events.update);
   const isNew = id === "create-new";
 
   const { years } = useAcademicYears();
@@ -160,6 +161,7 @@ export function HolidayEventDetail({ id }: { id: string }) {
         : [
             {
               label: "Edit",
+              permission: PERMISSIONS.events.update,
               icon: <Pencil size={14} />,
               onClick: () => setIsEditing(true),
             },

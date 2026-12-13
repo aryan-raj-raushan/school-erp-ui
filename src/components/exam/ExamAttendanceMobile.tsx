@@ -13,6 +13,7 @@ import {
 import { ATTENDANCE_PAGE } from "@/constants/exam.constants";
 import type { AttendanceSource } from "@/hooks/exam/useExamAttendance";
 import type { AttendanceStatus } from "@/types/exam.types";
+import { SessionPicker } from "@/components/shared/SessionPicker";
 
 const STATUS_OPTIONS: ReadonlyArray<SegmentOption<AttendanceStatus>> = [
   { value: "PRESENT", label: "P", tone: "success" },
@@ -118,16 +119,18 @@ export function ExamAttendanceMobile({
   return (
     <div className="flex flex-col gap-3 pt-3">
       <section className="grid grid-cols-2 gap-2">
-        <MobileSelectField
-          label={ATTENDANCE_PAGE.labels.academicYear}
-          placeholder="Select year"
-          value={academicYearId}
-          onChange={onYearChange}
-          options={years.map((y) => ({
-            value: y.id,
-            label: `${y.name}${y.is_current ? " (Current)" : ""}`,
-          }))}
-        />
+        <SessionPicker years={years} value={academicYearId} onChange={onYearChange}>
+          <MobileSelectField
+            label={ATTENDANCE_PAGE.labels.academicYear}
+            placeholder="Select year"
+            value={academicYearId}
+            onChange={onYearChange}
+            options={years.map((y) => ({
+              value: y.id,
+              label: `${y.name}${y.is_current ? " (Current)" : ""}`,
+            }))}
+          />
+        </SessionPicker>
         <MobileSelectField
           label={ATTENDANCE_PAGE.labels.class}
           placeholder="Select class"

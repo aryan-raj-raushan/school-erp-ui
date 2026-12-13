@@ -22,6 +22,7 @@ import {
   ResponsiveSelect,
 } from '@/components/ui';
 import { SectionPicker } from '@/components/settings/SectionPicker';
+import { ClassTeacherFields } from '@/components/settings/ClassTeacherFields';
 
 function EditClassPageInner() {
   const isMobile = useIsMobile();
@@ -32,8 +33,18 @@ function EditClassPageInner() {
     form, years, isLoadingData, isSubmitting,
     allSectionNames, watchedSections,
     handleSubmit, handleBack, toggleSection, setSections, toggleIsActive,
+    teachers, teacherBySection, setClassTeacher,
   } = useEditClass(id);
   const { classTypeItems, isClassTypesLoading, addClassType, updateClassType, deleteClassType } = useClassTypeCrudSelect();
+
+  const classTeacherFields = (
+    <ClassTeacherFields
+      sections={watchedSections}
+      teachers={teachers}
+      teacherBySection={teacherBySection}
+      onChange={setClassTeacher}
+    />
+  );
 
   if (isLoadingData) {
     return (
@@ -53,6 +64,7 @@ function EditClassPageInner() {
         onCancel={handleBack}
         years={years}
         sectionNames={allSectionNames}
+        classTeacherFields={classTeacherFields}
         classTypes={{ classTypeItems, isClassTypesLoading, addClassType, updateClassType, deleteClassType }}
       />
     );
@@ -130,6 +142,8 @@ function EditClassPageInner() {
               onSetAll={setSections}
               error={form.formState.errors.sections?.message}
             />
+
+            {classTeacherFields}
 
             <FormField label={CLASSES_PAGE.form.description} error={form.formState.errors.description?.message}>
               <Textarea placeholder={CLASSES_PAGE.placeholders.description} {...form.register('description')} />

@@ -2,6 +2,8 @@
 
 import * as React from "react";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
+import { usePermissions } from "@/hooks/usePermissions";
+import type { RequiredPermission } from "@/constants/permissions.registry";
 import { EmptyState } from "./empty-state";
 import type { FilterField } from "./filter-toolbar";
 import { MobileFilterBar } from "./mobile-filter-bar";
@@ -35,7 +37,13 @@ export interface MobileListScreenProps {
   hasMore?: boolean;
   isLoadingMore?: boolean;
   onLoadMore?: () => void;
-  fab?: { label: string; onClick: () => void; hidden?: boolean };
+  fab?: {
+    label: string;
+    onClick: () => void;
+    hidden?: boolean;
+    /** Hidden from users who hold none of these permissions. */
+    permission?: RequiredPermission;
+  };
   /** The rows, usually a `<ul>` of `MobileListCard`s. */
   children: React.ReactNode;
 }
@@ -66,6 +74,7 @@ export function MobileListScreen({
   fab,
   children,
 }: MobileListScreenProps) {
+  const { can } = usePermissions();
   const pullState = usePullToRefresh(onRefresh);
   const hasFilters = Object.values(filterValues).some(Boolean);
 
@@ -111,7 +120,7 @@ export function MobileListScreen({
         />
       )}
 
-      {fab && !fab.hidden && (
+      {fab && !fab.hidden && can(fab.permission) && (
         <FloatingActionButton label={fab.label} onClick={fab.onClick} />
       )}
     </div>

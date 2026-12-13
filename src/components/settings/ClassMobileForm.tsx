@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Controller, type UseFormReturn } from "react-hook-form";
 import { Layers, SlidersHorizontal } from "lucide-react";
 import {
@@ -43,6 +44,7 @@ export interface ClassMobileFormProps {
   onCancel: () => void;
   years: ReadonlyArray<Pick<AcademicYear, "id" | "name">>;
   sectionNames: ReadonlyArray<string>;
+  classTeacherFields?: ReactNode;
   classTypes: Pick<
     ClassTypeCrud,
     "classTypeItems" | "isClassTypesLoading" | "addClassType" | "updateClassType" | "deleteClassType"
@@ -57,6 +59,7 @@ export function ClassMobileForm({
   onCancel,
   years,
   sectionNames,
+  classTeacherFields,
   classTypes,
 }: ClassMobileFormProps) {
   const { control, register, formState } = form;
@@ -169,6 +172,7 @@ export function ClassMobileForm({
               />
             )}
           />
+          {classTeacherFields}
           <MobileTextArea
             label="Description"
             placeholder="Optional notes about this class"

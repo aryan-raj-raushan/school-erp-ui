@@ -21,6 +21,8 @@ import {
   Icon,
   ResponsiveModalContainer,
 } from "@/components/ui";
+import { PERMISSIONS } from "@/constants/permissions.registry";
+import { sessionOptions } from "@/lib/session-options";
 
 type PersistedMaterialFilters = {
   academic_year_id?: string;
@@ -99,10 +101,7 @@ export default function StudyMaterialsPage() {
         key: "academic_year_id",
         label: "Academic Year",
         placeholder: "Select year",
-        options: years.map((y) => ({
-          value: y.id,
-          label: `${y.name}${y.is_current ? " (Current)" : ""}`,
-        })),
+        options: sessionOptions(years),
       },
       {
         type: "select",
@@ -168,11 +167,13 @@ export default function StudyMaterialsPage() {
             actions={[
               {
                 label: "Edit",
+                permission: PERMISSIONS.syllabus.update,
                 icon: <Pencil size={14} />,
                 onClick: () => router.push(ROUTES.materialsEdit(row.original.id)),
               },
               {
                 label: "Delete",
+                permission: PERMISSIONS.syllabus.delete,
                 icon: <Trash2 size={14} />,
                 variant: "destructive",
                 confirm: {
@@ -193,6 +194,7 @@ export default function StudyMaterialsPage() {
     actions: [
       {
         label: MATERIALS_PAGE.addButton,
+        permission: PERMISSIONS.syllabus.create,
         icon: <Plus size={14} />,
         onClick: () => router.push(ROUTES.materialsNew),
       },

@@ -58,7 +58,7 @@ export function useStudyMaterials() {
   const fetchClasses = useCallback(async () => {
     if (!selectedAcademicYearId) return;
     try {
-      const res = await ClassesService.list({ academic_year_id: selectedAcademicYearId });
+      const res = await ClassesService.list({ academic_year_id: selectedAcademicYearId, access: 'teaching' });
       setClasses(res.items);
       setAllSections(res.sections);
     } catch { /* ignore */ }
