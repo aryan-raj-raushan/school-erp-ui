@@ -1,47 +1,30 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Eye } from "lucide-react";
-import { toast } from "sonner";
 import { Modal, ModalBody } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { UploadsService } from "@/services/uploads.service";
+import { useDocumentPreview } from "@/hooks/useDocumentPreview";
 
 interface DocumentViewButtonProps {
   link?: string | null;
   fileName?: string | null;
+  /** Parents read files through their own endpoints */
+  fetchFile?: (link: string) => Promise<Blob>;
 }
 
-export function DocumentViewButton({ link, fileName }: DocumentViewButtonProps) {
-  const [preview, setPreview] = useState<{ url: string; type: string } | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-
-  useEffect(() => () => {
-    if (preview) URL.revokeObjectURL(preview.url);
-  }, [preview]);
+export function DocumentViewButton({ link, fileName, fetchFile }: DocumentViewButtonProps) {
+  const { preview, isLoading, open, close } = useDocumentPreview(fetchFile);
 
   if (!link) return null;
 
-  const open = async () => {
-    setIsLoading(true);
-    try {
-      const blob = await UploadsService.fetchFile(link);
-      setPreview({ url: URL.createObjectURL(blob), type: blob.type });
-    } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Could not open the document");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   return (
     <>
-      <Button type="button" variant="outline" size="sm" onClick={() => void open()} disabled={isLoading}>
+      <Button type="button" variant="outline" size="sm" onClick={() => void open(link)} disabled={isLoading}>
         {isLoading ? <Spinner size="sm" /> : <Eye />} View
       </Button>
       {preview && (
-        <Modal title={fileName ?? "Document"} size="lg" onClose={() => setPreview(null)}>
+        <Modal title={fileName ?? "Document"} size="lg" onClose={close}>
           <ModalBody>
             {preview.type.startsWith("image/") ? (
               <img src={preview.url} alt={fileName ?? "Document"} className="mx-auto max-h-[75dvh] rounded-lg" />

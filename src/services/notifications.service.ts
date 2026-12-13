@@ -11,10 +11,38 @@ export interface NotificationItem {
   created_at: string;
 }
 
+/** A notice as its sender sees it. */
+export interface SentNotice extends Omit<NotificationItem, 'is_read'> {
+  class_name: string | null;
+  section_name: string | null;
+  read_count: number;
+}
+
+export interface SendNoticePayload {
+  title: string;
+  message: string;
+  recipient_role: 'PARENT' | 'STAFF';
+  class_id?: string;
+  section_id?: string;
+}
+
 export const NotificationsService = {
   async list(): Promise<NotificationItem[]> {
     const res = await apiGateway.get<NotificationItem[]>(ENDPOINTS.notifications.list);
     return res.data;
+  },
+
+  async listSent(): Promise<SentNotice[]> {
+    const res = await apiGateway.get<SentNotice[]>(ENDPOINTS.notifications.sent);
+    return res.data;
+  },
+
+  async send(payload: SendNoticePayload): Promise<void> {
+    await apiGateway.post(ENDPOINTS.notifications.list, payload);
+  },
+
+  async remove(id: string): Promise<void> {
+    await apiGateway.delete(ENDPOINTS.notifications.byId(id));
   },
 
   async markRead(id: string): Promise<void> {

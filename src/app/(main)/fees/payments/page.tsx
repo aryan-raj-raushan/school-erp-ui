@@ -16,8 +16,6 @@ import {
   Mail,
   BookOpen,
   Hash,
-  ChevronDown,
-  ChevronRight,
   Zap,
   Tag,
 } from 'lucide-react';
@@ -45,27 +43,17 @@ import {
 import { Tabs } from '@/components/ui/tabs';
 import { useFeesPayments } from '@/hooks/useFeesPayments';
 import { useFeesSetup } from '@/hooks/useFeesSetup';
-import type { PaymentMode } from '@/services/fees.service';
+import type { FeeBill, PaymentMode } from '@/services/fees.service';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { FeePaymentSheet } from '@/components/finance/FeePaymentSheet';
 import {
   FEE_PAYMENTS_TABS, FEE_BILL_STATUS_COLORS,
-  buildMonthYearOpts, monthValueToLabel, billBalanceDue,
+  buildMonthYearOpts, monthValueToLabel, billBalanceDue, billPayable,
 } from '@/constants/fee-payments.constants';
 import { PERMISSIONS } from '@/constants/permissions.registry';
 import { SessionPicker } from '@/components/shared/SessionPicker';
 
-type BillRow = {
-  id: string;
-  fee_type_name: string;
-  frequency: string;
-  bill_month?: string;
-  due_date?: string;
-  status: string;
-  total_amount: string;
-  paid_amount: string;
-  discount_amount: string;
-};
+type BillRow = Omit<FeeBill, 'bill_month' | 'due_date'> & { bill_month?: string; due_date?: string };
 
 type MonthlyDueRow = {
   student_id: string;
@@ -115,8 +103,10 @@ export default function FeePaymentsPage() {
     studentStructure, loadingStudentStructure,
     fetchStudentData,
     generatingBills, generateStudentBills,
-    expandedBillId,
-    toggleBillPayments,
+    historyBill, billPayments, loadingBillPayments,
+    openBillHistory, closeBillHistory, reversePayment,
+    discountBill, billDiscountForm, setBillDiscountForm,
+    openBillDiscount, closeBillDiscount, handleBillDiscount,
     studentBills, loadingStudentBills,
     financeAccounts,
     monthlyDues, loadingMonthlyDues, fetchMonthlyDues,
@@ -125,7 +115,7 @@ export default function FeePaymentsPage() {
     allFeeTypes,
     demandReceipts, loadingDemandReceipt, fetchDemandReceipt,
     createStudents, loadingCreateStudents,
-    regularPlanId, classFeeTypes,
+    regularPlanId,
     PAYMENT_MODES,
   } = useFeesPayments();
 
@@ -137,23 +127,6 @@ export default function FeePaymentsPage() {
   // Bill columns with DataTable
   const billColumns = useMemo<ColumnDef<BillRow>[]>(() => [
     {
-      id: 'expand',
-      header: '',
-      cell: ({ row }) => {
-        const isExpanded = expandedBillId === row.original.id;
-        return (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            onClick={() => toggleBillPayments(row.original.id)}
-            title="View payment history"
-          >
-            {isExpanded ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
-          </Button>
-        );
-      },
-    },
-    {
       accessorKey: 'fee_type_name',
       header: 'Fee Type',
       meta: { primary: true },
@@ -162,12 +135,26 @@ export default function FeePaymentsPage() {
       id: 'action',
       header: 'Action',
       cell: ({ row }) => {
-        const due = billBalanceDue(row.original as any);
-        return row.original.status !== 'PAID' && row.original.status !== 'WAIVED' && due > 0 ? (
-          <Button permission={PERMISSIONS.fees.approve} size="sm" onClick={() => openPayBillModal(row.original as any, due)}>
-            <CreditCard className="w-3.5 h-3.5 mr-1" /> Pay
-          </Button>
-        ) : null;
+        const bill = { ...row.original, bill_month: row.original.bill_month ?? null, due_date: row.original.due_date ?? null };
+        const due = billBalanceDue(bill);
+        const isOpen = bill.status !== 'PAID' && bill.status !== 'WAIVED' && due > 0;
+        return (
+          <Div type="row" gap="xs">
+            {isOpen && (
+              <>
+                <Button permission={PERMISSIONS.fees.approve} size="sm" onClick={() => openPayBillModal(bill, due)}>
+                  <CreditCard className="w-3.5 h-3.5 mr-1" /> Pay
+                </Button>
+                <Button permission={PERMISSIONS.fees.approve} size="sm" variant="outline" onClick={() => openBillDiscount(bill)}>
+                  <Tag className="w-3.5 h-3.5 mr-1" /> Discount
+                </Button>
+              </>
+            )}
+            {parseFloat(bill.paid_amount) > 0 && (
+              <Button size="sm" variant="ghost" onClick={() => openBillHistory(bill)}>Payments</Button>
+            )}
+          </Div>
+        );
       },
     },
     {
@@ -197,6 +184,11 @@ export default function FeePaymentsPage() {
       cell: ({ row }) => `₹${parseFloat(row.original.total_amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`,
     },
     {
+      accessorKey: 'late_fine_amount',
+      header: 'Late Fine',
+      cell: ({ row }) => `₹${parseFloat(row.original.late_fine_amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`,
+    },
+    {
       accessorKey: 'paid_amount',
       header: 'Paid',
       cell: ({ row }) => `₹${parseFloat(row.original.paid_amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`,
@@ -218,7 +210,7 @@ export default function FeePaymentsPage() {
         );
       },
     },
-  ], [expandedBillId, toggleBillPayments, openPayBillModal]);
+  ], [openBillHistory, openBillDiscount, openPayBillModal]);
 
   // Monthly dues columns
   const monthlyDuesColumns = useMemo<ColumnDef<MonthlyDueRow>[]>(() => [
@@ -539,7 +531,7 @@ export default function FeePaymentsPage() {
           />
           {createScope === 'class' && (
             <P size="xs" className="mb-4">
-              Bills every active student in the class using the amount set for this fee type in the Class Fee Structure. Students already billed for the same fee and month are skipped.
+              Bills every active student in the class using the amount set for this fee type in the Class Fee Structure. A transport fee bills only the students on a route, at that route's amount. Students already billed for the same fee and month are skipped.
             </P>
           )}
           <Div type="grid" cols={1} gap="md" className="sm:grid-cols-2">
@@ -756,6 +748,7 @@ export default function FeePaymentsPage() {
                         <th className="px-5 py-2 text-left">Fee</th>
                         <th className="px-5 py-2 text-left">Month</th>
                         <th className="px-5 py-2 text-right">Total</th>
+                        <th className="px-5 py-2 text-right">Late Fine</th>
                         <th className="px-5 py-2 text-right">Paid</th>
                         <th className="px-5 py-2 text-right">Due</th>
                         <th className="px-5 py-2 text-left">Due Date</th>
@@ -767,6 +760,7 @@ export default function FeePaymentsPage() {
                           <td className="px-5 py-2.5 font-medium text-foreground">{b.fee_type_name}</td>
                           <td className="px-5 py-2.5 text-muted-foreground">{b.bill_month ?? '—'}</td>
                           <td className="px-5 py-2.5 text-right text-muted-foreground">₹{b.total_amount}</td>
+                          <td className="px-5 py-2.5 text-right text-muted-foreground">₹{b.late_fine_amount}</td>
                           <td className="px-5 py-2.5 text-right text-muted-foreground">₹{b.paid_amount}</td>
                           <td className="px-5 py-2.5 text-right font-semibold text-destructive">₹{b.due_amount}</td>
                           <td className="px-5 py-2.5 text-muted-foreground">{b.due_date ?? '—'}</td>
@@ -811,7 +805,7 @@ export default function FeePaymentsPage() {
               <FormField label="Fee Type" required>
                 <ResponsiveSelect value={discountForm.fee_type_id} onChange={e => setDiscountForm(f => ({ ...f, fee_type_id: e.target.value }))}
                   customPlaceholder="Select Fee Type"
-                  options={classFeeTypes.map(t => ({ value: t.id, label: t.name }))}
+                  options={allFeeTypes.map(t => ({ value: t.id, label: t.name }))}
                 />
               </FormField>
               <FormField label="Discount Amount (₹)" required>
@@ -865,7 +859,7 @@ export default function FeePaymentsPage() {
               <FormField label="Fee Type" required>
                 <ResponsiveSelect value={extraForm.fee_type_id} onChange={e => setExtraForm(f => ({ ...f, fee_type_id: e.target.value }))}
                   customPlaceholder="Select Fee Type"
-                  options={classFeeTypes.map(t => ({ value: t.id, label: t.name }))}
+                  options={allFeeTypes.map(t => ({ value: t.id, label: t.name }))}
                 />
               </FormField>
               <FormField label="Amount (₹)" required>
@@ -906,7 +900,7 @@ export default function FeePaymentsPage() {
           onChange={(patch) => setPayForm((f) => ({ ...f, ...patch }))}
           accounts={financeAccounts}
           paymentModes={PAYMENT_MODES}
-          totalAmount={payingBill ? parseFloat(payingBill.total_amount) : parseFloat(payingDue?.due_amount ?? '0')}
+          totalAmount={payingBill ? billPayable(payingBill) : parseFloat(payingDue?.due_amount ?? '0')}
           balanceDue={payingBill ? billBalanceDue(payingBill) : parseFloat(payingDue?.due_amount ?? '0')}
           onSubmit={payingBill ? handlePayBill : handleMonthlyPay}
         />
@@ -961,7 +955,7 @@ export default function FeePaymentsPage() {
               <Div type="col">
                 <P size="xs">Total</P>
                 <P color="default" weight="semibold">
-                  ₹{(payingBill ? parseFloat(payingBill.total_amount) : parseFloat(payingDue?.due_amount ?? '0')).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                  ₹{(payingBill ? billPayable(payingBill) : parseFloat(payingDue?.due_amount ?? '0')).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                 </P>
               </Div>
               <Div type="col">
@@ -985,6 +979,58 @@ export default function FeePaymentsPage() {
         </Div>
       </ResponsiveModalContainer>
       )}
+
+      {/* ─── Payment History Modal ────────────────────────────────────────── */}
+      <ResponsiveModalContainer isOpen={!!historyBill} onClose={closeBillHistory} title={`Payments — ${historyBill?.fee_type_name ?? ''}`}>
+        <Div type="col" gap="sm" className="px-4 py-4">
+          {loadingBillPayments ? (
+            <Div type="row" justify="center" padding="py-6"><Spinner /></Div>
+          ) : billPayments.length === 0 ? (
+            <P>No payments recorded.</P>
+          ) : billPayments.map(payment => (
+            <Div key={payment.id} type="row" justify="between" align="center" gap="sm" className="rounded-lg border border-border/50 px-4 py-3">
+              <Div className="min-w-0">
+                <P color="default" weight="semibold">₹{parseFloat(payment.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</P>
+                <P size="xs">
+                  {[new Date(payment.payment_date).toLocaleDateString('en-IN', { dateStyle: 'medium' }), payment.payment_mode, payment.transaction_id, payment.remarks]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </P>
+              </Div>
+              <Button permission={PERMISSIONS.fees.approve} size="sm" variant="ghost" className="text-destructive" onClick={() => reversePayment(payment)}>
+                Reverse
+              </Button>
+            </Div>
+          ))}
+        </Div>
+      </ResponsiveModalContainer>
+
+      {/* ─── Bill Discount Modal ──────────────────────────────────────────── */}
+      <ResponsiveModalContainer isOpen={!!discountBill} onClose={closeBillDiscount} title="Give Discount">
+        <Div type="col" gap="md" className="px-4 py-4">
+          {discountBill && (
+            <Div className="rounded-lg border border-border/50 bg-muted/20 px-4 py-3">
+              <P color="default" weight="medium">{discountBill.fee_type_name}</P>
+              <P size="xs">
+                {discountBill.bill_month ? monthValueToLabel(discountBill.bill_month) : 'One-time'} · Due ₹{billBalanceDue(discountBill).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+              </P>
+            </Div>
+          )}
+          <FormField label="Discount Amount (₹)" required>
+            <Input type="number" min="0" step="0.01" placeholder="0.00" value={billDiscountForm.amount}
+              onChange={e => setBillDiscountForm(f => ({ ...f, amount: e.target.value }))} />
+          </FormField>
+          <FormField label="Reason">
+            <Input maxLength={500} placeholder="e.g. Sibling discount, late fee waived" value={billDiscountForm.reason}
+              onChange={e => setBillDiscountForm(f => ({ ...f, reason: e.target.value }))} />
+          </FormField>
+          <P size="xs">A discount cannot be taken back once given.</P>
+        </Div>
+        <Div type="row" className="flex justify-end gap-2 px-4 py-3 border-t border-border/30">
+          <Button variant="secondary" onClick={closeBillDiscount}>Cancel</Button>
+          <Button onClick={handleBillDiscount} disabled={!billDiscountForm.amount}>Apply Discount</Button>
+        </Div>
+      </ResponsiveModalContainer>
 
       {/* ─── Add Additional Fee Modal ─────────────────────────────────────── */}
       <ResponsiveModalContainer isOpen={!!(addFeeModal && selectedStudent)} onClose={() => setAddFeeModal(false)} title="Add Additional Fee">

@@ -51,14 +51,22 @@ export function monthValueToLabel(val: string) {
   return num ? `${MONTH_NUM_LABELS[num] ?? num}-${year}` : val;
 }
 
-export function billBalanceDue(bill: {
+type BillAmounts = {
   total_amount: string;
   paid_amount: string;
-  discount_amount: string;
-}) {
+  discount_amount?: string;
+  late_fine_amount?: string;
+};
+
+/** What a bill asks for: the fee plus any late fine, less discounts. */
+export function billPayable(bill: BillAmounts) {
   return (
-    parseFloat(bill.total_amount) -
-    parseFloat(bill.paid_amount) -
-    parseFloat(bill.discount_amount)
+    parseFloat(bill.total_amount) +
+    parseFloat(bill.late_fine_amount ?? '0') -
+    parseFloat(bill.discount_amount ?? '0')
   );
+}
+
+export function billBalanceDue(bill: BillAmounts) {
+  return billPayable(bill) - parseFloat(bill.paid_amount);
 }

@@ -657,6 +657,13 @@ export interface Homework {
   created_by_name?: string | null;
 }
 
+export interface HomeworkSubmissionFile {
+  id: string;
+  file_name: string;
+  file_url: string;
+  file_type: string;
+}
+
 export interface HomeworkSubmission {
   id: string;
   homework_id: string;
@@ -664,7 +671,9 @@ export interface HomeworkSubmission {
   school_id: string;
   status: SubmissionStatus;
   remarks?: string | null;
-  submission_url?: string | null;
+  student_note: string | null;
+  submitted_at: string | null;
+  files: HomeworkSubmissionFile[];
   created_at: string;
   updated_at?: string | null;
 }
@@ -1118,16 +1127,14 @@ export interface CreateGatePassPayload {
 
 // ─── Notification Rules ───────────────────────────────────────────────────────
 export type NotificationEvent = 'ABSENT' | 'LATE' | 'HOLIDAY' | 'LEAVE_APPROVED' | 'LEAVE_REJECTED' | 'EARLY_EXIT' | 'MISSING_PUNCH' | 'GATE_PASS_APPROVED';
-export type NotificationChannel = 'EMAIL' | 'SMS' | 'PUSH' | 'ALL';
+export type NotificationChannel = 'PUSH' | 'EMAIL';
 export interface NotificationRule {
   id: string;
   school_id: string;
   event_type: NotificationEvent;
   notify_parent: boolean;
-  notify_student: boolean;
   notify_teacher: boolean;
   channel: NotificationChannel;
-  delay_minutes: number;
   is_active: boolean;
 }
 

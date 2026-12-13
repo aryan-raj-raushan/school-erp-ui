@@ -28,6 +28,13 @@ export function storageKeyFromLink(link: string): string | null {
   return link.match(STORAGE_KEY_PATTERN)?.[0] ?? null;
 }
 
+export async function fetchStoredFile(endpoint: string, link: string): Promise<Blob> {
+  const key = storageKeyFromLink(link);
+  if (!key) throw new Error('This file is not available for preview');
+  const res = await apiGateway.axiosInstance.get(endpoint, { params: { key }, responseType: 'blob' });
+  return res.data;
+}
+
 export const UploadsService = {
   async uploadImage(file: File, meta: UploadMeta): Promise<UploadResult> {
     const formData = new FormData();
@@ -50,13 +57,7 @@ export const UploadsService = {
   },
 
   async fetchFile(link: string): Promise<Blob> {
-    const key = storageKeyFromLink(link);
-    if (!key) throw new Error('This file is not available for preview');
-    const res = await apiGateway.axiosInstance.get(ENDPOINTS.uploads.file, {
-      params: { key },
-      responseType: 'blob',
-    });
-    return res.data;
+    return fetchStoredFile(ENDPOINTS.uploads.file, link);
   },
 
   async deleteFile(s3Key: string): Promise<void> {

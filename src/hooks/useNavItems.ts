@@ -7,16 +7,13 @@ import { MOBILE_TAB_CANDIDATES, MOBILE_TAB_LIMIT } from '@/constants/mobile-nav.
 import { selectNavMain } from '@/lib/route-permissions';
 import { useAuthStore } from '@/store/auth.store';
 import { AuthContext } from '@/types';
+import { findActiveItem, isActivePath } from '@/lib/nav-active';
 import type { NavItemConfig } from '@/types/layout/app-sidebar';
 
 export interface MobileTab {
   title: string;
   url: string;
   icon: NavItemConfig['icon'];
-}
-
-function isActivePath(pathname: string, url: string) {
-  return pathname === url || pathname.startsWith(`${url}/`);
 }
 
 export function useNavItems() {
@@ -47,11 +44,16 @@ export function useNavItems() {
         return roleOk && permOk && hasChildren;
       });
 
+    const listedUrls = new Set(
+      permittedMain.flatMap((item) => item.items ?? []).filter((sub) => !sub.hidden).map((sub) => sub.url),
+    );
+
     const navMain = permittedMain.map((item): NavItemConfig => {
       if (!item.items?.length) return item;
       const visible = item.items.filter((sub) => !sub.hidden);
       if (visible.length > 0) return { ...item, items: visible };
-      return { ...item, items: undefined, matchUrls: item.items.map((sub) => sub.url) };
+      const matchUrls = item.items.map((sub) => sub.url).filter((url) => !listedUrls.has(url));
+      return { ...item, items: undefined, matchUrls };
     });
 
     const navSecondary = secondarySource.filter(
@@ -79,10 +81,7 @@ export function useNavItems() {
       if (item.items?.length) item.items.forEach((s) => leaves.push({ title: s.title, url: s.url }));
       else if (item.url && item.url !== '#') leaves.push({ title: item.title, url: item.url });
     }
-    let current: { title: string; url: string } | undefined;
-    for (const l of leaves) {
-      if (isActivePath(pathname, l.url) && (!current || l.url.length > current.url.length)) current = l;
-    }
+    const current = findActiveItem(pathname, leaves);
 
     const isTabRoot = tabs.some((t) => pathname === t.url);
 

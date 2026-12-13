@@ -133,6 +133,22 @@ export interface UpsertRouteFeePayload {
   items: { fee_type_id: string; amount: number; is_enabled?: boolean }[];
 }
 
+export interface RouteStudent {
+  student_id: string;
+  first_name: string;
+  last_name: string | null;
+  admission_number: string | null;
+  class_name: string;
+  section_name: string | null;
+  start_date: string;
+}
+
+export interface AssignRouteStudentsPayload {
+  academic_year_id: string;
+  student_ids: string[];
+  start_date: string;
+}
+
 // ─── Fee Bills ───────────────────────────────────────────────────────────────
 
 export interface FeeBill {
@@ -231,7 +247,7 @@ export interface StudentMonthlyDue {
   roll_no: string | null;
   month: string;
   due_amount: string;
-  bill_ids: string[];
+  bills: { id: string; due_amount: string }[];
 }
 
 export interface FilterMonthlyDuesParams {
@@ -275,6 +291,7 @@ export interface DemandReceiptStudent {
     frequency: string;
     bill_month: string | null;
     total_amount: string;
+    late_fine_amount: string;
     paid_amount: string;
     due_amount: string;
     due_date: string | null;
@@ -298,10 +315,9 @@ export interface FeeLateRule {
   name: string;
   academic_year_id: string;
   applicable_fee_type_ids: string[];
-  late_fine_fee_type_id: string;
   late_fee_amount: string;
   days_after_due: number;
-  start_from_current_month: boolean;
+  applies_from: string;
   is_enabled: boolean;
   created_at: string;
 }
@@ -310,10 +326,9 @@ export interface CreateFeeLateRulePayload {
   name: string;
   academic_year_id: string;
   applicable_fee_type_ids: string[];
-  late_fine_fee_type_id: string;
   late_fee_amount: number;
   days_after_due: number;
-  start_from_current_month?: boolean;
+  applies_from?: string;
 }
 
 // ─── API Service Functions ───────────────────────────────────────────────────
@@ -355,9 +370,15 @@ export const transportRouteService = {
   delete: (id: string) =>
     apiGateway.delete(ENDPOINTS.fees.transportRouteById(id)),
   getFees: (id: string, academic_year_id: string) =>
-    apiGateway.get<{ data: TransportRouteFeeItem[] }>(ENDPOINTS.fees.transportRouteFees(id), { params: { academic_year_id } }),
+    apiGateway.get<TransportRouteFeeItem[]>(ENDPOINTS.fees.transportRouteFees(id), { params: { academic_year_id } }),
   upsertFees: (id: string, payload: UpsertRouteFeePayload) =>
-    apiGateway.put<{ data: TransportRouteFeeItem[] }>(ENDPOINTS.fees.transportRouteFees(id), payload),
+    apiGateway.put<TransportRouteFeeItem[]>(ENDPOINTS.fees.transportRouteFees(id), payload),
+  listStudents: (id: string, academic_year_id: string) =>
+    apiGateway.get<RouteStudent[]>(ENDPOINTS.fees.transportRouteStudents(id), { params: { academic_year_id } }),
+  assignStudents: (id: string, payload: AssignRouteStudentsPayload) =>
+    apiGateway.put<{ assigned: number; bills_created: number }>(ENDPOINTS.fees.transportRouteStudents(id), payload),
+  removeStudent: (studentId: string, academic_year_id: string) =>
+    apiGateway.delete<{ bills_cancelled: number }>(ENDPOINTS.fees.transportStudentById(studentId), { params: { academic_year_id } }),
 };
 
 export const feeBillService = {
@@ -374,7 +395,9 @@ export const feeBillService = {
   pay: (id: string, payload: CreateFeePaymentPayload) =>
     apiGateway.post<{ data: FeeBillPayment }>(ENDPOINTS.fees.payBill(id), payload),
   payments: (id: string) =>
-    apiGateway.get<{ data: FeeBillPayment[] }>(ENDPOINTS.fees.billPayments(id)),
+    apiGateway.get<FeeBillPayment[]>(ENDPOINTS.fees.billPayments(id)),
+  discount: (id: string, payload: { discount_amount: number; reason?: string }) =>
+    apiGateway.post<FeeBill>(ENDPOINTS.fees.billDiscount(id), payload),
   deletePayment: (id: string) =>
     apiGateway.delete(ENDPOINTS.fees.deletePayment(id)),
 };
@@ -394,6 +417,11 @@ export const feeBulkService = {
 export const demandReceiptService = {
   get: (params: GenerateDemandReceiptParams) =>
     apiGateway.get<{ data: DemandReceiptStudent[] }>(ENDPOINTS.fees.demandReceipt, { params }),
+};
+
+export const feeDueDayService = {
+  get: () => apiGateway.get<{ due_day: number }>(ENDPOINTS.fees.dueDay),
+  update: (due_day: number) => apiGateway.put<{ due_day: number }>(ENDPOINTS.fees.dueDay, { due_day }),
 };
 
 export const feeLateRuleService = {

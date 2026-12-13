@@ -19,7 +19,7 @@ import type { Student } from '@/types';
 import type { StudentParent } from '@/types/students.types';
 import { billBalanceDue, type PaymentsTab } from '@/constants/fee-payments.constants';
 import { errorMessage } from '@/lib/api-error';
-import { confirmCreate } from '@/components/ui/confirm-dialog';
+import { confirmAction, confirmCreate } from '@/components/ui/confirm-dialog';
 import { useSessionState } from './useSessionState';
 
 export function useFeesPayments() {
@@ -75,10 +75,11 @@ export function useFeesPayments() {
 
   // ─── Student payment ─────────────────────────────────────────────────────────
   const [studentBills, setStudentBills] = useState<FeeBill[]>([]);
-  const [billPaymentsMap, setBillPaymentsMap] = useState<Record<string, FeeBillPayment[]>>({});
-  const [expandedBillId, setExpandedBillId] = useState<string | null>(null);
-  const [loadingPaymentsFor, setLoadingPaymentsFor] = useState<string | null>(null);
+  const [historyBill, setHistoryBill] = useState<FeeBill | null>(null);
   const [billPayments, setBillPayments] = useState<FeeBillPayment[]>([]);
+  const [loadingBillPayments, setLoadingBillPayments] = useState(false);
+  const [discountBill, setDiscountBill] = useState<FeeBill | null>(null);
+  const [billDiscountForm, setBillDiscountForm] = useState({ amount: '', reason: '' });
   const [loadingStudentBills, setLoadingStudentBills] = useState(false);
 
   // ─── Finance accounts ────────────────────────────────────────────────────────
@@ -101,7 +102,6 @@ export function useFeesPayments() {
 
   // ─── Derived ─────────────────────────────────────────────────────────────────
   const regularPlanId = feePlans.find(p => p.plan_type === 'Regular')?.id ?? feePlans[0]?.id ?? '';
-  const classFeeTypes = allFeeTypes.filter(t => t.fee_category === 'Class');
 
   // ─── Fetch functions ─────────────────────────────────────────────────────────
   const fetchCreateClassStudents = useCallback(async (academicYearId: string, classId: string) => {
@@ -173,8 +173,6 @@ export function useFeesPayments() {
     setStudentBills([]);
     setStudentStructure([]);
     setStudentParents([]);
-    setBillPaymentsMap({});
-    setExpandedBillId(null);
     setSelectedStudentId('');
   }, []);
 
@@ -187,31 +185,6 @@ export function useFeesPayments() {
       onSuccess?.();
     } catch (err) { toast.error(errorMessage(err, 'Failed to generate bills')); }
     finally { setGeneratingBills(false); }
-  }, []);
-
-  const toggleBillPayments = useCallback(async (billId: string) => {
-    if (expandedBillId === billId) { setExpandedBillId(null); return; }
-    setExpandedBillId(billId);
-    if (billPaymentsMap[billId]) return;
-    setLoadingPaymentsFor(billId);
-    try {
-      const res = await feeBillService.payments(billId);
-      const data = (res as any).data ?? res;
-      setBillPaymentsMap(prev => ({ ...prev, [billId]: data }));
-    } catch (err) { toast.error(errorMessage(err, 'Failed to load payment history')); }
-    finally { setLoadingPaymentsFor(null); }
-  }, [expandedBillId, billPaymentsMap]);
-
-  const deleteBillPayment = useCallback(async (paymentId: string, billId: string, onSuccess?: () => void) => {
-    try {
-      await feeBillService.deletePayment(paymentId);
-      setBillPaymentsMap(prev => ({
-        ...prev,
-        [billId]: (prev[billId] ?? []).filter(p => p.id !== paymentId),
-      }));
-      toast.success('Payment deleted');
-      onSuccess?.();
-    } catch (err) { toast.error(errorMessage(err, 'Failed to delete payment')); }
   }, []);
 
   const fetchFinanceAccounts = useCallback(async () => {
@@ -232,16 +205,21 @@ export function useFeesPayments() {
     finally { setLoadingStudentBills(false); }
   }, []);
 
-  const fetchBillPayments = useCallback(async (billId: string) => {
+  const openBillHistory = useCallback(async (bill: FeeBill) => {
+    setHistoryBill(bill);
+    setBillPayments([]);
+    setLoadingBillPayments(true);
     try {
-      const res = await feeBillService.payments(billId);
-      setBillPayments((res as any).data ?? res);
+      const res = await feeBillService.payments(bill.id);
+      setBillPayments(res.data);
     } catch (err) { toast.error(errorMessage(err, 'Failed to load payment history')); }
+    finally { setLoadingBillPayments(false); }
   }, []);
 
-  const fetchFinanceAccountsMemo = useCallback(async () => {
-    fetchFinanceAccounts();
-  }, [fetchFinanceAccounts]);
+  const openBillDiscount = useCallback((bill: FeeBill) => {
+    setDiscountBill(bill);
+    setBillDiscountForm({ amount: '', reason: '' });
+  }, []);
 
   const payBill = async (billId: string, payload: CreateFeePaymentPayload, onSuccess?: () => void) => {
     try {
@@ -361,6 +339,9 @@ export function useFeesPayments() {
     setPayForm({ amount: parseFloat(due.due_amount), payment_mode: 'CASH', payment_date: new Date().toISOString().split('T')[0] });
   };
 
+  const closeBillHistory = () => setHistoryBill(null);
+  const closeBillDiscount = () => setDiscountBill(null);
+
   const closePayModal = () => {
     setPayingBill(null);
     setPayingDue(null);
@@ -417,6 +398,47 @@ export function useFeesPayments() {
     return null;
   };
 
+  const refreshSelectedStudent = () => {
+    if (selectedStudent) {
+      fetchStudentData(selectedStudent, studentFilter.academic_year_id, regularPlanId, studentFilter.class_id);
+    }
+  };
+
+  const reversePayment = async (payment: FeeBillPayment) => {
+    const confirmed = await confirmAction({
+      title: `Reverse the payment of ₹${parseFloat(payment.amount).toLocaleString('en-IN')}?`,
+      description: 'The bill becomes due again and the linked income entry is removed.',
+      confirmLabel: 'Reverse payment',
+      destructive: true,
+    });
+    if (!confirmed) return;
+    try {
+      await feeBillService.deletePayment(payment.id);
+      toast.success('Payment reversed');
+      setHistoryBill(null);
+      refreshSelectedStudent();
+    } catch (err) { toast.error(errorMessage(err, 'Failed to reverse payment')); }
+  };
+
+  const handleBillDiscount = async () => {
+    if (!discountBill) return;
+    const amount = parseFloat(billDiscountForm.amount) || 0;
+    const due = billBalanceDue(discountBill);
+    if (amount <= 0 || amount > due + 0.001) {
+      toast.error(`Enter an amount up to ₹${due.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`);
+      return;
+    }
+    try {
+      await feeBillService.discount(discountBill.id, {
+        discount_amount: amount,
+        reason: billDiscountForm.reason.trim() || undefined,
+      });
+      toast.success('Discount applied');
+      setDiscountBill(null);
+      refreshSelectedStudent();
+    } catch (err) { toast.error(errorMessage(err, 'Failed to apply discount')); }
+  };
+
   const handlePayBill = async () => {
     if (!payingBill || !selectedStudent) return;
     const problem = payFormError(billBalanceDue(payingBill));
@@ -446,16 +468,27 @@ export function useFeesPayments() {
   };
 
   const handleMonthlyPay = async () => {
-    if (!payingDue || !payingDue.bill_ids.length) return;
+    if (!payingDue || !payingDue.bills.length) return;
     const problem = payFormError(parseFloat(payingDue.due_amount));
     if (problem) {
       toast.error(problem);
       return;
     }
-    await payBill(payingDue.bill_ids[0], payForm, () => {
+    let left = Number(payForm.amount);
+    try {
+      for (const bill of payingDue.bills) {
+        const amount = Math.round(Math.min(left, parseFloat(bill.due_amount)) * 100) / 100;
+        if (amount <= 0) continue;
+        await feeBillService.pay(bill.id, { ...payForm, amount });
+        left -= amount;
+      }
+      toast.success('Payment recorded successfully');
       setPayingDue(null);
-      fetchMonthlyDues(monthlyFilter);
-    });
+    } catch (err) {
+      toast.error(errorMessage(err, 'Failed to record payment'));
+      if (left < Number(payForm.amount)) setPayingDue(null);
+    }
+    fetchMonthlyDues(monthlyFilter);
   };
 
   const handleCreateBill = async () => {
@@ -551,18 +584,20 @@ export function useFeesPayments() {
     // Generate bills
     generatingBills, generateStudentBills,
     // Bill payment history
-    billPaymentsMap, expandedBillId, loadingPaymentsFor,
-    toggleBillPayments, deleteBillPayment,
+    historyBill, billPayments, loadingBillPayments,
+    openBillHistory, closeBillHistory, reversePayment,
+    // Discount on one bill
+    discountBill, billDiscountForm, setBillDiscountForm,
+    openBillDiscount, closeBillDiscount, handleBillDiscount,
     // Student payment — direct
     studentBills, loadingStudentBills, fetchStudentBills,
-    billPayments, fetchBillPayments,
     payBill,
     // Finance accounts
     financeAccounts, loadingAccounts, fetchFinanceAccounts,
     // Create bill tab
     createStudents, loadingCreateStudents, fetchCreateClassStudents,
     // Derived
-    regularPlanId, classFeeTypes,
+    regularPlanId,
     // Create payment
     createManualBill,
     // Monthly dues

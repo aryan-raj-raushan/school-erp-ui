@@ -118,3 +118,14 @@ export function ParentTabButton({
     />
   );
 }
+
+const DRAWER_TILE =
+  "flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[11px] font-medium active:bg-muted";
+
+const drawerTileTones = {
+  active: "text-foreground",
+  muted: "text-muted-foreground",
+  danger: "text-rose-600 active:bg-rose-500/10 dark:text-rose-400",
+};
+
+export const drawerTile = (tone: keyof typeof drawerTileTones) => cn(DRAWER_TILE, drawerTileTones[tone]);

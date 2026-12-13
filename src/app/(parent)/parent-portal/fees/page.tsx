@@ -5,7 +5,7 @@ import { Receipt } from "lucide-react";
 import { useParentFees } from "@/hooks/useParentFees";
 import { UpiPaySheet } from "@/components/parent/UpiPaySheet";
 import type { ParentFeeBill } from "@/services/parent-portal.service";
-import { monthValueToLabel } from "@/constants/fee-payments.constants";
+import { billBalanceDue, billPayable, monthValueToLabel } from "@/constants/fee-payments.constants";
 
 function fmtRupees(v: string | number) {
   const n = typeof v === "string" ? parseFloat(v) : v;
@@ -59,7 +59,8 @@ export default function ParentFeesPage() {
       ) : (
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           {bills.map((bill) => {
-            const due = parseFloat(bill.total_amount) - parseFloat(bill.paid_amount) - parseFloat(bill.discount_amount ?? "0");
+            const due = billBalanceDue(bill);
+            const lateFine = parseFloat(bill.late_fine_amount ?? "0");
             const claim = claimByBill.get(bill.id);
             const awaitingConfirmation = claim?.status === "PENDING_VERIFICATION";
             const isPayable = canPayOnline && bill.status !== "PAID" && bill.status !== "WAIVED" && due > 0 && !awaitingConfirmation;
@@ -76,7 +77,8 @@ export default function ParentFeesPage() {
                 </Div>
                 <Div type="row" justify="between" align="center" className="gap-2">
                   <P color="muted" className="text-sm">
-                    {fmtRupees(bill.paid_amount)} paid of {fmtRupees(bill.total_amount)}
+                    {fmtRupees(bill.paid_amount)} paid of {fmtRupees(billPayable(bill))}
+                    {lateFine > 0 && ` (late fine ${fmtRupees(lateFine)})`}
                   </P>
                   {awaitingConfirmation && <Badge variant="warning">Confirming payment</Badge>}
                   {isPayable && (

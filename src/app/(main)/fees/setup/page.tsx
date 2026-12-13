@@ -5,6 +5,7 @@ import { Plus, Trash2, Pencil, Save, ChevronDown, ChevronRight, Search, GripVert
 import { Div, Button, Badge, Spinner, Icon, P, FormField, Input, FormCard, SectionCard, Table, TableHead, TableHeadRow, TableHeaderCell, TableBody, TableRow, TableCell, TableEmptyRow, PageHeader, PageCol, ResponsiveSelect, ResponsiveModalContainer, DataTable, type ColumnDef, RowActions, Span } from '@/components/ui';
 import { MultiSelect } from '@/components/ui/multi-select';
 import { Tabs } from '@/components/ui/tabs';
+import { TransportRouteDetails } from '@/components/finance/TransportRouteDetails';
 import { useFeesSetup } from '@/hooks/useFeesSetup';
 import { PERMISSIONS } from '@/constants/permissions.registry';
 
@@ -32,10 +33,11 @@ export default function FeeSetupPage() {
     handleLoadStructure, handleSaveStructure,
     handleDrop, addToBuilder, removeFromBuilder, updateBuilderAmount,
     transportRoutes, loadingRoutes,
-    routeFees, routeFeesAcademicYear, setRouteFeesAcademicYear,
+    routeFeesAcademicYear, setRouteFeesAcademicYear,
     deleteTransportRoute,
-    openAddRoute, handleSaveRoute, handleRouteExpand,
+    openAddRoute, openEditRoute, handleSaveRoute, handleRouteExpand,
     lateRules, loadingLateRules, deleteLateRule, handleSaveLateRule,
+    dueDay, setDueDay, saveDueDay,
     fetchFeePlans,
     FEE_FREQUENCIES, MONTHS, FEE_SETUP_TABS,
   } = useFeesSetup();
@@ -119,6 +121,11 @@ export default function FeeSetupPage() {
         accessorKey: 'days_after_due',
         header: 'Days After Due',
         cell: ({ row }) => `${row.original.days_after_due} days`,
+      },
+      {
+        accessorKey: 'applies_from',
+        header: 'Bills Due From',
+        cell: ({ row }) => new Date(row.original.applies_from).toLocaleDateString('en-IN', { dateStyle: 'medium' }),
       },
       {
         accessorKey: 'academic_year_id',
@@ -531,7 +538,7 @@ export default function FeeSetupPage() {
             </Button>
           </Div>
           <FormCard title="Transport Route Configuration">
-            <FormField label="Academic Year for Fees">
+            <FormField label="Academic Year">
               <ResponsiveSelect value={routeFeesAcademicYear} onChange={e => setRouteFeesAcademicYear(e.target.value)}
                 customPlaceholder="Select Year"
                 options={(academicYears as any[]).map(y => ({ value: y.id, label: `${y.name ?? y.year_name}${y.is_current ? ' (Current)' : ''}` }))}
@@ -557,33 +564,25 @@ export default function FeeSetupPage() {
                         <P color="default" weight="medium">{r.name}</P>
                         {r.description && <P size="xs">{r.description}</P>}
                       </Div>
-                      <Button permission={PERMISSIONS.fees.delete} size="sm" variant="ghost" onClick={e => { e.stopPropagation(); deleteTransportRoute(r.id); }}>
-                        <Icon icon={Trash2} type="sm-danger" />
-                      </Button>
+                      <Div type="row" gap="xs">
+                        <Button permission={PERMISSIONS.fees.update} size="sm" variant="ghost" aria-label={`Edit ${r.name}`} onClick={e => { e.stopPropagation(); openEditRoute(r); }}>
+                          <Icon icon={Pencil} type="sm" />
+                        </Button>
+                        <Button permission={PERMISSIONS.fees.delete} size="sm" variant="ghost" aria-label={`Delete ${r.name}`} onClick={e => { e.stopPropagation(); deleteTransportRoute(r.id); }}>
+                          <Icon icon={Trash2} type="sm-danger" />
+                        </Button>
+                      </Div>
                     </Div>
                     {expandedRoute === r.id && (
                       <Div className="border-t border-border/50 p-4">
-                        {!routeFeesAcademicYear ? (
-                          <P>Select an academic year above to view route fees.</P>
-                        ) : routeFees.length === 0 ? (
-                          <P>No transport fee types configured yet.</P>
+                        {routeFeesAcademicYear ? (
+                          <TransportRouteDetails
+                            key={`${r.id}:${routeFeesAcademicYear}`}
+                            routeId={r.id}
+                            academicYearId={routeFeesAcademicYear}
+                          />
                         ) : (
-                          <Table>
-                            <TableHead><TableHeadRow>
-                              <TableHeaderCell>Fee Type</TableHeaderCell>
-                              <TableHeaderCell>Frequency</TableHeaderCell>
-                              <TableHeaderCell>Amount (₹)</TableHeaderCell>
-                            </TableHeadRow></TableHead>
-                            <TableBody>
-                              {routeFees.map(f => (
-                                <TableRow key={f.fee_type_id}>
-                                  <TableCell primary>{f.fee_type_name}</TableCell>
-                                  <TableCell>{f.frequency}</TableCell>
-                                  <TableCell>₹{parseFloat(f.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</TableCell>
-                                </TableRow>
-                              ))}
-                            </TableBody>
-                          </Table>
+                          <P>Select an academic year above to set route fees and students.</P>
                         )}
                       </Div>
                     )}
@@ -598,6 +597,21 @@ export default function FeeSetupPage() {
       {/* ─── Late Payment Rules ─────────────────────────────────────────────── */}
       {tab === 'late-rules' && (
         <Div type="col" gap="lg">
+          <FormCard title="Due Day">
+            <Div type="row" align="end" wrap gap="md">
+              <FormField label="Monthly bills are due on day">
+                <Input type="number" min="1" max="28" className="w-32" value={dueDay} onChange={e => setDueDay(e.target.value)} />
+              </FormField>
+              <Button permission={PERMISSIONS.fees.update} onClick={saveDueDay}>Save</Button>
+            </Div>
+            <P size="xs" className="mt-2">
+              New bills get this due date, and unpaid bills of the coming months move to it.
+            </P>
+          </FormCard>
+          <P>
+            The late fee is added to an unpaid bill once, the night after the allowed days pass. To waive it, give a
+            discount on that bill in Fee Payments.
+          </P>
           <Div type="row" justify="end">
             <Button permission={PERMISSIONS.fees.create} size="sm" onClick={() => setShowLateRuleModal(true)}>
               <Plus className="w-4 h-4 mr-1" /> Add Rule
@@ -662,7 +676,7 @@ export default function FeeSetupPage() {
       </ResponsiveModalContainer>
 
       {/* ─── Route Modal ────────────────────────────────────────────────────── */}
-      <ResponsiveModalContainer isOpen={showRouteModal} onClose={() => setShowRouteModal(false)} title="Add Transport Route">
+      <ResponsiveModalContainer isOpen={showRouteModal} onClose={() => setShowRouteModal(false)} title={routeForm.id ? 'Edit Transport Route' : 'Add Transport Route'}>
         <Div className="px-4 py-4">
           <Div type="col" gap="md">
             <FormField label="Route Name" required>
@@ -679,7 +693,7 @@ export default function FeeSetupPage() {
         </Div>
         <Div type="row" className="flex justify-end gap-2 px-4 py-3 border-t border-border/30">
           <Button variant="secondary" onClick={() => setShowRouteModal(false)}>Cancel</Button>
-          <Button onClick={handleSaveRoute} disabled={!routeForm.name}>Create</Button>
+          <Button onClick={handleSaveRoute} disabled={!routeForm.name}>{routeForm.id ? 'Update' : 'Create'}</Button>
         </Div>
       </ResponsiveModalContainer>
 
@@ -715,17 +729,15 @@ export default function FeeSetupPage() {
               <MultiSelect
                 value={lateRuleForm.applicable_fee_type_ids}
                 onChange={ids => setLateRuleForm(f => ({ ...f, applicable_fee_type_ids: ids }))}
-                options={classFeeTypes.map(t => ({ value: t.id, label: t.name }))}
+                options={[...classFeeTypes, ...transportFeeTypes].map(t => ({ value: t.id, label: t.name }))}
                 placeholder="Select fee types this rule applies to"
               />
             </FormField>
-            <FormField label="Late Fine Fee Type">
-              <ResponsiveSelect value={lateRuleForm.late_fine_fee_type_id}
-                onChange={e => setLateRuleForm(f => ({ ...f, late_fine_fee_type_id: e.target.value }))}
-                customPlaceholder="Select fee type for late fine"
-                options={classFeeTypes.map(t => ({ value: t.id, label: t.name }))}
-              />
+            <FormField label="Fine bills due from">
+              <Input type="date" value={lateRuleForm.applies_from}
+                onChange={e => setLateRuleForm(f => ({ ...f, applies_from: e.target.value }))} />
             </FormField>
+            <P size="xs">Left blank, the rule starts today. Bills due earlier are never fined.</P>
           </Div>
         </Div>
         <Div type="row" className="flex justify-end gap-2 px-4 py-3 border-t border-border/30">

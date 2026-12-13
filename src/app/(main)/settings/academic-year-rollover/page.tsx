@@ -116,8 +116,10 @@ export default function AcademicYearPage() {
         <Div className="px-4 py-4">
           <Div type="col" gap="md">
             <P>
-              Copies leave policies and carries forward balances to the target
-              year.
+              Copies classes with their sections, subjects and teachers, plus
+              leave policies and balances, and makes the target year current.
+              Fee structure and timetables are not copied. Afterwards, move
+              students up from Students → Promote Students.
             </P>
             <P>From year:</P>
             <ResponsiveSelect

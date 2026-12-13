@@ -26,6 +26,6 @@ export const EMPTY_FEE_TYPE: CreateFeeTypePayload & { id?: string } = {
 export const EMPTY_ROUTE: CreateTransportRoutePayload & { id?: string } = { name: '', description: '' };
 
 export const EMPTY_LATE_RULE = {
-  name: '', academic_year_id: '', late_fee_amount: '', days_after_due: '', late_fine_fee_type_id: '',
+  name: '', academic_year_id: '', late_fee_amount: '', days_after_due: '', applies_from: '',
   applicable_fee_type_ids: [] as string[],
 };

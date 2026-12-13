@@ -25,15 +25,27 @@ export const ACCOUNT_PAGE = {
   passwordHint: 'Changing your password signs you out on every device',
 } as const;
 
-export const JOIN_PAGE = {
-  title: 'Join the admin panel',
-  subtitle: (name: string, email: string) => `Hi ${name}, set a password for ${email} to finish setting up your account`,
+const JOIN_COMMON = {
   checking: 'Checking your invite…',
-  invalid: 'This invite link is invalid or has expired. Ask your Super Admin to send a new one.',
-  missing: 'Open the link from your invite email to continue.',
+  missing: 'Open the link from your invite to continue.',
   password: 'Password',
   confirm: 'Confirm password',
   submit: 'Set password',
-  done: 'Password set — sign in with your email and new password',
   backToLogin: 'Go to sign in',
+  subtitle: (name: string, login: string) => `Hi ${name}, set a password for ${login} to finish setting up your account`,
+} as const;
+
+export const JOIN_PAGE = {
+  team: {
+    ...JOIN_COMMON,
+    title: 'Join the admin panel',
+    invalid: 'This invite link is invalid or has expired. Ask your Super Admin to send a new one.',
+    done: 'Password set — sign in with your email and new password',
+  },
+  staff: {
+    ...JOIN_COMMON,
+    title: 'Set your password',
+    invalid: 'This invite link is invalid or has expired. Ask your school to send a new one.',
+    done: 'Password set — sign in with your mobile number and new password',
+  },
 } as const;

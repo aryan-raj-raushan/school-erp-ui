@@ -8,12 +8,13 @@ import { Dialog as SheetPrimitive } from "radix-ui";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useSidebar } from "@/components/ui/sidebar";
-import { DrawerIconBox, DrawerLabel, DrawerChevron, DrawerCollapse, DrawerSubLink } from "@/components/ui/mobile-nav";
+import { drawerTile, DrawerIconBox, DrawerLabel, DrawerChevron, DrawerCollapse, DrawerSubLink } from "@/components/ui/mobile-nav";
 import { useDashboardLayout } from "@/hooks/useDashboardLayout";
 import { useNavItems } from "@/hooks/useNavItems";
 import { useSchoolLogo } from "@/hooks/useSchoolLogo";
+import { StaffUnreadBadge } from "@/components/messages/StaffUnreadBadge";
 import { APP } from "@/constants";
-import { cn } from "@/lib/utils";
+import { findActiveItem } from "@/lib/nav-active";
 import { telHref, useSchoolSupport } from "./SupportContact";
 import type { NavItemConfig } from "@/types/layout/app-sidebar";
 
@@ -41,6 +42,7 @@ function DrawerSection({
   onToggle: () => void;
   onNavigate: () => void;
 }) {
+  const pathname = usePathname();
   const children = item.items ?? [];
 
   if (children.length === 0) {
@@ -54,11 +56,12 @@ function DrawerSection({
       >
         <IconBox icon={item.icon} active={active} />
         <DrawerLabel active={active}>{item.title}</DrawerLabel>
+        {item.showsUnreadMessages && <StaffUnreadBadge />}
       </Link>
     );
   }
 
-  const sectionActive = children.some((c) => isActive(c.url));
+  const activeChild = findActiveItem(pathname, children);
   return (
     <div>
       <button
@@ -67,8 +70,8 @@ function DrawerSection({
         aria-expanded={isOpen}
         className="flex min-h-11 w-full items-center gap-3 rounded-xl px-2 text-left active:bg-muted"
       >
-        <IconBox icon={item.icon} active={sectionActive} />
-        <DrawerLabel active={sectionActive}>{item.title}</DrawerLabel>
+        <IconBox icon={item.icon} active={!!activeChild} />
+        <DrawerLabel active={!!activeChild}>{item.title}</DrawerLabel>
         <DrawerChevron open={isOpen} />
       </button>
 
@@ -76,7 +79,7 @@ function DrawerSection({
         <div className="overflow-hidden">
           <ul className="mb-1 ml-[23px] flex flex-col border-l border-border pl-3">
             {children.map((sub) => {
-              const active = isActive(sub.url);
+              const active = sub === activeChild;
               return (
                 <li key={sub.url}>
                   <DrawerSubLink
@@ -96,8 +99,6 @@ function DrawerSection({
     </div>
   );
 }
-
-const TILE = "flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[11px] font-medium active:bg-muted";
 
 export function MobileDrawer() {
   const { openMobile, setOpenMobile } = useSidebar();
@@ -186,7 +187,7 @@ export function MobileDrawer() {
                 key={item.url}
                 href={item.url}
                 onClick={close}
-                className={cn(TILE, active ? "text-foreground" : "text-muted-foreground")}
+                className={drawerTile(active ? "active" : "muted")}
                 style={active ? { background: TINT } : undefined}
               >
                 <item.icon size={18} />
@@ -195,7 +196,7 @@ export function MobileDrawer() {
             );
           })}
           {supportHref && (
-            <a href={supportHref} className={cn(TILE, "text-muted-foreground")}>
+            <a href={supportHref} className={drawerTile("muted")}>
               <Headset size={18} />
               <span>Support</span>
             </a>
@@ -206,7 +207,7 @@ export function MobileDrawer() {
               close();
               logout();
             }}
-            className={cn(TILE, "text-rose-600 active:bg-rose-500/10 dark:text-rose-400")}
+            className={drawerTile("danger")}
           >
             <LogOut size={18} />
             <span>Log out</span>

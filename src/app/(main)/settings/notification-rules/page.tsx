@@ -2,174 +2,97 @@
 
 import { useNotificationRules } from "@/hooks/useNotificationRules";
 import {
+  Button,
+  type ColumnDef,
+  DataTable,
+  Div,
+  P,
   PageCol,
   PageHeader,
-  Div,
-  Button,
-  Badge,
-  DataTable,
+  ResponsiveSelect,
   Spinner,
-  P,
-  type ColumnDef,
-  PageHeaderConfig,
 } from "@/components/ui";
-import type { NotificationRule, NotificationEvent } from "@/types";
+import type { NotificationChannel, NotificationRule } from "@/types";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { NotificationRulesMobile } from "@/components/settings/NotificationRulesMobile";
+import {
+  NOTIFICATION_CHANNEL_OPTIONS,
+  NOTIFICATION_EVENTS,
+  NOTIFICATION_RULES_PAGE as PAGE,
+} from "@/constants/notification-rules.constants";
 import { PERMISSIONS } from "@/constants/permissions.registry";
 import { usePermissions } from "@/hooks/usePermissions";
 
-const ALL_EVENTS: NotificationEvent[] = [
-  "ABSENT",
-  "LATE",
-  "HOLIDAY",
-  "LEAVE_APPROVED",
-  "LEAVE_REJECTED",
-  "EARLY_EXIT",
-  "MISSING_PUNCH",
-  "GATE_PASS_APPROVED",
-];
+type EventRow = (typeof NOTIFICATION_EVENTS)[number];
+type Switch = "notify_parent" | "notify_teacher" | "is_active";
 
 export default function NotificationRulesPage() {
   const isMobile = useIsMobile();
   const { rules, isLoading, savingEvent, updateRule } = useNotificationRules();
   const canUpdate = usePermissions().hasPermission(PERMISSIONS.schoolSettings.update);
 
-  const findRule = (evt: NotificationEvent): Partial<NotificationRule> =>
-    rules.find((r) => r.event_type === evt) ?? {};
+  const findRule = ({ event }: EventRow): Partial<NotificationRule> => rules.find((r) => r.event_type === event) ?? {};
 
-  const columns: ColumnDef<{ event: NotificationEvent }>[] = [
-    { header: "Event", accessorKey: "event" },
-    {
-      header: "Parent",
-      id: "parent",
-      cell: ({ row }) => {
-        const rule = findRule(row.original.event);
-        return (
-          <Button
-            size="sm"
-            variant={rule.notify_parent ? "default" : "outline"}
-            loading={savingEvent === row.original.event}
-            disabled={!canUpdate}
-            onClick={() =>
-              updateRule(row.original.event, {
-                notify_parent: !rule.notify_parent,
-              })
-            }
-          >
-            {rule.notify_parent ? "ON" : "OFF"}
-          </Button>
-        );
-      },
-    },
-    {
-      header: "Student",
-      id: "student",
-      cell: ({ row }) => {
-        const rule = findRule(row.original.event);
-        return (
-          <Button
-            size="sm"
-            variant={rule.notify_student ? "default" : "outline"}
-            loading={savingEvent === row.original.event}
-            disabled={!canUpdate}
-            onClick={() =>
-              updateRule(row.original.event, {
-                notify_student: !rule.notify_student,
-              })
-            }
-          >
-            {rule.notify_student ? "ON" : "OFF"}
-          </Button>
-        );
-      },
-    },
-    {
-      header: "Teacher",
-      id: "teacher",
-      cell: ({ row }) => {
-        const rule = findRule(row.original.event);
-        return (
-          <Button
-            size="sm"
-            variant={rule.notify_teacher ? "default" : "outline"}
-            loading={savingEvent === row.original.event}
-            disabled={!canUpdate}
-            onClick={() =>
-              updateRule(row.original.event, {
-                notify_teacher: !rule.notify_teacher,
-              })
-            }
-          >
-            {rule.notify_teacher ? "ON" : "OFF"}
-          </Button>
-        );
-      },
-    },
-    {
-      header: "Channel",
-      id: "channel",
-      cell: ({ row }) => {
-        const rule = findRule(row.original.event);
-        return <Badge variant="info">{rule.channel ?? "—"}</Badge>;
-      },
-    },
-    {
-      header: "Active",
-      id: "active",
-      cell: ({ row }) => {
-        const rule = findRule(row.original.event);
-        return (
-          <Button
-            size="sm"
-            variant={rule.is_active ? "default" : "outline"}
-            loading={savingEvent === row.original.event}
-            disabled={!canUpdate}
-            onClick={() =>
-              updateRule(row.original.event, { is_active: !rule.is_active })
-            }
-          >
-            {rule.is_active ? "Active" : "Inactive"}
-          </Button>
-        );
-      },
-    },
-  ];
-
-  const tableData = ALL_EVENTS.map((event) => ({ event }));
-
-  const pageHeaderConfig: PageHeaderConfig = {
-    title: "Notification Rules",
-    subtitle: "Configure when and how notifications are sent",
-  };
-
-  if (isMobile) {
-    return isLoading ? (
-      <Div type="row" justify="center" className="py-20">
-        <Spinner />
-      </Div>
-    ) : (
-      <NotificationRulesMobile
-        events={ALL_EVENTS}
-        rules={rules}
-        savingEvent={savingEvent}
-        readOnly={!canUpdate}
-        onUpdate={updateRule}
-      />
+  function switchCell(row: EventRow, field: Switch, on: string, off: string) {
+    const isOn = !!findRule(row)[field];
+    return (
+      <Button
+        size="sm"
+        variant={isOn ? "default" : "outline"}
+        loading={savingEvent === row.event}
+        disabled={!canUpdate}
+        onClick={() => updateRule(row.event, { [field]: !isOn })}
+      >
+        {isOn ? on : off}
+      </Button>
     );
   }
 
+  if (isLoading) {
+    return (
+      <Div type="row" justify="center" className="py-20">
+        <Spinner />
+      </Div>
+    );
+  }
+
+  if (isMobile) {
+    return <NotificationRulesMobile rules={rules} savingEvent={savingEvent} readOnly={!canUpdate} onUpdate={updateRule} />;
+  }
+
+  const columns: ColumnDef<EventRow>[] = [
+    { header: "Event", accessorKey: "label" },
+    { header: "Parent", id: "parent", cell: ({ row }) => switchCell(row.original, "notify_parent", "ON", "OFF") },
+    {
+      header: "Staff",
+      id: "teacher",
+      cell: ({ row }) => (
+        <Div type="col" gap="xs" align="start">
+          {switchCell(row.original, "notify_teacher", "ON", "OFF")}
+          <P color="muted" size="xs">{row.original.staffHint}</P>
+        </Div>
+      ),
+    },
+    {
+      header: "Sent by",
+      id: "channel",
+      cell: ({ row }) => (
+        <ResponsiveSelect
+          value={findRule(row.original).channel ?? "PUSH"}
+          disabled={!canUpdate || savingEvent === row.original.event}
+          options={NOTIFICATION_CHANNEL_OPTIONS}
+          onChange={(e) => updateRule(row.original.event, { channel: e.target.value as NotificationChannel })}
+        />
+      ),
+    },
+    { header: "Active", id: "active", cell: ({ row }) => switchCell(row.original, "is_active", "Active", "Inactive") },
+  ];
+
   return (
     <PageCol>
-      <PageHeader {...pageHeaderConfig} />
-
-      {isLoading ? (
-        <Spinner />
-      ) : (
-        <DataTable columns={columns} data={tableData} />
-      )}
-
-      {canUpdate && <P>Changes are saved immediately on toggle.</P>}
+      <PageHeader title={PAGE.title} subtitle={PAGE.subtitle} />
+      <DataTable columns={columns} data={NOTIFICATION_EVENTS} />
+      {canUpdate && <P>{PAGE.saved}</P>}
     </PageCol>
   );
 }

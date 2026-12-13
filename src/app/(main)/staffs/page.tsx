@@ -26,6 +26,7 @@ import {
   UserX,
   UserCheck,
   KeyRound,
+  MailPlus,
   Trash2,
   Plus,
   FileSpreadsheet,
@@ -37,6 +38,8 @@ import { useBulkImport } from "@/hooks/useBulkImport";
 import { PERMISSIONS } from "@/constants/permissions.registry";
 import { WhatsAppButton } from "@/components/shared/WhatsAppButton";
 import { CredentialsDialog } from "@/components/shared/CredentialsDialog";
+import { InviteLinkModal } from "@/components/shared/InviteLinkModal";
+import { useStaffInvite } from "@/hooks/useStaffInvite";
 
 type PersistedStaffFilters = Pick<StaffFilters, "status" | "role">;
 
@@ -59,6 +62,7 @@ function StaffsDesktop() {
     roles,
     refetch,
   } = useStaffsPage();
+  const { invite, sendInvite, closeInvite } = useStaffInvite();
   const staffImport = useBulkImport("staff", { title: "Staff", onImported: () => refetch() });
 
   const {
@@ -190,10 +194,10 @@ function StaffsDesktop() {
         header: STAFF_PAGE.table.phone,
         cell: ({ row }) =>
           row.original.phone_number ? (
-            <span className="inline-flex items-center gap-1">
+            <Div type="row" align="center" gap="xs">
               {row.original.phone_number}
               <WhatsAppButton phone={row.original.phone_number} dialCode={row.original.dial_code} />
-            </span>
+            </Div>
           ) : (
             "—"
           ),
@@ -223,6 +227,13 @@ function StaffsDesktop() {
                   permission: PERMISSIONS.staff.update,
                   icon: <Pencil size={14} />,
                   onClick: () => navigateToEdit(row.original.id),
+                },
+                {
+                  label: "Send invite link",
+                  permission: PERMISSIONS.staff.update,
+                  icon: <MailPlus size={14} />,
+                  hidden: !row.original.is_active,
+                  onClick: () => sendInvite(row.original),
                 },
                 {
                   label: "Reset login password",
@@ -272,6 +283,7 @@ function StaffsDesktop() {
       navigateToView,
       navigateToEdit,
       resetStaffPassword,
+      sendInvite,
       offboardStaff,
       reonboardStaff,
       removeStaff,
@@ -285,6 +297,7 @@ function StaffsDesktop() {
         credentials={issuedCredentials}
         onClose={clearIssuedCredentials}
       />
+      <InviteLinkModal invite={invite} onClose={closeInvite} />
       <PageHeader sticky {...pageHeaderConfig} />
 
       <FilterToolbar

@@ -1,6 +1,7 @@
 import { apiGateway } from '@/lib/api-gateway/api-gateway.instance';
 import { ENDPOINTS } from '@/lib/api-gateway/endpoints';
-import type { StudentStatus, AttendanceRecord, Homework, HomeworkSubmission } from '@/types';
+import { fetchStoredFile } from '@/services/uploads.service';
+import type { StudentStatus, AttendanceRecord, HomeworkAttachment, HomeworkStatus, HomeworkSubmission } from '@/types';
 
 export interface ChildSummary {
   student_id: string;
@@ -70,6 +71,9 @@ export interface ParentHomeworkItem {
   description?: string;
   due_date: string | null;
   subject_name?: string;
+  status: HomeworkStatus;
+  student_upload_allowed: boolean;
+  attachments: HomeworkAttachment[];
   submission: HomeworkSubmission | null;
 }
 
@@ -167,9 +171,20 @@ export const ParentPortalService = {
     return res.data;
   },
 
-  async getHomework(): Promise<ParentHomeworkItem[] | Homework[]> {
-    const res = await apiGateway.get<ParentHomeworkItem[] | Homework[]>(ENDPOINTS.parentPortal.homework);
+  async getHomework(): Promise<ParentHomeworkItem[]> {
+    const res = await apiGateway.get<ParentHomeworkItem[]>(ENDPOINTS.parentPortal.homework);
     return res.data;
+  },
+
+  async submitHomework(id: string, files: File[], note: string): Promise<void> {
+    const formData = new FormData();
+    files.forEach((file) => formData.append('files', file));
+    if (note) formData.append('note', note);
+    await apiGateway.upload(ENDPOINTS.parentPortal.homeworkSubmission(id), formData);
+  },
+
+  async fetchHomeworkFile(link: string): Promise<Blob> {
+    return fetchStoredFile(ENDPOINTS.parentPortal.homeworkFile, link);
   },
 
   async getTimetableToday(): Promise<TimetablePeriod[]> {

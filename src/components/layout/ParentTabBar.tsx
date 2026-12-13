@@ -12,10 +12,13 @@ import {
   MobileTabLink,
 } from "@/components/ui";
 import {
+  PARENT_MESSAGES_URL,
   PARENT_NAV_MAIN,
   PARENT_NAV_TABS,
 } from "@/constants/layout/app-parent-nav.constants";
 import { ROUTES } from "@/constants";
+import { UnreadBadge } from "@/components/messages/UnreadBadge";
+import { useParentUnreadMessages } from "@/hooks/useUnreadMessages";
 import { haptic } from "@/lib/haptics";
 
 const PILL_STYLE = {
@@ -42,6 +45,7 @@ export function ParentTabBar({
 }) {
   const pathname = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
+  const unreadMessages = useParentUnreadMessages();
 
   const tabUrls = new Set(PARENT_NAV_TABS.map((t) => t.url));
   const moreItems = PARENT_NAV_MAIN.filter((item) => !tabUrls.has(item.url));
@@ -96,6 +100,9 @@ export function ParentTabBar({
               className="relative"
               style={moreActive || moreOpen ? { color: "var(--theme-active-text)" } : undefined}
             />
+            {unreadMessages > 0 && (
+              <span aria-hidden className="absolute right-3 top-0.5 h-2.5 w-2.5 rounded-full bg-destructive" />
+            )}
           </span>
           <MobileTabLabel active={moreActive}>More</MobileTabLabel>
         </MobileTabButton>
@@ -109,6 +116,7 @@ export function ParentTabBar({
               href: item.url,
               label: item.title,
               icon: item.icon,
+              trailing: item.url === PARENT_MESSAGES_URL ? <UnreadBadge count={unreadMessages} /> : undefined,
             }))}
           />
           <button

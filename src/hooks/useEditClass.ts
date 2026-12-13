@@ -32,12 +32,36 @@ const editClassSchema = z.object({
 
 export type EditClassFormValues = z.infer<typeof editClassSchema>;
 
+export interface SectionSetup {
+  teacherId: string;
+  room: string;
+  /** Blank means the section has no limit. */
+  capacity: string;
+}
+
+const NEW_SECTION: SectionSetup = { teacherId: '', room: '', capacity: '40' };
+
+const toSetup = (section: Section): SectionSetup => ({
+  teacherId: section.class_teacher_id ?? '',
+  room: section.room_number ?? '',
+  capacity: section.max_strength ? String(section.max_strength) : '',
+});
+
+const toPayload = ({ teacherId, room, capacity }: SectionSetup) => ({
+  class_teacher_id: teacherId || null,
+  room_number: room.trim() || null,
+  max_strength: Number(capacity) || null,
+});
+
+const isSameSetup = (a: SectionSetup, b: SectionSetup) =>
+  a.teacherId === b.teacherId && a.room.trim() === b.room.trim() && a.capacity === b.capacity;
+
 export function useEditClass(classId: string) {
   const router = useRouter();
   const [years, setYears] = useState<AcademicYear[]>([]);
   const [existingSections, setExistingSections] = useState<Section[]>([]);
   const [teachers, setTeachers] = useState<StaffOption[]>([]);
-  const [teacherBySection, setTeacherBySection] = useState<Record<string, string>>({});
+  const [setupBySection, setSetupBySection] = useState<Record<string, SectionSetup>>({});
   const [isLoadingData, setIsLoadingData] = useState(true);
 
   const form = useForm<EditClassFormValues>({
@@ -56,9 +80,7 @@ export function useEditClass(classId: string) {
       ]);
       setYears(yearsRes.items);
       setExistingSections(sectionsRes.items);
-      setTeacherBySection(
-        Object.fromEntries(sectionsRes.items.map((s) => [s.name, s.class_teacher_id ?? ''])),
-      );
+      setSetupBySection(Object.fromEntries(sectionsRes.items.map((s) => [s.name, toSetup(s)])));
       form.reset({
         name: cls.name,
         academic_year_id: cls.academic_year_id,
@@ -86,8 +108,15 @@ export function useEditClass(classId: string) {
       .catch((err) => toast.error(errorMessage(err, 'Failed to load teachers')));
   }, []);
 
-  function setClassTeacher(section: string, teacherId: string) {
-    setTeacherBySection((current) => ({ ...current, [section]: teacherId }));
+  function getSectionSetup(section: string): SectionSetup {
+    return setupBySection[section] ?? NEW_SECTION;
+  }
+
+  function changeSectionSetup(section: string, change: Partial<SectionSetup>) {
+    setSetupBySection((current) => ({
+      ...current,
+      [section]: { ...(current[section] ?? NEW_SECTION), ...change },
+    }));
   }
 
   function toggleSection(name: string) {
@@ -125,23 +154,15 @@ export function useEditClass(classId: string) {
       const toAdd = values.sections.filter((n) => !existingNames.includes(n));
       const toRemove = existingSections.filter((s) => !values.sections.includes(s.name));
 
-      const toReassign = existingSections.filter(
-        (s) =>
-          values.sections.includes(s.name) &&
-          (teacherBySection[s.name] ?? '') !== (s.class_teacher_id ?? ''),
+      const toUpdate = existingSections.filter(
+        (s) => values.sections.includes(s.name) && !isSameSetup(getSectionSetup(s.name), toSetup(s)),
       );
 
       await Promise.all([
         ...toAdd.map((name) =>
-          SectionsService.create({
-            name,
-            class_id: classId,
-            class_teacher_id: teacherBySection[name] || undefined,
-          }),
+          SectionsService.create({ name, class_id: classId, ...toPayload(getSectionSetup(name)) }),
         ),
-        ...toReassign.map((s) =>
-          SectionsService.update(s.id, { class_teacher_id: teacherBySection[s.name] || null }),
-        ),
+        ...toUpdate.map((s) => SectionsService.update(s.id, toPayload(getSectionSetup(s.name)))),
         ...toRemove.map((s) => SectionsService.remove(s.id)),
       ]);
 
@@ -168,8 +189,8 @@ export function useEditClass(classId: string) {
     setSections,
     toggleIsActive,
     teachers,
-    teacherBySection,
-    setClassTeacher,
+    getSectionSetup,
+    changeSectionSetup,
     handleBack,
   };
 }

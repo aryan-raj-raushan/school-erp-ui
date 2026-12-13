@@ -44,7 +44,7 @@ export interface ClassMobileFormProps {
   onCancel: () => void;
   years: ReadonlyArray<Pick<AcademicYear, "id" | "name">>;
   sectionNames: ReadonlyArray<string>;
-  classTeacherFields?: ReactNode;
+  sectionSetupFields?: ReactNode;
   classTypes: Pick<
     ClassTypeCrud,
     "classTypeItems" | "isClassTypesLoading" | "addClassType" | "updateClassType" | "deleteClassType"
@@ -59,7 +59,7 @@ export function ClassMobileForm({
   onCancel,
   years,
   sectionNames,
-  classTeacherFields,
+  sectionSetupFields,
   classTypes,
 }: ClassMobileFormProps) {
   const { control, register, formState } = form;
@@ -172,7 +172,7 @@ export function ClassMobileForm({
               />
             )}
           />
-          {classTeacherFields}
+          {sectionSetupFields}
           <MobileTextArea
             label="Description"
             placeholder="Optional notes about this class"

@@ -7,6 +7,7 @@ import {
   Pencil,
   Phone,
   KeyRound,
+  MailPlus,
   Trash2,
   UserCheck,
   UserCog,
@@ -27,6 +28,8 @@ import { ROUTES, STAFF_PAGE, formatPersonName } from "@/constants";
 import type { StaffFilters } from "@/services/staff.service";
 import type { Staff } from "@/types";
 import { CredentialsDialog } from "@/components/shared/CredentialsDialog";
+import { InviteLinkModal } from "@/components/shared/InviteLinkModal";
+import { useStaffInvite } from "@/hooks/useStaffInvite";
 import { PERMISSIONS } from "@/constants/permissions.registry";
 
 function fullName(staff: Staff) {
@@ -38,6 +41,7 @@ export function StaffMobileList() {
   const [actionTarget, setActionTarget] = useState<Staff | null>(null);
 
   const list = useStaffInfinite();
+  const { invite, sendInvite, closeInvite } = useStaffInvite();
   const filterConfig = useStaffFilterConfig(list.filters, list.updateFilters);
 
   const roleLabel = (staff: Staff) =>
@@ -53,6 +57,7 @@ export function StaffMobileList() {
         credentials={list.issuedCredentials}
         onClose={list.clearIssuedCredentials}
       />
+      <InviteLinkModal invite={invite} onClose={closeInvite} />
       <MobileListScreen
         filterFields={filterConfig.filterFields}
         filterValues={filterConfig.filterValues}
@@ -128,6 +133,13 @@ export function StaffMobileList() {
                   onClick: () => {
                     window.location.href = `mailto:${actionTarget.email}`;
                   },
+                },
+                {
+                  label: "Send invite link",
+                  permission: PERMISSIONS.staff.update,
+                  icon: <MailPlus size={18} />,
+                  hidden: !actionTarget.is_active,
+                  onClick: () => void sendInvite(actionTarget),
                 },
                 {
                   label: "Reset login password",

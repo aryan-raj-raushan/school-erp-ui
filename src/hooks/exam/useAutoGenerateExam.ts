@@ -60,6 +60,7 @@ export function useAutoGenerateExam() {
     setExamTerm(template.exam_term);
     setDefaultExamMarks(template.default_exam_marks);
     setDefaultPassingMarks(template.default_passing_marks);
+    setSubjectDurationMinutes(template.default_duration_minutes);
   }, [templateId, templates]);
 
   const loadMappings = useCallback(async () => {

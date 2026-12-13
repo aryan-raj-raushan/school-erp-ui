@@ -96,9 +96,13 @@ export interface StaffLoginCredentials {
   temporary_password: string;
 }
 
+export interface StaffInvite {
+  email_sent: boolean;
+  invite_url: string;
+}
+
 export interface CreatedStaff {
   staff: Staff;
-  inviteToken: string;
   login_credentials?: StaffLoginCredentials;
 }
 
@@ -151,6 +155,23 @@ export const StaffService = {
   async resetPassword(id: string): Promise<StaffLoginCredentials> {
     const res = await apiGateway.post<StaffLoginCredentials>(ENDPOINTS.staff.resetPassword(id), {});
     return res.data;
+  },
+
+  async resendInvite(id: string): Promise<StaffInvite> {
+    const res = await apiGateway.post<StaffInvite>(ENDPOINTS.invite.resend(id), {});
+    return res.data;
+  },
+
+  async getInvite(token: string): Promise<{ login_id: string; first_name: string }> {
+    const res = await apiGateway.get<{ login_id: string; first_name: string }>(ENDPOINTS.invite.byToken(token), {
+      skipAuth: true,
+      skipRefresh: true,
+    });
+    return res.data;
+  },
+
+  async acceptInvite(token: string, password: string): Promise<void> {
+    await apiGateway.post(ENDPOINTS.invite.accept, { token, password }, { skipAuth: true, skipRefresh: true });
   },
 
   async update(id: string, payload: UpdateStaffPayload): Promise<Staff> {

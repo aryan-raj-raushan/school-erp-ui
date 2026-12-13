@@ -13,6 +13,8 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
 } from "@/components/ui/sidebar";
+import { StaffUnreadBadge } from "@/components/messages/StaffUnreadBadge";
+import { findActiveItem } from "@/lib/nav-active";
 import { NavItemConfig } from "@/types/layout/app-sidebar";
 import { NavTooltip } from "../ui/nav-tooltip";
 
@@ -85,6 +87,8 @@ export function NavMain({ items, isCollapsed }: NavMainProps) {
               ? (item.items?.some((sub) => pathname.startsWith(sub.url)) ?? false)
               : pathname.startsWith(item.url ?? "") || (item.matchUrls?.some((url) => pathname.startsWith(url)) ?? false);
 
+            const activeSubItem = findActiveItem(pathname, item.items ?? []);
+
             const isOpen =
               openItem === item.title ||
               (isParentActive && openItem === null);
@@ -130,6 +134,7 @@ export function NavMain({ items, isCollapsed }: NavMainProps) {
                         <Link href={item.url ?? "#"}>
                           <item.icon />
                           <span style={labelStyle(isCollapsed)}>{item.title}</span>
+                          {item.showsUnreadMessages && !isCollapsed && <StaffUnreadBadge />}
                         </Link>
                       </SidebarMenuButton>
                     )}
@@ -152,7 +157,7 @@ export function NavMain({ items, isCollapsed }: NavMainProps) {
                               <SidebarMenuItem key={subItem.title}>
                                 <SidebarMenuButton
                                   asChild
-                                  isActive={pathname.startsWith(subItem.url)}
+                                  isActive={subItem === activeSubItem}
                                 >
                                   <Link href={subItem.url}>
                                     <span>{subItem.title}</span>

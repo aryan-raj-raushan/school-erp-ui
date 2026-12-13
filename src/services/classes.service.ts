@@ -38,8 +38,8 @@ export interface SectionFilters {
 export interface CreateSectionPayload {
   name: string;
   class_id: string;
-  room_number?: string;
-  max_strength?: number;
+  room_number?: string | null;
+  max_strength?: number | null;
   class_teacher_id?: string | null;
 }
 

@@ -7,13 +7,14 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
 import { JOIN_PAGE, ROUTES } from '@/constants';
-import { useCompanyInvite } from '@/hooks/useCompanyInvite';
+import { useAccountInvite, type InviteAudience } from '@/hooks/useAccountInvite';
 import { acceptInviteSchema, type AcceptInviteFormValues } from '@/lib/validations/company-account.validation';
 import { AuthCard, Button, Div, FormField, Input, P, Spinner } from '@/components/ui';
 
-function JoinForm({ token }: { token: string }) {
+function JoinForm({ audience, token }: { audience: InviteAudience; token: string }) {
+  const text = JOIN_PAGE[audience];
   const router = useRouter();
-  const { invite, accept } = useCompanyInvite(token);
+  const { invite, accept } = useAccountInvite(audience, token);
   const form = useForm<AcceptInviteFormValues>({
     mode: 'onTouched',
     resolver: zodResolver(acceptInviteSchema),
@@ -23,10 +24,10 @@ function JoinForm({ token }: { token: string }) {
   async function onSubmit(values: AcceptInviteFormValues) {
     try {
       await accept(values.password);
-      toast.success(JOIN_PAGE.done);
+      toast.success(text.done);
       router.replace(ROUTES.login);
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : JOIN_PAGE.invalid);
+      toast.error(err instanceof Error ? err.message : text.invalid);
     }
   }
 
@@ -34,33 +35,33 @@ function JoinForm({ token }: { token: string }) {
     return (
       <Div type="row" align="center" gap="sm">
         <Spinner />
-        <P>{JOIN_PAGE.checking}</P>
+        <P>{text.checking}</P>
       </Div>
     );
   }
 
   if (invite.kind === 'invalid') {
     return (
-      <AuthCard title={JOIN_PAGE.title} subtitle={JOIN_PAGE.invalid}>
+      <AuthCard title={text.title} subtitle={text.invalid}>
         <Link href={ROUTES.login} className="text-sm font-medium text-primary hover:underline">
-          {JOIN_PAGE.backToLogin}
+          {text.backToLogin}
         </Link>
       </AuthCard>
     );
   }
 
   return (
-    <AuthCard title={JOIN_PAGE.title} subtitle={JOIN_PAGE.subtitle(invite.firstName, invite.email)}>
+    <AuthCard title={text.title} subtitle={text.subtitle(invite.firstName, invite.login)}>
       <form onSubmit={form.handleSubmit(onSubmit)}>
         <Div type="col" gap="md">
-          <FormField label={JOIN_PAGE.password} htmlFor="password" error={form.formState.errors.password?.message}>
+          <FormField label={text.password} htmlFor="password" error={form.formState.errors.password?.message}>
             <Input id="password" type="password" autoComplete="new-password" {...form.register('password')} />
           </FormField>
-          <FormField label={JOIN_PAGE.confirm} htmlFor="confirm_password" error={form.formState.errors.confirm_password?.message}>
+          <FormField label={text.confirm} htmlFor="confirm_password" error={form.formState.errors.confirm_password?.message}>
             <Input id="confirm_password" type="password" autoComplete="new-password" {...form.register('confirm_password')} />
           </FormField>
           <Button type="submit" loading={form.formState.isSubmitting} fullWidth>
-            {JOIN_PAGE.submit}
+            {text.submit}
           </Button>
         </Div>
       </form>
@@ -69,17 +70,20 @@ function JoinForm({ token }: { token: string }) {
 }
 
 function JoinContent() {
-  const token = useSearchParams().get('token');
+  const params = useSearchParams();
+  const token = params.get('token');
+  const audience: InviteAudience = params.get('for') === 'staff' ? 'staff' : 'team';
+  const text = JOIN_PAGE[audience];
   if (!token) {
     return (
-      <AuthCard title={JOIN_PAGE.title} subtitle={JOIN_PAGE.missing}>
+      <AuthCard title={text.title} subtitle={text.missing}>
         <Link href={ROUTES.login} className="text-sm font-medium text-primary hover:underline">
-          {JOIN_PAGE.backToLogin}
+          {text.backToLogin}
         </Link>
       </AuthCard>
     );
   }
-  return <JoinForm token={token} />;
+  return <JoinForm audience={audience} token={token} />;
 }
 
 export default function JoinPage() {

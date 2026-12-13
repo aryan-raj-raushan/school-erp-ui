@@ -8,18 +8,17 @@ import {
   feeClassStructureService,
   transportRouteService,
   feeLateRuleService,
+  feeDueDayService,
   type FeeType,
   type FeePlan,
   type FeeClassStructureItem,
   type TransportRoute,
-  type TransportRouteFeeItem,
   type FeeLateRule,
   type CreateFeeTypePayload,
   type UpdateFeeTypePayload,
   type UpsertClassStructurePayload,
   type FilterClassStructureParams,
   type CreateTransportRoutePayload,
-  type UpsertRouteFeePayload,
   type CreateFeeLateRulePayload,
   FEE_CATEGORIES,
   FEE_FREQUENCIES,
@@ -81,12 +80,12 @@ export function useFeesSetup() {
   // Transport Routes
   const [transportRoutes, setTransportRoutes] = useState<TransportRoute[]>([]);
   const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null);
-  const [routeFees, setRouteFees] = useState<TransportRouteFeeItem[]>([]);
   const [routeFeesAcademicYear, setRouteFeesAcademicYear] = useState('');
   const [loadingRoutes, setLoadingRoutes] = useState(false);
 
   // Late Rules
   const [lateRules, setLateRules] = useState<FeeLateRule[]>([]);
+  const [dueDay, setDueDay] = useState('');
   const [loadingLateRules, setLoadingLateRules] = useState(false);
 
   const fetchLookups = useCallback(async () => {
@@ -97,6 +96,7 @@ export function useFeesSetup() {
         FinanceService.listHeads({ head_type: 'Income', limit: 100 }),
       ]);
       setAcademicYears(yrs.items ?? []);
+      setRouteFeesAcademicYear((id) => id || yrs.items?.find((y) => y.is_current)?.id || '');
       setClasses(cls.items ?? []);
       setIncomeHeads(heads.items ?? []);
     } catch (err) {
@@ -150,14 +150,6 @@ export function useFeesSetup() {
     finally { setLoadingRoutes(false); }
   }, []);
 
-  const fetchRouteFees = useCallback(async (routeId: string, academicYearId: string) => {
-    if (!academicYearId) return;
-    try {
-      const res = await transportRouteService.getFees(routeId, academicYearId);
-      setRouteFees((res as any).data ?? res);
-    } catch (err) { toast.error(errorMessage(err, 'Failed to load route fees')); }
-  }, []);
-
   const fetchLateRules = useCallback(async (academicYearId?: string) => {
     setLoadingLateRules(true);
     try {
@@ -167,6 +159,25 @@ export function useFeesSetup() {
     finally { setLoadingLateRules(false); }
   }, []);
 
+  const fetchDueDay = useCallback(async () => {
+    try {
+      const { data } = await feeDueDayService.get();
+      setDueDay(String(data.due_day));
+    } catch (err) { toast.error(errorMessage(err, 'Failed to load the due day')); }
+  }, []);
+
+  const saveDueDay = async () => {
+    const day = Number(dueDay);
+    if (!Number.isInteger(day) || day < 1 || day > 28) {
+      toast.error('Enter a day between 1 and 28');
+      return;
+    }
+    try {
+      await feeDueDayService.update(day);
+      toast.success('Due day saved');
+    } catch (err) { toast.error(errorMessage(err, 'Failed to save the due day')); }
+  };
+
   useEffect(() => { fetchLookups(); }, [fetchLookups]);
 
   // Lazy tab-based fetching
@@ -175,8 +186,13 @@ export function useFeesSetup() {
     else if (tab === 'transport-types') fetchTransportFeeTypes();
     else if (tab === 'plans') fetchFeePlans();
     else if (tab === 'routes') fetchTransportRoutes();
-    else if (tab === 'late-rules') fetchLateRules();
-  }, [tab, fetchClassFeeTypes, fetchTransportFeeTypes, fetchFeePlans, fetchTransportRoutes, fetchLateRules]);
+    else if (tab === 'late-rules') {
+      fetchLateRules();
+      fetchClassFeeTypes();
+      fetchTransportFeeTypes();
+      fetchDueDay();
+    }
+  }, [tab, fetchClassFeeTypes, fetchTransportFeeTypes, fetchFeePlans, fetchTransportRoutes, fetchLateRules, fetchDueDay]);
 
   // Sync classStructure → builderItems when structure loads
   useEffect(() => {
@@ -362,6 +378,14 @@ export function useFeesSetup() {
     } catch (err) { toast.error(errorMessage(err, 'Failed to create transport route')); }
   };
 
+  const updateTransportRoute = async (id: string, payload: CreateTransportRoutePayload) => {
+    try {
+      await transportRouteService.update(id, payload);
+      toast.success('Transport route updated');
+      fetchTransportRoutes();
+    } catch (err) { toast.error(errorMessage(err, 'Failed to update transport route')); }
+  };
+
   const deleteTransportRoute = async (id: string) => {
     try {
       await transportRouteService.delete(id);
@@ -370,30 +394,26 @@ export function useFeesSetup() {
     } catch (err) { toast.error(errorMessage(err, 'Failed to delete transport route')); }
   };
 
-  const saveRouteFees = async (routeId: string, payload: UpsertRouteFeePayload) => {
-    try {
-      await transportRouteService.upsertFees(routeId, payload);
-      toast.success('Route fees saved');
-      fetchRouteFees(routeId, payload.academic_year_id);
-    } catch (err) { toast.error(errorMessage(err, 'Failed to save route fees')); }
-  };
-
   const openAddRoute = () => {
     setRouteForm(EMPTY_ROUTE);
     setShowRouteModal(true);
   };
 
+  const openEditRoute = ({ id, name, description }: TransportRoute) => {
+    setRouteForm({ id, name, description: description ?? '' });
+    setShowRouteModal(true);
+  };
+
   const handleSaveRoute = async () => {
     const { id, ...payload } = routeForm;
-    if (!id) await createTransportRoute(payload);
+    if (id) await updateTransportRoute(id, payload);
+    else await createTransportRoute(payload);
     setShowRouteModal(false);
     setRouteForm(EMPTY_ROUTE);
   };
 
-  const handleRouteExpand = async (routeId: string) => {
-    if (expandedRoute === routeId) { setExpandedRoute(null); return; }
-    setExpandedRoute(routeId);
-    if (routeFeesAcademicYear) await fetchRouteFees(routeId, routeFeesAcademicYear);
+  const handleRouteExpand = (routeId: string) => {
+    setExpandedRoute((current) => (current === routeId ? null : routeId));
   };
 
   // Late rule actions
@@ -418,9 +438,9 @@ export function useFeesSetup() {
       name: lateRuleForm.name,
       academic_year_id: lateRuleForm.academic_year_id,
       applicable_fee_type_ids: lateRuleForm.applicable_fee_type_ids,
-      late_fine_fee_type_id: lateRuleForm.late_fine_fee_type_id,
       late_fee_amount: parseFloat(lateRuleForm.late_fee_amount) || 0,
       days_after_due: parseInt(lateRuleForm.days_after_due) || 0,
+      applies_from: lateRuleForm.applies_from || undefined,
     });
     setShowLateRuleModal(false);
     setLateRuleForm(EMPTY_LATE_RULE);
@@ -462,12 +482,13 @@ export function useFeesSetup() {
     // Transport routes
     transportRoutes, loadingRoutes, fetchTransportRoutes,
     selectedRouteId, setSelectedRouteId,
-    routeFees, routeFeesAcademicYear, setRouteFeesAcademicYear,
-    fetchRouteFees, createTransportRoute, deleteTransportRoute, saveRouteFees,
-    openAddRoute, handleSaveRoute, handleRouteExpand,
+    routeFeesAcademicYear, setRouteFeesAcademicYear,
+    createTransportRoute, deleteTransportRoute,
+    openAddRoute, openEditRoute, handleSaveRoute, handleRouteExpand,
     // Late rules
     lateRules, loadingLateRules, fetchLateRules, createLateRule, deleteLateRule,
     handleSaveLateRule,
+    dueDay, setDueDay, saveDueDay,
     // Constants
     FEE_CATEGORIES, FEE_FREQUENCIES, MONTHS, FEE_SETUP_TABS,
   };

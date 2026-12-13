@@ -10,6 +10,7 @@ export interface LinkListItem {
   label: string;
   description?: string;
   icon: LucideIcon;
+  trailing?: React.ReactNode;
 }
 
 /**
@@ -37,6 +38,7 @@ export function LinkList({ items }: { items: ReadonlyArray<LinkListItem> }) {
                 </span>
               )}
             </span>
+            {item.trailing}
             <ChevronRight size={18} className="shrink-0 text-muted-foreground" />
           </Link>
         </li>

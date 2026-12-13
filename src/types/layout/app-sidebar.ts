@@ -25,4 +25,6 @@ export interface NavItemConfig {
   items?: NavSubItemConfig[];
   /** Extra paths that highlight this item, e.g. the hidden pages behind a hub link */
   matchUrls?: string[];
+  /** Shows how many messages from parents are still unread */
+  showsUnreadMessages?: boolean;
 }

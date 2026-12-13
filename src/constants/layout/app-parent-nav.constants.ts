@@ -6,6 +6,7 @@ import {
   GraduationCap,
   Receipt,
   Megaphone,
+  MessagesSquare,
   CalendarOff,
   DoorOpen,
   Footprints,
@@ -18,6 +19,8 @@ export interface ParentNavItem {
   url: string;
   icon: typeof LayoutDashboard;
 }
+
+export const PARENT_MESSAGES_URL = `${ROUTES.parentPortal}/messages`;
 
 /**
  * Every entry here maps to a real, working parent-portal page + backend
@@ -34,6 +37,7 @@ export const PARENT_NAV_MAIN: ParentNavItem[] = [
   { title: 'Exams & Results', url: `${ROUTES.parentPortal}/exams`, icon: GraduationCap },
   { title: 'Fees', url: `${ROUTES.parentPortal}/fees`, icon: Receipt },
   { title: 'Notices', url: `${ROUTES.parentPortal}/notices`, icon: Megaphone },
+  { title: 'Messages', url: PARENT_MESSAGES_URL, icon: MessagesSquare },
   { title: 'Leave', url: `${ROUTES.parentPortal}/leave`, icon: CalendarOff },
   { title: 'Gate Passes', url: `${ROUTES.parentPortal}/gate-passes`, icon: DoorOpen },
   { title: 'Movements', url: `${ROUTES.parentPortal}/movements`, icon: Footprints },

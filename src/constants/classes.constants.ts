@@ -24,6 +24,8 @@ export const CLASSES_PAGE = {
     sections: 'Class Section',
     classTeacher: 'Class Teacher',
     unlistedTeacher: 'Current teacher (inactive)',
+    capacity: 'Max Students',
+    room: 'Room',
     description: 'Description',
     isActive: 'Enabled',
     submit: 'Create Class',
@@ -38,6 +40,8 @@ export const CLASSES_PAGE = {
     noOfSessions: '1',
     classCode: 'Enter Course Code',
     classTeacher: 'No class teacher',
+    capacity: 'No limit',
+    room: 'e.g. 101',
     description: 'Enter Description',
   },
 } as const;

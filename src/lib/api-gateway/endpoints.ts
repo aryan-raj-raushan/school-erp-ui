@@ -213,7 +213,9 @@ export const ENDPOINTS = {
     byId: (id: string) => `/staff-shifts/${id}`,
   },
   invite: {
-    verifyToken: "/invite/verify-token",
+    byToken: (token: string) => `/invite/${encodeURIComponent(token)}`,
+    accept: "/invite/accept",
+    resend: (staffId: string) => `/invite/resend/${staffId}`,
   },
   bulkImport: {
     template: (entity: string) => `/bulk-import/${entity}/template`,
@@ -237,12 +239,8 @@ export const ENDPOINTS = {
   },
   homework: {
     list: "/homework",
-    parent: "/homework/parent",
     byId: (id: string) => `/homework/${id}`,
     submissions: (hwId: string) => `/homework/${hwId}/submissions`,
-    studentSubmission: (hwId: string, studentId: string) =>
-      `/homework/${hwId}/submissions/${studentId}`,
-    parentList: "/parents/homeworks",
   },
   studyMaterials: {
     list: "/study-materials",
@@ -266,6 +264,10 @@ export const ENDPOINTS = {
     payBill: (id: string) => `/fees/bills/${id}/pay`,
     deletePayment: (id: string) => `/fees/bills/payments/${id}`,
     monthlyDues: "/fees/monthly-dues",
+    dueDay: "/fees/due-day",
+    billDiscount: (id: string) => `/fees/bills/${id}/discount`,
+    transportRouteStudents: (id: string) => `/fees/transport-routes/${id}/students`,
+    transportStudentById: (studentId: string) => `/fees/transport-routes/students/${studentId}`,
     bulkDiscount: "/fees/bulk-discount",
     bulkExtra: "/fees/bulk-extra",
     demandReceipt: "/fees/demand-receipt",
@@ -444,12 +446,21 @@ export const ENDPOINTS = {
     setupStatus: "/dashboard/setup-status",
     platform: "/platform/dashboard",
   },
+  promotions: {
+    bulk: "/promotions/bulk",
+  },
   notifications: {
     list: "/notifications",
     sent: "/notifications/sent",
     byId: (id: string) => `/notifications/${id}`,
     markRead: (id: string) => `/notifications/${id}/read`,
     markAllRead: "/notifications/read-all",
+  },
+  messages: {
+    staff: "/messages",
+    recipients: "/messages/recipients",
+    parent: "/parent-portal/messages",
+    contacts: "/parent-portal/messages/contacts",
   },
   parentPortal: {
     attendanceSummary: "/parent-portal/attendance/summary",
@@ -460,6 +471,8 @@ export const ENDPOINTS = {
     feeUpiIntent: (billId: string) => `/parent-portal/fees/bills/${billId}/pay/upi-intent`,
     feeUpiConfirm: (billId: string) => `/parent-portal/fees/bills/${billId}/pay/upi-confirm`,
     homework: "/parent-portal/homework",
+    homeworkFile: "/parent-portal/homework/file",
+    homeworkSubmission: (id: string) => `/parent-portal/homework/${id}/submission`,
     timetableToday: "/parent-portal/timetable/today",
     timetableWeek: "/parent-portal/timetable/week",
     examSchedule: "/parent-portal/exams/schedule",

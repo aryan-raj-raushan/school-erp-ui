@@ -8,8 +8,9 @@ import { STORAGE_FILTER_KEYS } from "@/constants/storage-filter-keys.constants";
 import {
   HOMEWORK_PAGE,
   HOMEWORK_STATUS_BADGE,
+  SUBMISSION_STATUS_OPTIONS,
 } from "@/constants";
-import type { Homework } from "@/types";
+import type { Homework, HomeworkSubmission } from "@/types";
 import {
   Div,
   Button,
@@ -31,9 +32,11 @@ import {
   TableCell,
   TableEmptyRow,
   Badge,
+  P,
   ResponsiveSelect,
   ResponsiveModalContainer,
 } from "@/components/ui";
+import { HomeworkFiles } from "@/components/homework/HomeworkFiles";
 import { PERMISSIONS } from "@/constants/permissions.registry";
 import { sessionOptions } from "@/lib/session-options";
 
@@ -42,6 +45,19 @@ type PersistedHomeworkFilters = {
   class_id?: string;
   subject_id?: string;
 };
+
+/** What the student handed in from the parent app. */
+function StudentWork({ submission }: { submission?: HomeworkSubmission }) {
+  if (!submission?.files.length && !submission?.student_note) return null;
+  return (
+    <Div type="col" gap="xs" className="mt-2 font-normal">
+      <HomeworkFiles files={submission.files} />
+      {submission.student_note && (
+        <P color="muted" className="whitespace-pre-line text-sm">{submission.student_note}</P>
+      )}
+    </Div>
+  );
+}
 
 export default function HomeworkPage() {
   const {
@@ -60,6 +76,7 @@ export default function HomeworkPage() {
     goToNew,
     goToEdit,
     students,
+    submissions,
     submissionMap,
     showSubmissionsModal,
     setShowSubmissionsModal,
@@ -286,7 +303,10 @@ export default function HomeworkPage() {
                     students.map((s) => (
                       <TableRow key={s.id}>
                         <TableCell primary>
-                          {s.first_name} {s.last_name ?? ""}
+                          <Div type="col" gap="none" className="min-w-0">
+                            {s.first_name} {s.last_name ?? ""}
+                            <StudentWork submission={submissions.find((sub) => sub.student_id === s.id)} />
+                          </Div>
                         </TableCell>
                         <TableCell>
                           <ResponsiveSelect
@@ -294,12 +314,7 @@ export default function HomeworkPage() {
                             onChange={(e) =>
                               setSubmission(s.id, "status", e.target.value)
                             }
-                            options={[
-                              { value: "PENDING", label: "Pending" },
-                              { value: "SUBMITTED", label: "Submitted" },
-                              { value: "GRADED", label: "Graded" },
-                              { value: "LATE", label: "Late" },
-                            ]}
+                            options={[...SUBMISSION_STATUS_OPTIONS]}
                           />
                         </TableCell>
                         <TableCell>

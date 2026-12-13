@@ -57,7 +57,7 @@ export const SETTINGS_ITEMS: SettingItem[] = [
     slug: "academic-year-rollover",
     label: "Academic Year Rollover",
     description:
-      "Promote students, archive records, and roll over data to the next academic year.",
+      "Copy classes, subjects, teachers and leave balances to the next academic year.",
     icon: History,
   },
   {

@@ -74,14 +74,4 @@ export const HomeworkService = {
     const res = await apiGateway.post<HomeworkSubmission[]>(ENDPOINTS.homework.submissions(hwId), { submissions });
     return res.data;
   },
-
-  async getStudentSubmission(hwId: string, studentId: string): Promise<HomeworkSubmission> {
-    const res = await apiGateway.get<HomeworkSubmission>(ENDPOINTS.homework.studentSubmission(hwId, studentId));
-    return res.data;
-  },
-
-  async updateStudentSubmission(hwId: string, studentId: string, payload: Partial<SubmissionEntry> & { submission_url?: string }): Promise<HomeworkSubmission> {
-    const res = await apiGateway.put<HomeworkSubmission>(ENDPOINTS.homework.studentSubmission(hwId, studentId), payload);
-    return res.data;
-  },
 };
