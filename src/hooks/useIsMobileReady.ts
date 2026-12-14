@@ -15,7 +15,10 @@ export function useIsMobileReady(): boolean | undefined {
 
   useEffect(() => {
     const mql = window.matchMedia(`(max-width: ${MOBILE_MAX_WIDTH}px)`);
-    const update = () => setIsMobile(mql.matches);
+    const update = () => {
+      // While printing, the query measures the paper, not the screen.
+      if (!window.matchMedia("print").matches) setIsMobile(mql.matches);
+    };
     update();
     mql.addEventListener("change", update);
     return () => mql.removeEventListener("change", update);

@@ -1,5 +1,5 @@
 import type { BadgeVariant } from '@/components/ui/badge';
-import type { SubscriptionStatus } from '@/types';
+import type { PlanType, SubscriptionStatus } from '@/types';
 
 export const SUBSCRIPTION_STATUS_BADGE: Record<SubscriptionStatus, BadgeVariant> = {
   ACTIVE: 'success',
@@ -7,6 +7,7 @@ export const SUBSCRIPTION_STATUS_BADGE: Record<SubscriptionStatus, BadgeVariant>
   TRIAL: 'warning',
   CANCELLED: 'danger',
   EXPIRED: 'danger',
+  REPLACED: 'default',
 };
 
 export const SUBSCRIPTION_STATUS_OPTIONS: { value: SubscriptionStatus; label: string }[] = [
@@ -15,6 +16,7 @@ export const SUBSCRIPTION_STATUS_OPTIONS: { value: SubscriptionStatus; label: st
   { value: 'PENDING', label: 'Pending' },
   { value: 'EXPIRED', label: 'Expired' },
   { value: 'CANCELLED', label: 'Cancelled' },
+  { value: 'REPLACED', label: 'Replaced' },
 ];
 
 export const PLAN_TYPE_OPTIONS = [
@@ -25,9 +27,20 @@ export const PLAN_TYPE_OPTIONS = [
   { value: 'CUSTOM', label: 'Custom' },
 ] as const;
 
-export const BILLING_MODEL_OPTIONS = [
-  { value: 'FLAT', label: 'Flat Monthly Price' },
+/** Pricing that can be typed in for a single school. */
+export const CUSTOM_BILLING_MODEL_OPTIONS = [
+  { value: 'FLAT', label: 'Flat Price' },
   { value: 'PER_STUDENT', label: 'Per Student' },
+] as const;
+
+export const BILLING_MODEL_OPTIONS = [
+  ...CUSTOM_BILLING_MODEL_OPTIONS,
+  { value: 'PER_SEAT', label: 'Per Seat' },
+] as const;
+
+export const SEAT_CYCLE_OPTIONS = [
+  { value: 'MONTHLY', label: 'Monthly' },
+  { value: 'ANNUAL', label: 'Yearly' },
 ] as const;
 
 export const RESTRICTION_MODE_OPTIONS = [
@@ -45,6 +58,107 @@ export const PAYMENT_METHOD_OPTIONS = [
   { value: 'RAZORPAY', label: 'Razorpay' },
 ] as const;
 
+export const CYCLE_UNIT: Record<PlanType, string> = {
+  MONTHLY: 'month',
+  QUARTERLY: 'quarter',
+  HALF_YEARLY: 'half-year',
+  ANNUAL: 'year',
+  CUSTOM: 'month',
+};
+
+export const CHANGE_PLAN_DIALOG = {
+  action: 'Change plan',
+  title: 'Change plan',
+  current: (school: string, plan: string) => `${school} is on ${plan}.`,
+  plan: 'New plan',
+  selectPlan: 'Select a plan',
+  maxStudents: 'Max students',
+  maxStaff: 'Max staff',
+  seats: 'Seats',
+  seatsPlaceholder: 'e.g. 150',
+  billing: 'Billing',
+  planLimit: "Plan's limit",
+  unlimited: 'Unlimited',
+  keepPlan: (plan: string) => `Keep ${plan}, change limits only`,
+  keepSeatPlan: (plan: string) => `Keep ${plan}, change seats only`,
+  submit: 'Change plan',
+  schedule: 'Schedule change',
+  dismiss: 'Close',
+  scheduled: (plan: string, date: string) => `Moves to ${plan} on ${date}`,
+  scheduledLimits: (date: string) => `New limits from ${date}`,
+  cancelScheduled: 'Keep current plan',
+  cancelScheduledConfirm: (plan: string) => `Drop the scheduled change and stay on ${plan} with its current limits?`,
+} as const;
+
+export const PLAN_PREVIEW = {
+  direction: { NEW: 'New plan', UPGRADE: 'Upgrade', DOWNGRADE: 'Downgrade', SWITCH: 'Switch' },
+  starts: 'Starts',
+  now: 'Now',
+  price: 'Price',
+  closing: 'Final bill for the current plan',
+  credit: 'Credit on next bills',
+  seats: 'Seats',
+  extra: 'Extra for this billing period',
+  nextBill: 'Next bill',
+  afterThat: 'After that',
+  amountOn: (amount: string, date: string) => `${amount} on ${date}`,
+  firstBill: 'First bill',
+  endDate: 'Ends',
+} as const;
+
+export const RENEW_DIALOG = {
+  action: 'Renew',
+  title: 'Renew subscription',
+  active: (school: string, endDate: string) => `${school}'s term ends on ${endDate}. The new term continues from that date.`,
+  expired: (school: string, endDate: string) =>
+    `${school}'s subscription ended on ${endDate}. It continues from that date if the grace period is still running, otherwise from today.`,
+  plan: 'Plan',
+  samePlan: (plan: string) => `Same terms (${plan})`,
+  term: 'Renew for',
+  openEnded: 'Until cancelled',
+  seats: 'Seats',
+  billing: 'Billing',
+  termOption: (count: number, unit: string) => `${count} ${unit}${count === 1 ? '' : 's'}`,
+  termCounts: [1, 2, 3, 6, 12],
+  submit: 'Renew',
+  dismiss: 'Close',
+} as const;
+
+export const MY_PLAN = {
+  title: 'My plan',
+  none: 'You have no active plan. Choose one below to get started.',
+  expired: (date: string) => `Your plan ended on ${date}. Choose a plan to continue.`,
+  trialEnds: (date: string) => `Free trial until ${date}`,
+  ends: (date: string) => `Runs until ${date}`,
+  credit: (amount: string) => `${amount} credit will be used on your next bills`,
+  students: 'Students',
+  staff: 'Staff',
+  unlimited: 'Unlimited',
+  available: 'Available plans',
+  noPlans: 'To change your plan, please contact support.',
+  current: 'Current plan',
+  upgrade: 'Upgrade',
+  choose: 'Choose plan',
+  confirmTitle: (plan: string) => `Move to ${plan}?`,
+  seatsLeft: (count: number) => `Only ${count} student seat${count === 1 ? '' : 's'} left.`,
+  seatsFull: 'All student seats are used. You cannot add more students.',
+  studentCount: 'How many students do you want a price for?',
+  perCycle: { MONTHLY: 'Billed monthly', ANNUAL: 'Billed yearly' },
+  yearlySaving: (percent: number) => `${percent}% off`,
+  manage: 'View plan',
+} as const;
+
+export const ADD_SEATS = {
+  title: 'Add seats',
+  description: 'New seats work right away. For this billing period you pay only for the days left.',
+  option: (seats: number) => `${seats} seats`,
+  extra: (amount: string) => `+${amount} for this billing period`,
+  custom: 'Or enter the total seats you need',
+  customPlaceholder: (seats: number) => `More than ${seats}`,
+  confirmTitle: (seats: number) => `Increase to ${seats} seats?`,
+  confirm: 'Add seats',
+} as const;
+
 export const SUBSCRIPTIONS_PAGE = {
   title: 'Subscriptions',
   description: 'Assign billing plans and postpaid policy to schools',
@@ -52,8 +166,9 @@ export const SUBSCRIPTIONS_PAGE = {
   table: {
     school: 'School',
     plan: 'Plan',
-    type: 'Cycle',
     amount: 'Amount',
+    students: 'Students',
+    staff: 'Staff',
     status: 'Status',
     startDate: 'Start Date',
     endDate: 'End Date',
@@ -70,7 +185,7 @@ export const SUBSCRIPTIONS_PAGE = {
   extendAction: 'Extend',
   extendTitle: 'Extend subscription',
   extendDescription: (school: string, endDate: string) =>
-    `${school}'s subscription currently ends on ${endDate}. The extension is added to that date, or to today if it has already passed.`,
+    `${school}'s subscription currently ends on ${endDate}. The free extra days are added to that date, or to today if it has already passed. To start a new paid term, use Renew.`,
   extendDays: 'Days to extend',
   extendSubmit: 'Extend',
   extendDismiss: 'Close',
@@ -79,7 +194,7 @@ export const SUBSCRIPTIONS_PAGE = {
   cancelAction: 'Cancel subscription',
   cancelTitle: 'Cancel subscription?',
   cancelDescription: (school: string, plan: string) =>
-    `${school} will lose access under the "${plan}" plan. This cannot be undone.`,
+    `${school} will lose access under the "${plan}" plan and gets a final invoice for the days used. This cannot be undone.`,
   cancelPrompt: 'Reason for cancellation (optional)',
   cancelSubmit: 'Cancel subscription',
   cancelDismiss: 'Keep subscription',
@@ -99,6 +214,11 @@ export const SUBSCRIPTIONS_PAGE = {
     amount: 'Flat Amount (₹) *',
     pricePerStudent: 'Price per Student (₹) *',
     maxStudents: 'Max Students',
+    maxStaff: 'Max Staff',
+    seats: 'Seats',
+    seatsHint: 'The school is billed for these seats, whether they are filled or not.',
+    seatsRequired: 'Enter the number of seats',
+    limitsHint: "Leave blank to use the plan's limits. A custom plan with no limit is unlimited.",
     startDate: 'Start Date',
     endDate: 'End Date',
     trial: 'Free Trial',
@@ -118,6 +238,7 @@ export const SUBSCRIPTIONS_PAGE = {
     amount: '999',
     pricePerStudent: '10',
     maxStudents: '500',
+    maxStaff: '50',
     selectSchool: 'Select school',
     selectPlan: 'Select a plan (or leave blank for custom)',
     gracePeriod: '0',

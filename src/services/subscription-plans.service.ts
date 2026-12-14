@@ -1,6 +1,6 @@
 import { apiGateway } from '@/lib/api-gateway/api-gateway.instance';
 import { ENDPOINTS } from '@/lib/api-gateway/endpoints';
-import type { PaginationMeta, SubscriptionPlan, BillingModel, PlanType } from '@/types';
+import type { PaginationMeta, SubscriptionPlan, BillingModel, PlanSeatPricing, PlanType } from '@/types';
 
 export interface SubscriptionPlanFilters {
   page?: number;
@@ -21,7 +21,12 @@ export interface CreateSubscriptionPlanPayload {
   billing_model: BillingModel;
   flat_amount?: number;
   price_per_student?: number;
+  seat_pricing?: PlanSeatPricing;
   billing_cycle: PlanType;
+  description?: string | null;
+  max_students?: number | null;
+  max_staff?: number | null;
+  is_public?: boolean;
   is_active?: boolean;
 }
 

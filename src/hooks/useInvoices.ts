@@ -7,7 +7,7 @@ import { InvoicesService, type InvoiceFilters } from '@/services/invoices.servic
 import { PaymentsService } from '@/services/payments.service';
 import { UploadsService } from '@/services/uploads.service';
 import { useAuthStore } from '@/store/auth.store';
-import type { Invoice, InvoiceWithLineItems, PaginationMeta, PaymentMethod } from '@/types';
+import { AuthContext, type Invoice, type InvoiceWithLineItems, type PaginationMeta, type PaymentMethod } from '@/types';
 
 declare global {
   interface Window {
@@ -40,6 +40,7 @@ export function useInvoices(initialFilters: InvoiceFilters = {}) {
   const [filters, setFilters] = useState<InvoiceFilters>(initialFilters);
   const [isLoading, setIsLoading] = useState(false);
   const user = useAuthStore((s) => s.user);
+  const isSchool = useAuthStore((s) => s.context === AuthContext.SCHOOL);
 
   const [viewingInvoice, setViewingInvoice] = useState<InvoiceWithLineItems | null>(null);
   const [isDetailLoading, setIsDetailLoading] = useState(false);
@@ -174,5 +175,7 @@ export function useInvoices(initialFilters: InvoiceFilters = {}) {
     showPayModal, openPayModal, closePayModal, isPaying,
     submitManualPayment, payWithRazorpay,
     updateFilters,
+    refetch: fetchInvoices,
+    isSchool,
   };
 }

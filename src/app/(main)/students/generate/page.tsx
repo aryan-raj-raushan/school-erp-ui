@@ -41,6 +41,8 @@ import {
 import { StudentCardMobile } from "@/components/student/StudentCardMobile";
 import { useIsMobileReady } from "@/hooks/useIsMobileReady";
 import { exportCardAsPng, exportCardsAsZip, waitForPaint } from "@/lib/card-export";
+import { printSheet } from "@/lib/print";
+import { PrintSheet } from "@/components/print/PrintSheet";
 import { errorMessage } from "@/lib/api-error";
 import { sessionOptions } from "@/lib/session-options";
 
@@ -50,7 +52,7 @@ function GenerateDesktop() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const preselectedStudentId = searchParams.get("studentId");
-  const printRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
   const bulkAreaRef = useRef<HTMLDivElement>(null);
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [printTarget, setPrintTarget] = useState<"single" | "bulk">("single");
@@ -111,19 +113,15 @@ function GenerateDesktop() {
   const hasData = cardMode === "student" ? !!idCardData : !!pickupCardData;
   const currentTemplate = CARD_TEMPLATES.find((t) => t.id === selectedTemplate);
 
-  function handlePrint() {
-    setPrintTarget("single");
-    window.print();
-  }
+  const cardFileName =
+    cardMode === "student"
+      ? `${idCardData?.first_name ?? "student"}-id-card`
+      : `${pickupCardData?.student?.first_name ?? "student"}-gate-pass-card`;
 
   async function handleDownload() {
-    if (!printRef.current) return;
-    const name =
-      cardMode === "student"
-        ? `${idCardData?.first_name ?? "student"}-id-card`
-        : `${pickupCardData?.student?.first_name ?? "student"}-gate-pass-card`;
+    if (!cardRef.current) return;
     try {
-      if (!(await exportCardAsPng(printRef.current, name))) toast.error("Could not create the card image");
+      if (!(await exportCardAsPng(cardRef.current, cardFileName))) toast.error("Could not create the card image");
     } catch {
       toast.error("Could not create the card image");
     }
@@ -134,6 +132,7 @@ function GenerateDesktop() {
   const bulkScopeLabel = selectedClassName
     ? `Class ${selectedClassName}${selectedSectionName ? ` - ${selectedSectionName}` : " (all sections)"}`
     : "";
+  const bulkFileName = `${bulkScopeLabel}-${cardMode === "student" ? "id-cards" : "gate-pass-cards"}`;
   const isBulkBusy = isLoadingBulk || bulkProgress !== null;
 
   async function loadSelectedClassCards() {
@@ -166,7 +165,7 @@ function GenerateDesktop() {
               .join("-"),
           };
         }),
-        `${bulkScopeLabel}-${cardMode === "student" ? "id-cards" : "gate-pass-cards"}`,
+        bulkFileName,
         (done, total) => setBulkProgress({ done, total }),
       );
       toast.success(`${count} cards downloaded as a ZIP file`);
@@ -182,8 +181,7 @@ function GenerateDesktop() {
     const items = await loadSelectedClassCards();
     if (!items) return;
     setPrintTarget("bulk");
-    await waitForPaint();
-    window.print();
+    await printSheet(bulkFileName);
     setPrintTarget("single");
     clearBulkItems();
   }
@@ -253,36 +251,32 @@ function GenerateDesktop() {
 
   return (
     <>
-      {/* Print-only styles */}
-      <style>{printTarget === "single" ? `
-        @media print {
-          body * { visibility: hidden !important; }
-          #card-print-area, #card-print-area * { visibility: visible !important; }
-          #card-print-area {
-            position: fixed !important;
-            inset: 0 !important;
-            display: flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            background: white !important;
-          }
-        }
-      ` : `
-        @media print {
-          body * { visibility: hidden !important; }
-          #bulk-print-area, #bulk-print-area * { visibility: visible !important; }
-          #bulk-print-area {
-            position: absolute !important;
-            left: 0 !important;
-            top: 0 !important;
-            display: flex !important;
-            flex-wrap: wrap !important;
-            gap: 12px !important;
-            background: white !important;
-          }
-          #bulk-print-area [data-bulk-card] { break-inside: avoid; page-break-inside: avoid; }
-        }
-      `}</style>
+      {printTarget === "single" && hasData && (
+        <PrintSheet>
+          <Div type="row" justify="center">
+            <CardPreview
+              template={selectedTemplate}
+              mode={cardMode}
+              idCardData={idCardData}
+              pickupCardData={pickupCardData}
+            />
+          </Div>
+        </PrintSheet>
+      )}
+      {printTarget === "bulk" && bulkItems && (
+        <PrintSheet>
+          {bulkItems.map((item) => (
+            <Div key={item.id_card.id} className="inline-block break-inside-avoid p-1.5 align-top">
+              <CardPreview
+                template={selectedTemplate}
+                mode={cardMode}
+                idCardData={item.id_card}
+                pickupCardData={{ student: item.id_card, parents: item.parents }}
+              />
+            </Div>
+          ))}
+        </PrintSheet>
+      )}
 
       <Div type="col" gap="md">
         <PageHeader
@@ -394,7 +388,7 @@ function GenerateDesktop() {
               )}
             </Div>
             <Div type="row" align="center" gap="sm" className="flex-wrap sm:justify-end">
-              <Button variant="outline" size="sm" onClick={handlePrint} disabled={!hasData} className="flex-1 sm:flex-none">
+              <Button variant="outline" size="sm" onClick={() => void printSheet(cardFileName)} disabled={!hasData} className="flex-1 sm:flex-none">
                 <Printer size={14} />
                 {STUDENT_PAGE.buttons.printCard}
               </Button>
@@ -406,9 +400,8 @@ function GenerateDesktop() {
           </Div>
         </Div>
 
-        {bulkItems && (
+        {printTarget === "single" && bulkItems && (
           <Div
-            id="bulk-print-area"
             ref={bulkAreaRef}
             aria-hidden
             style={{ position: "fixed", left: -100000, top: 0, display: "flex", flexWrap: "wrap", gap: 12 }}
@@ -452,7 +445,7 @@ function GenerateDesktop() {
             </Div>
           ) : (
             <ScaleToFit width={LAYOUT_DIMS[CARD_THEMES[selectedTemplate].layout].w}>
-              <Div id="card-print-area" ref={printRef} className="block mx-auto">
+              <Div ref={cardRef} className="block mx-auto">
                 <CardPreview
                   template={selectedTemplate}
                   mode={cardMode}

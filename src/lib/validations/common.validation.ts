@@ -61,3 +61,9 @@ export const optionalPositiveIntSchema = z
   .transform((v: number | undefined) => (v == null || String(v) === '' ? undefined : Number(v)))
   .pipe(z.number({ error: 'Enter a number' }).int('Enter a whole number').min(1, 'Must be 1 or more').optional())
   .optional();
+
+export const optionalWholeNumber = (min: number) =>
+  z.preprocess(
+    (v) => (v === '' || v == null ? undefined : Number(v)),
+    z.number().int('Must be a whole number').min(min, `Must be at least ${min}`).optional(),
+  );

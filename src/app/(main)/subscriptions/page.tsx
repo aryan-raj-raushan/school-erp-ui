@@ -1,12 +1,12 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Ban, CalendarPlus, Mail } from 'lucide-react';
+import { ArrowUpDown, Ban, CalendarPlus, Mail, RefreshCw, Undo2 } from 'lucide-react';
 import { useSubscriptions } from '@/hooks/useSubscriptions';
 import { useSchoolOptions } from '@/hooks/useSchoolOptions';
 import {
   SUBSCRIPTIONS_PAGE, SUBSCRIPTION_STATUS_BADGE, SUBSCRIPTION_STATUS_OPTIONS, PLAN_TYPE_OPTIONS,
-  BILLING_MODEL_OPTIONS, RESTRICTION_MODE_OPTIONS, PAYMENT_METHOD_OPTIONS,
+  CUSTOM_BILLING_MODEL_OPTIONS, CHANGE_PLAN_DIALOG, RENEW_DIALOG, SEAT_CYCLE_OPTIONS, RESTRICTION_MODE_OPTIONS, PAYMENT_METHOD_OPTIONS,
 } from '@/constants';
 import { PERMISSIONS, RESOURCE_LABELS } from '@/constants/permissions.registry';
 import {
@@ -20,15 +20,18 @@ import {
 import type { Subscription } from '@/types';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { SubscriptionMobileForm } from '@/components/platform/SubscriptionMobileForm';
+import { ChangePlanDialog } from '@/components/platform/ChangePlanDialog';
+import { RenewSubscriptionDialog } from '@/components/platform/RenewSubscriptionDialog';
+import { isSubscriptionLive, planPriceLabel, scheduledChangeLabel, seatUsageLabel } from '@/lib/plan-format';
 
 const RESTRICTABLE_RESOURCES = Object.keys(PERMISSIONS);
 
 export default function SubscriptionsPage() {
   const isMobile = useIsMobile();
   const {
-    subscriptions, pagination, isLoading, plans, filters, updateFilters, canManageSubscriptions,
+    subscriptions, pagination, isLoading, plans, seatPricing, filters, updateFilters, canManageSubscriptions,
     showModal, openModal, closeModal, form, handleSubmit, isSubmitting, toggleArrayValue,
-    cancelSubscription, extendSubscription, sendReminder,
+    cancelSubscription, extendSubscription, renewSubscription, cancelScheduledChange, sendReminder, refetch,
   } = useSubscriptions();
   const { schools } = useSchoolOptions();
   const [cancelling, setCancelling] = useState<Subscription | null>(null);
@@ -37,6 +40,8 @@ export default function SubscriptionsPage() {
   const [extending, setExtending] = useState<Subscription | null>(null);
   const [extendDays, setExtendDays] = useState<number>(SUBSCRIPTIONS_PAGE.extendDefaultDays);
   const [isExtending, setIsExtending] = useState(false);
+  const [changing, setChanging] = useState<Subscription | null>(null);
+  const [renewing, setRenewing] = useState<Subscription | null>(null);
 
   const planId = form.watch('plan_id');
   const billingModel = form.watch('billing_model');
@@ -83,15 +88,36 @@ export default function SubscriptionsPage() {
         meta: { primary: true },
         cell: ({ row }) => row.original.school_name ?? '—',
       },
-      { accessorKey: 'plan_name', header: SUBSCRIPTIONS_PAGE.table.plan },
-      { accessorKey: 'plan_type', header: SUBSCRIPTIONS_PAGE.table.type },
+      {
+        accessorKey: 'plan_name',
+        header: SUBSCRIPTIONS_PAGE.table.plan,
+        cell: ({ row: { original: sub } }) => (
+          <Div type="col">
+            {sub.plan_name}
+            {sub.scheduled_change && (
+              <P size="xs" color={sub.scheduled_change.blocked_reason ? 'red' : 'muted'}>
+                {sub.scheduled_change.blocked_reason ?? scheduledChangeLabel(sub)}
+              </P>
+            )}
+          </Div>
+        ),
+      },
       {
         id: 'amount',
         header: SUBSCRIPTIONS_PAGE.table.amount,
-        cell: ({ row }) =>
-          row.original.billing_model === 'PER_STUDENT'
-            ? `₹${row.original.price_per_student ?? '—'}/student`
-            : `₹${row.original.amount ?? '—'}`,
+        cell: ({ row }) => planPriceLabel(row.original),
+      },
+      {
+        id: 'students',
+        header: SUBSCRIPTIONS_PAGE.table.students,
+        cell: ({ row: { original: sub } }) =>
+          isSubscriptionLive(sub) ? seatUsageLabel(sub.active_students, sub.max_students) : '—',
+      },
+      {
+        id: 'staff',
+        header: SUBSCRIPTIONS_PAGE.table.staff,
+        cell: ({ row: { original: sub } }) =>
+          isSubscriptionLive(sub) ? seatUsageLabel(sub.active_staff, sub.max_staff) : '—',
       },
       {
         id: 'status',
@@ -122,6 +148,30 @@ export default function SubscriptionsPage() {
           <RowActions
             actions={[
               {
+                label: CHANGE_PLAN_DIALOG.action,
+                icon: <ArrowUpDown size={14} />,
+                hidden: !canManageSubscriptions || !isSubscriptionLive(row.original),
+                onClick: () => setChanging(row.original),
+              },
+              {
+                label: CHANGE_PLAN_DIALOG.cancelScheduled,
+                icon: <Undo2 size={14} />,
+                hidden: !canManageSubscriptions || !row.original.scheduled_change,
+                confirm: {
+                  description: CHANGE_PLAN_DIALOG.cancelScheduledConfirm(row.original.plan_name),
+                },
+                onClick: () => cancelScheduledChange(row.original.id),
+              },
+              {
+                label: RENEW_DIALOG.action,
+                icon: <RefreshCw size={14} />,
+                hidden:
+                  !canManageSubscriptions ||
+                  !row.original.end_date ||
+                  !['ACTIVE', 'EXPIRED'].includes(row.original.status),
+                onClick: () => setRenewing(row.original),
+              },
+              {
                 label: SUBSCRIPTIONS_PAGE.extendAction,
                 icon: <CalendarPlus size={14} />,
                 hidden: !canManageSubscriptions || !['ACTIVE', 'TRIAL', 'EXPIRED'].includes(row.original.status),
@@ -147,7 +197,7 @@ export default function SubscriptionsPage() {
         ),
       },
     ],
-    [canManageSubscriptions, sendReminder],
+    [canManageSubscriptions, cancelScheduledChange, sendReminder],
   );
 
   if (isMobile && showModal) {
@@ -156,6 +206,7 @@ export default function SubscriptionsPage() {
         form={form}
         schools={schools}
         plans={plans}
+        seatPricing={seatPricing}
         isSubmitting={isSubmitting}
         onSubmit={handleSubmit}
         onCancel={closeModal}
@@ -253,6 +304,27 @@ export default function SubscriptionsPage() {
         />
       )}
 
+      {changing && (
+        <ChangePlanDialog
+          subscription={changing}
+          plans={plans}
+          onClose={() => setChanging(null)}
+          onChanged={() => {
+            setChanging(null);
+            refetch();
+          }}
+        />
+      )}
+
+      {renewing && (
+        <RenewSubscriptionDialog
+          subscription={renewing}
+          plans={plans}
+          onClose={() => setRenewing(null)}
+          onRenew={(payload) => renewSubscription(renewing.id, payload)}
+        />
+      )}
+
       {!isMobile && (
       <ResponsiveModalContainer isOpen={showModal} onClose={closeModal} title={SUBSCRIPTIONS_PAGE.form.title}>
         <form onSubmit={handleSubmit}>
@@ -293,7 +365,7 @@ export default function SubscriptionsPage() {
                     <FormField label={SUBSCRIPTIONS_PAGE.form.billingModel} error={form.formState.errors.billing_model?.message}>
                       <ResponsiveSelect
                         {...form.register('billing_model')}
-                        options={BILLING_MODEL_OPTIONS.map((opt) => ({ value: opt.value, label: opt.label }))}
+                        options={CUSTOM_BILLING_MODEL_OPTIONS.map((opt) => ({ value: opt.value, label: opt.label }))}
                       />
                     </FormField>
                     {billingModel === 'PER_STUDENT' ? (
@@ -308,9 +380,27 @@ export default function SubscriptionsPage() {
                   </>
                 )}
 
-                <FormField label={SUBSCRIPTIONS_PAGE.form.maxStudents} error={form.formState.errors.max_students?.message}>
-                  <Input type="number" placeholder={SUBSCRIPTIONS_PAGE.placeholders.maxStudents} {...form.register('max_students')} />
-                </FormField>
+                <Div type="grid" cols={2} gap="md">
+                  <FormField
+                    label={seatPricing ? SUBSCRIPTIONS_PAGE.form.seats : SUBSCRIPTIONS_PAGE.form.maxStudents}
+                    error={form.formState.errors.max_students?.message}
+                  >
+                    <Input type="number" placeholder={SUBSCRIPTIONS_PAGE.placeholders.maxStudents} {...form.register('max_students')} />
+                  </FormField>
+                  {!seatPricing && (
+                    <FormField label={SUBSCRIPTIONS_PAGE.form.maxStaff} error={form.formState.errors.max_staff?.message}>
+                      <Input type="number" placeholder={SUBSCRIPTIONS_PAGE.placeholders.maxStaff} {...form.register('max_staff')} />
+                    </FormField>
+                  )}
+                  {seatPricing?.yearly_discount_percent != null && (
+                    <FormField label={SUBSCRIPTIONS_PAGE.form.planType}>
+                      <ResponsiveSelect {...form.register('plan_type')} options={[...SEAT_CYCLE_OPTIONS]} />
+                    </FormField>
+                  )}
+                </Div>
+                <P color="muted" className="text-xs">
+                  {seatPricing ? SUBSCRIPTIONS_PAGE.form.seatsHint : SUBSCRIPTIONS_PAGE.form.limitsHint}
+                </P>
                 <Div type="grid" cols={2} gap="md">
                   <FormField label={SUBSCRIPTIONS_PAGE.form.startDate} error={form.formState.errors.start_date?.message}>
                     <Input type="date" {...form.register('start_date')} />

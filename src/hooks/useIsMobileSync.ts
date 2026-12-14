@@ -10,7 +10,16 @@ function subscribe(onChange: () => void) {
   return () => mql.removeEventListener("change", onChange);
 }
 
-const getSnapshot = () => window.matchMedia(MOBILE_QUERY).matches;
+let isMobileScreen = false;
+
+/** While printing, the query measures the paper, so the last on-screen answer is kept. */
+function getSnapshot() {
+  if (!window.matchMedia("print").matches) {
+    isMobileScreen = window.matchMedia(MOBILE_QUERY).matches;
+  }
+  return isMobileScreen;
+}
+
 const getServerSnapshot = () => false;
 
 /**

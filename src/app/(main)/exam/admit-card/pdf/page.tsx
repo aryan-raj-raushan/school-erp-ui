@@ -4,21 +4,11 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AdmitCardService } from "@/services/exam.service";
 import { AdmitCardDocument } from "@/components/exam/AdmitCardDocument";
-import { waitForPaint } from "@/lib/card-export";
+import { PrintSheet } from "@/components/print/PrintSheet";
+import { printSheet } from "@/lib/print";
 import type { AdmitCardData } from "@/types/exam.types";
 
-/** Hides the app shell so only the cards reach the printer, one card per A4 page. */
-const PRINT_CSS = `
-  @page { size: A4; margin: 1cm; }
-  @media print {
-    body * { visibility: hidden !important; }
-    #admit-card-print, #admit-card-print * { visibility: visible !important; }
-    #admit-card-print { position: absolute; inset: 0 auto auto 0; width: 100%; }
-    .admit-card-page { break-after: page; }
-    .admit-card-page:last-child { break-after: auto; }
-    .admit-card-sheet { max-width: 100% !important; padding: 0 !important; }
-  }
-`;
+const PRINT_FILE_NAME = "Admit Cards";
 
 function PrintContent() {
   const params = useSearchParams();
@@ -44,8 +34,7 @@ function PrintContent() {
           return;
         }
         setCards(data);
-        await waitForPaint();
-        window.print();
+        await printSheet(PRINT_FILE_NAME);
       })
       .catch((e: unknown) => setError(e instanceof Error ? e.message : "Failed to load admit cards."));
   }, [studentId, examId, academicYearId, classId, sectionId]);
@@ -61,18 +50,24 @@ function PrintContent() {
   }
 
   return (
-    <div id="admit-card-print" className="flex flex-col gap-6">
-      <style>{PRINT_CSS}</style>
-      <div className="flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3 print:hidden">
+    <div className="flex flex-col gap-6">
+      <PrintSheet>
+        {cards.map((card) => (
+          <div key={card.student.id} className="break-after-page last:break-after-auto">
+            <AdmitCardDocument data={card} />
+          </div>
+        ))}
+      </PrintSheet>
+      <div className="flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3">
         <p className="text-sm text-muted-foreground">
           {`${cards.length} admit card${cards.length > 1 ? "s" : ""} ready — use your browser's print dialog to print or save as PDF.`}
         </p>
-        <button type="button" className="text-sm font-semibold text-primary hover:underline" onClick={() => window.print()}>
+        <button type="button" className="text-sm font-semibold text-primary hover:underline" onClick={() => void printSheet(PRINT_FILE_NAME)}>
           Print again
         </button>
       </div>
       {cards.map((card) => (
-        <div key={card.student.id} className="admit-card-page rounded-xl border border-border print:rounded-none print:border-0">
+        <div key={card.student.id} className="rounded-xl border border-border">
           <AdmitCardDocument data={card} />
         </div>
       ))}

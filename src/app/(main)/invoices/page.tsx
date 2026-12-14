@@ -31,6 +31,7 @@ import {
   type ColumnDef,
 } from "@/components/ui";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { MyPlanCard } from "@/components/school/MyPlanCard";
 import { InvoiceDetailSheet, InvoicePaySheet } from "@/components/platform/InvoiceMobile";
 
 function fmtDate(v?: string | null): string {
@@ -57,6 +58,8 @@ export default function InvoicesPage() {
     isPaying,
     submitManualPayment,
     payWithRazorpay,
+    refetch,
+    isSchool,
   } = useInvoices();
 
   const [method, setMethod] = useState<PaymentMethod>("CASH");
@@ -143,6 +146,8 @@ export default function InvoicesPage() {
         title={INVOICES_PAGE.title}
         subtitle={INVOICES_PAGE.description}
       />
+
+      {isSchool && <MyPlanCard onChanged={refetch} />}
 
       <DataTable
         columns={invoiceColumns}

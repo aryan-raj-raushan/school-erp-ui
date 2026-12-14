@@ -872,11 +872,97 @@ export interface StudentLeaveRequest {
 
 // ─── Subscription ─────────────────────────────────────────────────────────────
 
-export type SubscriptionStatus = 'ACTIVE' | 'EXPIRED' | 'CANCELLED' | 'PENDING' | 'TRIAL';
+export type SubscriptionStatus = 'ACTIVE' | 'EXPIRED' | 'CANCELLED' | 'PENDING' | 'TRIAL' | 'REPLACED';
 export type PlanType = 'MONTHLY' | 'QUARTERLY' | 'HALF_YEARLY' | 'ANNUAL' | 'CUSTOM';
-export type BillingModel = 'PER_STUDENT' | 'FLAT';
+export type BillingModel = 'PER_STUDENT' | 'FLAT' | 'PER_SEAT';
+
+/** Monthly price per seat for the seats up to `up_to`; null on the last slab. */
+export interface SeatSlab {
+  up_to: number | null;
+  price: number;
+}
+
+export interface PlanSeatPricing {
+  slabs: SeatSlab[];
+  min_seats: number;
+  max_seats: number;
+  /** Null when the plan is not offered yearly. */
+  yearly_discount_percent: number | null;
+}
+
+export interface SubscriptionSeatPricing extends Omit<PlanSeatPricing, 'yearly_discount_percent'> {
+  discount_percent: number;
+}
 export type RestrictionMode = 'NONE' | 'SOFT' | 'PARTIAL' | 'COMPLETE';
 export type PaymentMethod = 'RAZORPAY' | 'STRIPE' | 'BANK_TRANSFER' | 'QR_CODE' | 'CHEQUE' | 'CASH' | 'OTHER';
+
+export interface PlanTerms {
+  plan_id: string | null;
+  plan_name: string;
+  plan_type: PlanType;
+  billing_model: BillingModel;
+  amount: number | null;
+  price_per_student: number | null;
+  seat_pricing: SubscriptionSeatPricing | null;
+  max_students: number | null;
+  max_staff: number | null;
+}
+
+export interface ScheduledPlanChange {
+  effective_at: string;
+  terms: PlanTerms;
+  blocked_reason?: string;
+}
+
+export interface SeatUsage {
+  used: number;
+  /** Null means unlimited. */
+  limit: number | null;
+  remaining: number | null;
+}
+
+export interface PlanUsage {
+  plan_name: string | null;
+  students: SeatUsage;
+  staff: SeatUsage;
+}
+
+export type PlanChangeDirection = 'NEW' | 'UPGRADE' | 'DOWNGRADE' | 'SWITCH';
+
+/** Seats added to the running subscription, which keeps its billing date. */
+export interface SeatGrowth {
+  added: number;
+  extra_amount: number;
+  bill_amount: number;
+  bill_date: string;
+}
+
+export interface PlanChangePreview {
+  direction: PlanChangeDirection;
+  terms: PlanTerms;
+  usage: PlanUsage;
+  effective_at: string;
+  first_billing_date: string;
+  end_date: string | null;
+  cycle_amount: number;
+  closing_amount: number;
+  credit_amount: number;
+  seat_growth: SeatGrowth | null;
+  blockers: string[];
+}
+
+export interface SchoolPlanOption extends PlanChangePreview {
+  description: string | null;
+  is_current: boolean;
+}
+
+export interface SchoolPlanOverview {
+  subscription: Subscription | null;
+  cycle_amount: number | null;
+  usage: PlanUsage;
+  plans: SchoolPlanOption[];
+  seat_options: PlanChangePreview[];
+}
 
 export interface Subscription {
   id: string;
@@ -889,9 +975,16 @@ export interface Subscription {
   billing_model: BillingModel;
   amount?: string | null;
   price_per_student?: string | null;
+  seat_pricing?: SubscriptionSeatPricing | null;
+  /** Price of one billing cycle; only on platform lists. */
+  cycle_amount?: number;
   currency: string;
   max_students?: number | null;
   max_staff?: number | null;
+  active_students?: number;
+  active_staff?: number;
+  credit_balance: string;
+  scheduled_change?: ScheduledPlanChange | null;
   features?: string[] | null;
   start_date?: string | null;
   end_date?: string | null;
@@ -914,9 +1007,14 @@ export interface SubscriptionPlan {
   id: string;
   name: string;
   billing_model: BillingModel;
+  description?: string | null;
   flat_amount?: string | null;
   price_per_student?: string | null;
+  seat_pricing?: PlanSeatPricing | null;
   billing_cycle: PlanType;
+  max_students?: number | null;
+  max_staff?: number | null;
+  is_public: boolean;
   is_active: boolean;
   created_by?: string | null;
   created_at: string;

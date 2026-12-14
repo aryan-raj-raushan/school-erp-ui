@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react';
 import { isNativeApp } from '@/lib/platform';
+import { printSheet } from '@/lib/print';
 import {
   Printer,
   AlertTriangle,
@@ -51,6 +52,8 @@ import {
   buildMonthYearOpts, monthValueToLabel, billBalanceDue, billPayable,
 } from '@/constants/fee-payments.constants';
 import { PERMISSIONS } from '@/constants/permissions.registry';
+import { PrintSheet } from '@/components/print/PrintSheet';
+import { DemandReceiptsDocument } from '@/components/print/DemandReceiptsDocument';
 import { SessionPicker } from '@/components/shared/SessionPicker';
 
 type BillRow = Omit<FeeBill, 'bill_month' | 'due_date'> & { bill_month?: string; due_date?: string };
@@ -697,8 +700,8 @@ export default function FeePaymentsPage() {
               </FormField>
             </Div>
             <Div type="row" justify="end" gap="sm" padding="mt-4">
-              {demandReceipts.length > 0 && !isNativeApp() && (
-                <Button variant="outline" size="sm" onClick={() => window.print()}>
+              {demandReceipts.length > 0 && !loadingDemandReceipt && !isNativeApp() && (
+                <Button variant="outline" size="sm" onClick={() => void printSheet('Fee Demand Receipts')}>
                   <Printer className="w-3.5 h-3.5 mr-1" /> Print
                 </Button>
               )}
@@ -715,6 +718,9 @@ export default function FeePaymentsPage() {
 
           {!loadingDemandReceipt && demandReceipts.length > 0 && (
             <Div type="col" gap="sm">
+              <PrintSheet>
+                <DemandReceiptsDocument receipts={demandReceipts} />
+              </PrintSheet>
               {demandReceipts.map(s => (
                 <SectionCard
                   key={s.student_id}

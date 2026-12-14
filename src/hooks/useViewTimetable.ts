@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { TimetableService, type TimetableFull, type DayOfWeek } from '@/services/timetable.service';
 import { ROUTES, DAYS_OF_WEEK } from '@/constants';
+import { printSheet } from '@/lib/print';
 
 export function useViewTimetable(id: string) {
   const router = useRouter();
@@ -47,7 +48,7 @@ export function useViewTimetable(id: string) {
     }
   }
 
-  function handlePrint() { window.print(); }
+  function handlePrint() { if (timetable) void printSheet(timetable.name); }
   function goToEdit() { router.push(ROUTES.timetableEdit(id)); }
   function handleBack() { router.push(ROUTES.timetable); }
 

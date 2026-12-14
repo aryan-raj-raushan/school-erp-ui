@@ -1,5 +1,7 @@
 "use client";
 
+import { SeatAlert } from "@/components/school/SeatAlert";
+import { Div } from "@/components/ui";
 import { useDashboardVariant } from "@/hooks/useDashboardShared";
 import { SuperAdminDashboard } from "./SuperAdminDashboard";
 import { TeacherDashboard } from "./TeacherDashboard";
@@ -10,5 +12,10 @@ export default function DashboardPage() {
 
   if (variant === "platform") return <SuperAdminDashboard />;
   if (variant === "teacher") return <TeacherDashboard />;
-  return <SchoolAdminDashboard />;
+  return (
+    <Div type="col" gap="md">
+      <SeatAlert />
+      <SchoolAdminDashboard />
+    </Div>
+  );
 }

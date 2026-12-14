@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import {
   SubscriptionsService,
   type CreateSubscriptionPayload,
+  type RenewPayload,
   type SubscriptionFilters,
 } from '@/services/subscriptions.service';
 import { SubscriptionPlansService } from '@/services/subscription-plans.service';
@@ -15,7 +16,9 @@ import {
   type CreateSubscriptionFormValues,
 } from '@/lib/validations/subscriptions.validation';
 import type { Subscription, PaginationMeta, SubscriptionPlan } from '@/types';
+import { SUBSCRIPTIONS_PAGE } from '@/constants';
 import { confirmCreate } from '@/components/ui/confirm-dialog';
+import { formatDate } from '@/lib/utils';
 import { usePlatformAccess } from '@/hooks/usePlatformAccess';
 
 export type { CreateSubscriptionFormValues as SubscriptionFormValues };
@@ -69,7 +72,18 @@ export function useSubscriptions(schoolId?: string) {
     }
   }, []);
 
+  const selectedPlanId = form.watch('plan_id');
+  const seatPricing = plans.find((plan) => plan.id === selectedPlanId)?.seat_pricing ?? null;
+
+  useEffect(() => {
+    if (seatPricing) form.setValue('plan_type', 'MONTHLY');
+  }, [seatPricing, form]);
+
   async function createSubscription(values: CreateSubscriptionFormValues) {
+    if (seatPricing && !values.max_students) {
+      form.setError('max_students', { message: SUBSCRIPTIONS_PAGE.form.seatsRequired });
+      return;
+    }
     const payload: CreateSubscriptionPayload = {
       school_id: values.school_id,
       ...(values.plan_id && { plan_id: values.plan_id }),
@@ -80,6 +94,8 @@ export function useSubscriptions(schoolId?: string) {
       ...(!values.plan_id && values.price_per_student != null && { price_per_student: values.price_per_student }),
       currency: values.currency,
       ...(values.max_students && { max_students: values.max_students }),
+      ...(seatPricing && { plan_type: values.plan_type === 'ANNUAL' ? 'ANNUAL' : 'MONTHLY' }),
+      ...(!seatPricing && values.max_staff && { max_staff: values.max_staff }),
       ...(values.start_date && { start_date: values.start_date }),
       ...(values.end_date && { end_date: values.end_date }),
       is_trial: values.is_trial,
@@ -122,6 +138,28 @@ export function useSubscriptions(schoolId?: string) {
     }
   }
 
+  async function renewSubscription(id: string, payload: RenewPayload): Promise<boolean> {
+    try {
+      const sub = await SubscriptionsService.renew(id, payload);
+      toast.success(sub.end_date ? `Renewed until ${formatDate(sub.end_date)}` : 'Renewed until cancelled');
+      await fetchSubscriptions();
+      return true;
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to renew subscription');
+      return false;
+    }
+  }
+
+  async function cancelScheduledChange(id: string) {
+    try {
+      await SubscriptionsService.cancelScheduledChange(id);
+      toast.success('Scheduled plan change cancelled');
+      await fetchSubscriptions();
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to cancel the scheduled change');
+    }
+  }
+
   async function sendReminder(id: string) {
     try {
       toast.success(await SubscriptionsService.remind(id));
@@ -143,7 +181,7 @@ export function useSubscriptions(schoolId?: string) {
     subscriptions, pagination, isLoading,
     filters, updateFilters,
     canManageSubscriptions,
-    plans,
+    plans, seatPricing,
     showModal,
     openModal: () => setShowModal(true),
     closeModal: () => { setShowModal(false); form.reset(); },
@@ -152,6 +190,8 @@ export function useSubscriptions(schoolId?: string) {
     isSubmitting: form.formState.isSubmitting,
     cancelSubscription,
     extendSubscription,
+    renewSubscription,
+    cancelScheduledChange,
     sendReminder,
     toggleArrayValue,
     refetch: fetchSubscriptions,

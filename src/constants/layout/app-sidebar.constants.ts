@@ -281,6 +281,12 @@ export const SCHOOL_NAV_MAIN: NavItemConfig[] = [
 
 export const SCHOOL_NAV_SECONDARY: NavItemConfig[] = [
   {
+    title: "Plan & Billing",
+    icon: Receipt,
+    url: "/invoices",
+    permissions: [PERMISSIONS.settings.view],
+  },
+  {
     title: "Settings",
     icon: Settings,
     url: "/settings",

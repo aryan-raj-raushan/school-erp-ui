@@ -18,12 +18,14 @@ import {
 import { useMultiStepForm, type FormStep } from "@/hooks/useMultiStepForm";
 import type { SubscriptionFormValues } from "@/hooks/useSubscriptions";
 import {
-  BILLING_MODEL_OPTIONS,
+  CUSTOM_BILLING_MODEL_OPTIONS,
   PAYMENT_METHOD_OPTIONS,
   PLAN_TYPE_OPTIONS,
   RESTRICTION_MODE_OPTIONS,
+  SEAT_CYCLE_OPTIONS,
   SUBSCRIPTIONS_PAGE,
 } from "@/constants";
+import type { PlanSeatPricing } from "@/types";
 import { PERMISSIONS, RESOURCE_LABELS } from "@/constants/permissions.registry";
 
 const F = SUBSCRIPTIONS_PAGE.form;
@@ -47,7 +49,7 @@ const STEPS: ReadonlyArray<FormStep<SubscriptionFormValues>> = [
   {
     id: "term",
     label: "Term",
-    fields: ["max_students", "start_date", "end_date", "auto_renew", "is_trial", "trial_end_date"],
+    fields: ["max_students", "max_staff", "start_date", "end_date", "auto_renew", "is_trial", "trial_end_date"],
   },
   {
     id: "policy",
@@ -65,6 +67,8 @@ export interface SubscriptionMobileFormProps {
   form: UseFormReturn<SubscriptionFormValues>;
   schools: ReadonlyArray<{ id: string; name: string }>;
   plans: ReadonlyArray<{ id: string; name: string }>;
+  /** Set when the chosen plan is priced per seat. */
+  seatPricing: PlanSeatPricing | null;
   isSubmitting: boolean;
   onSubmit: () => Promise<unknown> | unknown;
   onCancel: () => void;
@@ -74,6 +78,7 @@ export function SubscriptionMobileForm({
   form,
   schools,
   plans,
+  seatPricing,
   isSubmitting,
   onSubmit,
   onCancel,
@@ -145,7 +150,7 @@ export function SubscriptionMobileForm({
               control={control}
               name="billing_model"
               label={F.billingModel}
-              options={BILLING_MODEL_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
+              options={CUSTOM_BILLING_MODEL_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
             />
             {billingModel === "PER_STUDENT" ? (
               <MobileTextField
@@ -172,15 +177,35 @@ export function SubscriptionMobileForm({
 
       <StepPanel id="term">
         <StepHeader icon={<CalendarRange size={22} />} title="Term" description="Seats, dates and renewal." />
-        <FormGroup>
-          <MobileTextField
-            label={F.maxStudents}
-            type="number"
-            inputMode="numeric"
-            placeholder={PH.maxStudents}
-            error={errors.max_students?.message}
-            {...register("max_students")}
-          />
+        <FormGroup description={seatPricing ? F.seatsHint : F.limitsHint}>
+          <FieldRow>
+            <MobileTextField
+              label={seatPricing ? F.seats : F.maxStudents}
+              type="number"
+              inputMode="numeric"
+              placeholder={PH.maxStudents}
+              error={errors.max_students?.message}
+              {...register("max_students")}
+            />
+            {!seatPricing && (
+              <MobileTextField
+                label={F.maxStaff}
+                type="number"
+                inputMode="numeric"
+                placeholder={PH.maxStaff}
+                error={errors.max_staff?.message}
+                {...register("max_staff")}
+              />
+            )}
+          </FieldRow>
+          {seatPricing?.yearly_discount_percent != null && (
+            <ControlledChoiceChips
+              control={control}
+              name="plan_type"
+              label={F.planType}
+              options={[...SEAT_CYCLE_OPTIONS]}
+            />
+          )}
           <FieldRow>
             <MobileTextField
               label={F.startDate}

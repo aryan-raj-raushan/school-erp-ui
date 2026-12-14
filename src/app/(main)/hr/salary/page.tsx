@@ -24,6 +24,9 @@ import {
 import { Tabs } from "@/components/ui/tabs";
 import { useSalary, SalaryTab } from "@/hooks/useSalary";
 import { isNativeApp } from "@/lib/platform";
+import { printSheet } from "@/lib/print";
+import { PrintSheet } from "@/components/print/PrintSheet";
+import { PayslipDocument } from "@/components/print/PayslipDocument";
 import { confirmDelete } from '@/components/ui/confirm-dialog';
 import { PERMISSIONS } from '@/constants/permissions.registry';
 import { PermissionGate } from "@/components/ui/permission-gate";
@@ -1296,6 +1299,9 @@ export default function SalaryManagementPage() {
               const staff = staffList.find(
                 (s) => s.id === payslipTxn.employee_id,
               );
+              const employeeName = staff
+                ? `${staff.first_name} ${staff.last_name ?? ""}`.trim()
+                : payslipTxn.employee_id;
               const earnings =
                 payslipAssignment?.items.filter(
                   (i) => i.head_type === "Earning",
@@ -1325,9 +1331,33 @@ export default function SalaryManagementPage() {
 
               return (
                 <Div type="col" gap="md">
+                  <PrintSheet>
+                    <PayslipDocument
+                      payPeriod={monthLabel}
+                      details={[
+                        ["Employee Name", employeeName],
+                        ["Employee Code", staff?.employee_code ?? "—"],
+                        ["Designation", staff?.role?.replace(/_/g, " ") ?? "—"],
+                        ["Joining Date", staff?.joining_date ? fmtDate(staff.joining_date) : "—"],
+                        ["Payment Mode", payslipTxn.payment_mode],
+                        ["Payment Date", fmtDate(payslipTxn.payment_release_date)],
+                        ["Status", payslipTxn.status],
+                      ]}
+                      earnings={earnings}
+                      deductions={deductions}
+                      totalEarnings={totalEarnings}
+                      totalDeductions={totalDeductions}
+                      grossPaid={grossPaid}
+                      additionalDeduction={additionalDeduction}
+                      netPaid={netPaid}
+                    />
+                  </PrintSheet>
                   {!isNativeApp() && (
-                    <Div type="row" justify="end" className="print:hidden">
-                      <Button variant="outline" onClick={() => window.print()}>
+                    <Div type="row" justify="end">
+                      <Button
+                        variant="outline"
+                        onClick={() => void printSheet(`Payslip - ${employeeName} - ${monthLabel}`)}
+                      >
                         <Printer size={14} className="mr-1" /> Print Payslip
                       </Button>
                     </Div>
@@ -1345,11 +1375,7 @@ export default function SalaryManagementPage() {
                       <Div type="row" gap="sm">
                         <P color="muted">Employee Name</P>
                         <P color="default" weight="semibold">
-                          {staff
-                            ? `${staff.first_name} ${
-                                staff.last_name ?? ""
-                              }`.trim()
-                            : payslipTxn.employee_id}
+                          {employeeName}
                         </P>
                       </Div>
                       <Div type="row" gap="sm">

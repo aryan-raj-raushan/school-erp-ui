@@ -29,7 +29,7 @@ export const AdmitCardDocument = forwardRef<HTMLDivElement, { data: AdmitCardDat
   ];
 
   return (
-    <div ref={ref} className="admit-card-sheet mx-auto w-full max-w-[720px] bg-white p-8 font-sans text-[13px] text-gray-900">
+    <div ref={ref} className="mx-auto w-full max-w-[720px] bg-white p-8 font-sans text-[13px] text-gray-900">
       <div className="border-b-2 border-gray-800 pb-4 text-center">
         <h1 className="text-xl font-bold uppercase tracking-wide">{data.school.name}</h1>
         <p className="mt-1 text-base font-semibold">Admit Card</p>

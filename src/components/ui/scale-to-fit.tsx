@@ -14,7 +14,7 @@ export interface ScaleToFitProps {
  * Shrinks fixed-width content (cards, certificates, previews) to fit the
  * available width, preserving aspect ratio and centring it. Never scales
  * up. The scaled height is measured from the content, so taller-than-
- * expected content never overflows. Scaling is switched off for printing.
+ * expected content never overflows.
  */
 export function ScaleToFit({ width, children, className }: ScaleToFitProps) {
   const wrapperRef = React.useRef<HTMLDivElement>(null);
@@ -48,7 +48,7 @@ export function ScaleToFit({ width, children, className }: ScaleToFitProps) {
     >
       <div
         ref={contentRef}
-        className="origin-top-left print:!transform-none"
+        className="origin-top-left"
         style={{ width, transform: `scale(${scale})` }}
       >
         {children}

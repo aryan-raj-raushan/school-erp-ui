@@ -1,6 +1,8 @@
 import { apiGateway } from '@/lib/api-gateway/api-gateway.instance';
 import { ENDPOINTS } from '@/lib/api-gateway/endpoints';
-import type { Subscription, PaginationMeta, PlanType, BillingModel, RestrictionMode } from '@/types';
+import type {
+  Subscription, PaginationMeta, PlanType, BillingModel, RestrictionMode, PlanChangePreview, SchoolPlanOverview,
+} from '@/types';
 
 export interface SubscriptionFilters {
   page?: number;
@@ -29,6 +31,29 @@ export interface CreateSubscriptionPayload {
   restriction_mode?: RestrictionMode;
   restricted_resources?: string[];
   payment_methods_allowed?: string[];
+}
+
+/** Without a plan_id the current plan is kept and only its limits change. */
+export interface ChangePlanPayload {
+  plan_id?: string;
+  plan_type?: PlanType;
+  /** Null means unlimited; omitted falls back to the catalogue plan's limit. */
+  max_students?: number | null;
+  max_staff?: number | null;
+}
+
+export interface RenewPayload {
+  /** Omitted: runs until cancelled. */
+  cycles?: number;
+  plan_id?: string;
+  plan_type?: PlanType;
+  max_students?: number;
+}
+
+export interface SelectPlanPayload {
+  plan_id: string;
+  plan_type?: PlanType;
+  seats?: number;
 }
 
 export type UpdateSubscriptionPayload = Partial<CreateSubscriptionPayload>;
@@ -71,6 +96,45 @@ export const SubscriptionsService = {
   async extend(id: string, days: number): Promise<Subscription> {
     const res = await apiGateway.post<Subscription>(ENDPOINTS.subscriptions.extend(id), { days });
     return res.data;
+  },
+
+  async renew(id: string, payload: RenewPayload): Promise<Subscription> {
+    const res = await apiGateway.post<Subscription>(ENDPOINTS.subscriptions.renew(id), payload);
+    return res.data;
+  },
+
+  async previewPlanChange(id: string, payload: ChangePlanPayload): Promise<PlanChangePreview> {
+    const res = await apiGateway.post<PlanChangePreview>(ENDPOINTS.subscriptions.changePlanPreview(id), payload);
+    return res.data;
+  },
+
+  async changePlan(id: string, payload: ChangePlanPayload): Promise<string> {
+    const res = await apiGateway.post<Subscription>(ENDPOINTS.subscriptions.changePlan(id), payload);
+    return res.message ?? 'Plan changed';
+  },
+
+  async cancelScheduledChange(id: string): Promise<void> {
+    await apiGateway.delete(ENDPOINTS.subscriptions.scheduledChange(id));
+  },
+
+  async getMyPlans(seats?: number): Promise<SchoolPlanOverview> {
+    const res = await apiGateway.get<SchoolPlanOverview>(ENDPOINTS.subscriptions.myPlans, { params: { seats } });
+    return res.data;
+  },
+
+  async selectMyPlan(payload: SelectPlanPayload): Promise<string> {
+    const res = await apiGateway.post<Subscription>(ENDPOINTS.subscriptions.myPlan, payload);
+    return res.message ?? `You are now on ${res.data.plan_name}`;
+  },
+
+  async previewMySeats(seats: number): Promise<PlanChangePreview> {
+    const res = await apiGateway.get<PlanChangePreview>(ENDPOINTS.subscriptions.mySeatsPreview, { params: { seats } });
+    return res.data;
+  },
+
+  async addMySeats(seats: number): Promise<string> {
+    const res = await apiGateway.post<Subscription>(ENDPOINTS.subscriptions.mySeats, { seats });
+    return res.message ?? `You now have ${res.data.max_students} seats`;
   },
 
   async remind(id: string): Promise<string> {

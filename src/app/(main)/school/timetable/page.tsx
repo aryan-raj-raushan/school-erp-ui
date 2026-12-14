@@ -31,6 +31,9 @@ import {
 } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { TimetableMobileView } from "@/components/timetable/TimetableMobileView";
+import { PrintSheet } from "@/components/print/PrintSheet";
+import { TimetableDocument } from "@/components/print/TimetableDocument";
+import { isNativeApp } from "@/lib/platform";
 import { PERMISSIONS } from "@/constants/permissions.registry";
 import { sessionOptions } from "@/lib/session-options";
 
@@ -68,16 +71,21 @@ function ViewTimetableContent({ id }: { id: string }) {
 
   return (
     <Div type="col" gap="lg">
+      <PrintSheet orientation="landscape">
+        <TimetableDocument {...timetableState} />
+      </PrintSheet>
       <PageHeader
         title={timetable.name}
         subtitle={timetable.class_name ?? undefined}
         backButton
         actions={
           <Div type="row" gap="sm">
-            <Button variant="outline" onClick={handlePrint}>
-              <Download className="w-4 h-4 mr-1" />
-              {!isMobile && <Span>Downlaod</Span>}
-            </Button>
+            {!isNativeApp() && (
+              <Button variant="outline" onClick={handlePrint}>
+                <Download className="w-4 h-4 mr-1" />
+                <Span>Download</Span>
+              </Button>
+            )}
             <Button permission={PERMISSIONS.timetable.update} onClick={goToEdit}>
               <Pencil className="w-4 h-4 mr-1" />
                {!isMobile && <Span>Edit</Span>}
@@ -132,7 +140,7 @@ function ViewTimetableContent({ id }: { id: string }) {
             </Button>}
       </Div>
 
-      <div className="overflow-x-auto print:overflow-visible">
+      <div className="overflow-x-auto">
         <table className="min-w-full text-sm border-collapse border border-border">
           <thead>
             <tr className="bg-muted">

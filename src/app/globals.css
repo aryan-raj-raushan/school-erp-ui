@@ -817,3 +817,38 @@ input[type="number"] {
   --dash-border: oklch(1 0 0 / 24%);
   --dash-card: oklch(0.22 0.01 240 / 92%);
 }
+
+/* ═══════════════════════════════════════════════
+   PRINT SHEET
+   While a <PrintSheet> is mounted, it is the only thing that reaches the
+   printer. It sits directly in <body>, so the app shell's fixed height and
+   inner scroller cannot clip it to a single page.
+═══════════════════════════════════════════════ */
+[data-print-sheet] {
+  display: none;
+}
+@media print {
+  html:has(> body > [data-print-sheet]),
+  body:has(> [data-print-sheet]) {
+    position: static;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    background: white;
+  }
+  body:has(> [data-print-sheet]) > :not([data-print-sheet]) {
+    display: none !important;
+  }
+  [data-print-sheet] {
+    display: block;
+    padding: 1px;
+    color: black;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  /* Blurred shadows turn into solid grey boxes in saved PDFs; a hairline keeps
+     the card edges visible for cutting. */
+  [data-print-sheet] [style*="box-shadow"] {
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 20%) !important;
+  }
+}

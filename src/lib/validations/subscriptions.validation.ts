@@ -1,11 +1,5 @@
 import { z } from 'zod';
-import { optionalMoneySchema } from './common.validation';
-
-const optionalWholeNumber = (min: number) =>
-  z.preprocess(
-    (v) => (v === '' || v == null ? undefined : Number(v)),
-    z.number().int('Must be a whole number').min(min, `Must be at least ${min}`).optional(),
-  );
+import { optionalMoneySchema, optionalWholeNumber } from './common.validation';
 
 // A ResponsiveSelect that's untouched (or was hidden then never re-selected)
 // submits its native <select>'s default value, which is "" — not undefined.
@@ -33,6 +27,7 @@ const subscriptionFields = {
   price_per_student: optionalMoneySchema,
   currency: z.string().default('INR'),
   max_students: optionalWholeNumber(1),
+  max_staff: optionalWholeNumber(1),
   start_date: z.string().optional(),
   end_date: z.string().optional(),
   is_trial: z.boolean().default(false),
