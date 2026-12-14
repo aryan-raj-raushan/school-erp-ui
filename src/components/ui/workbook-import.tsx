@@ -56,7 +56,7 @@ function count(n: number) {
 
 function UploadStep({ ctrl }: { ctrl: WorkbookImportController }) {
   return (
-    <div className="grid gap-5 lg:grid-cols-[1.1fr_1fr]">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.1fr_1fr]">
       <div className="space-y-4 rounded-3xl border border-border/60 bg-card p-5">
         <div className="flex items-start gap-3">
           <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
@@ -254,7 +254,7 @@ function ReviewStep({ ctrl }: { ctrl: WorkbookImportController }) {
         </ImportAlert>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-[240px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[240px_minmax(0,1fr)]">
         <SheetTabs ctrl={ctrl} />
         <ActiveSheet ctrl={ctrl} />
       </div>

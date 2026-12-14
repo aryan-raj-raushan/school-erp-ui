@@ -5,7 +5,7 @@ import { useLeaveManagement } from "@/hooks/useLeave";
 import { LEAVE_PAGE, LEAVE_STATUS_BADGE } from "@/constants";
 import {
   Div,
-  H1,
+  PageHeader,
   Button,
   Input,
   Badge,
@@ -58,9 +58,14 @@ export default function AdminLeaveView() {
         cell: ({ row }) => row.index + 1,
       },
       {
+        id: "staff",
+        header: LEAVE_PAGE.table.staff,
+        meta: { primary: true },
+        cell: ({ row }) => row.original.staff_name ?? "—",
+      },
+      {
         id: "type",
         header: LEAVE_PAGE.table.type,
-        meta: { primary: true },
         cell: ({ row }) => row.original.leave_type?.name ?? "—",
       },
       {
@@ -120,9 +125,14 @@ export default function AdminLeaveView() {
         cell: ({ row }) => row.index + 1,
       },
       {
+        id: "student",
+        header: LEAVE_PAGE.table.student,
+        meta: { primary: true },
+        cell: ({ row }) => row.original.student_name ?? "—",
+      },
+      {
         accessorKey: "from_date",
         header: LEAVE_PAGE.table.from,
-        meta: { primary: true },
       },
       {
         accessorKey: "to_date",
@@ -171,14 +181,15 @@ export default function AdminLeaveView() {
 
   return (
     <Div type="col" gap="lg">
-      {/* Header */}
-      <Div type="row" justify="between" align="center" wrap>
-        <H1>{LEAVE_PAGE.title}</H1>
-        <Div type="row" gap="sm">
-          <MiniStat label="Pending Teacher" value={pendingTeacher} color={pendingTeacher > 0 ? "yellow" : "default"} />
-          <MiniStat label="Pending Student" value={pendingStudent} color={pendingStudent > 0 ? "yellow" : "default"} />
-        </Div>
-      </Div>
+      <PageHeader
+        title={LEAVE_PAGE.title}
+        actions={
+          <>
+            <MiniStat label="Pending Teacher" value={pendingTeacher} color={pendingTeacher > 0 ? "yellow" : "default"} />
+            <MiniStat label="Pending Student" value={pendingStudent} color={pendingStudent > 0 ? "yellow" : "default"} />
+          </>
+        }
+      />
 
       {/* AY filter */}
       <Div variant="card" padding="p-4">

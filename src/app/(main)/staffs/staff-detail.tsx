@@ -201,7 +201,7 @@ export function StaffDetail({ id }: { id: string }) {
                 disabled
                 onFileChange={() => {}}
               />
-              <Div type="col" gap="xs">
+              <Div type="col" gap="xs" align="start">
                 <H2>{fullName}</H2>
                 <Badge variant="info">
                   {getStaffRoleLabel(staff, roles) ?? ""}

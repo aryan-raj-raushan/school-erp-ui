@@ -154,7 +154,7 @@ export default function TimingsPage() {
       cell: ({ row }) => {
         const t = row.original;
         return (
-          <Div type="row" className="flex items-start gap-3 py-0.5">
+          <Div type="col" className="gap-1.5 py-0.5">
             <Div type="row" className="flex items-center gap-1.5 shrink-0">
               <Clock size={13} className="text-muted-foreground" />
               <Span className="text-sm font-medium tabular-nums whitespace-nowrap">
@@ -169,12 +169,12 @@ export default function TimingsPage() {
                 {t.period_duration_minutes}m/period
               </Span>
               <Span className="text-[11px] text-muted-foreground">P{t.priority}</Span>
-              {t.lunch_start_time && t.lunch_end_time && (
-                <Span className="text-[11px] text-muted-foreground whitespace-nowrap">
-                  Lunch {fmtTime(t.lunch_start_time)}–{fmtTime(t.lunch_end_time)}
-                </Span>
-              )}
             </Div>
+            {t.lunch_start_time && t.lunch_end_time && (
+              <Span className="text-[11px] text-muted-foreground whitespace-nowrap">
+                Lunch {fmtTime(t.lunch_start_time)}–{fmtTime(t.lunch_end_time)}
+              </Span>
+            )}
           </Div>
         );
       },
@@ -213,10 +213,9 @@ export default function TimingsPage() {
         return (
           <Div type="row" className="flex items-center gap-2 py-0.5">
             <CalendarRange size={13} className="text-muted-foreground shrink-0" />
-            <Div type="row" className="flex items-center gap-1.5">
+            <Div type="col" className="gap-0.5">
               <Span className="text-xs text-foreground whitespace-nowrap">{fmtDate(t.effective_from)}</Span>
-              <Span className="text-xs text-muted-foreground">→</Span>
-              <Span className="text-xs text-muted-foreground whitespace-nowrap">{fmtDate(t.effective_to)}</Span>
+              <Span className="text-xs text-muted-foreground whitespace-nowrap">→ {fmtDate(t.effective_to)}</Span>
             </Div>
           </Div>
         );

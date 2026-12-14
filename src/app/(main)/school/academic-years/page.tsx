@@ -56,7 +56,7 @@ export default function AcademicYearsPage() {
         id: "status",
         header: ACADEMIC_YEARS_PAGE.table.status,
         cell: ({ row }) => (
-          <Div type="col" gap="xs">
+          <Div type="col" gap="xs" align="start">
             {row.original.is_current && (
               <Badge variant="success">{ACADEMIC_YEARS_PAGE.status.current}</Badge>
             )}
