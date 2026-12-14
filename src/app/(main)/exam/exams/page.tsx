@@ -35,6 +35,11 @@ type PersistedExamFilters = Pick<
   "academic_year_id" | "class_id" | "exam_term"
 > & { is_published?: string };
 
+/** An empty value means "all statuses", which must stay distinct from "false" (drafts only). */
+function parsePublishedFilter(value: string | undefined): boolean | undefined {
+  return value ? value === "true" : undefined;
+}
+
 function ExamsContent() {
   const router = useRouter();
   const {
@@ -95,10 +100,7 @@ function ExamsContent() {
     }
 
     if ("is_published" in next) {
-      mapped.is_published =
-        next.is_published === ""
-          ? undefined
-          : next.is_published === "true";
+      mapped.is_published = parsePublishedFilter(next.is_published);
     }
 
     updateFilters(mapped);
@@ -139,12 +141,7 @@ function ExamsContent() {
         mapped.class_id = storedFilters.class_id;
       }
       if (storedFilters.exam_term) mapped.exam_term = storedFilters.exam_term;
-      if (storedFilters.is_published !== undefined) {
-        mapped.is_published =
-          storedFilters.is_published === ""
-            ? undefined
-            : storedFilters.is_published === "true";
-      }
+      mapped.is_published = parsePublishedFilter(storedFilters.is_published);
       updateFilters(mapped);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

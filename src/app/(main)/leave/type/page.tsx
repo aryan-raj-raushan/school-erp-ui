@@ -25,7 +25,7 @@ import {
   LEAVE_VALIDITY_LABEL,
   LEAVE_PAY_TYPE_LABEL,
 } from '@/constants/emp-leave.constants';
-import type { LeaveTypeFilters, LeaveType } from '@/types/leave.types';
+import type { LeavePayType, LeaveTypeFilters, LeaveType, LeaveValidity } from '@/types/leave.types';
 import { PERMISSIONS } from '@/constants/permissions.registry';
 
 function LeaveTypeContent() {
@@ -137,7 +137,7 @@ function LeaveTypeContent() {
           value={filters.leave_validity ?? ''}
           onChange={(e) =>
             handleFilterChange({
-              leave_validity: (e.target.value as any) || undefined,
+              leave_validity: (e.target.value as LeaveValidity) || undefined,
             })
           }
           customPlaceholder={LEAVE_VALIDITY_OPTIONS.find((o) => o.value === '')?.label}
@@ -149,7 +149,7 @@ function LeaveTypeContent() {
           value={filters.leave_pay_type ?? ''}
           onChange={(e) =>
             handleFilterChange({
-              leave_pay_type: (e.target.value as any) || undefined,
+              leave_pay_type: (e.target.value as LeavePayType) || undefined,
             })
           }
           customPlaceholder={LEAVE_PAY_TYPE_OPTIONS.find((o) => o.value === '')?.label}

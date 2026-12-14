@@ -186,7 +186,6 @@ export function Div({
   boxCard,
   className,
   children,
-  ref,
   ...props
 }: DivProps) {
   const base =

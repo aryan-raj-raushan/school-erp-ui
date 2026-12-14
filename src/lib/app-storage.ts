@@ -4,7 +4,6 @@ import { Capacitor } from "@capacitor/core";
 
 async function getPreferences() {
   try {
-    // @ts-ignore - @capacitor/preferences is optional for native platform only
     const { Preferences } = await import("@capacitor/preferences");
     return Preferences;
   } catch {

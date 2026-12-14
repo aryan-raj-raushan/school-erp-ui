@@ -1,4 +1,5 @@
 import type { ClassAccess } from '@/services/classes.service';
+import type { Salutation } from '@/constants/person.constants';
 
 export type StudentStatus =
   | "ACTIVE"
@@ -105,7 +106,7 @@ export interface StudentParent {
   id: string;
   student_id: string;
   relation: ParentRelation;
-  salutation?: string | null;
+  salutation?: Salutation | null;
   first_name: string;
   last_name: string | null;
   email: string | null;

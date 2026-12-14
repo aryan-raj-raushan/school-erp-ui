@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useSessionState } from "./useSessionState";
 import { toast } from "sonner";
 import { AttendanceService } from "@/services/attendance.service";
-import { ClassesService, SectionsService } from "@/services/classes.service";
+import { ClassesService } from "@/services/classes.service";
 import { StudentsService } from "@/services/students.service";
 import { SchoolEventsService } from "@/services/school-events.service";
 import { useAcademicYears } from "./useAcademicYears";
@@ -45,7 +45,6 @@ export function useAttendance() {
   const [students, setStudents] = useState<Student[]>([]);
   const [attendanceMap, setAttendanceMap] = useState<AttendanceMap>({});
   const [isLoadingClasses, setIsLoadingClasses] = useState(false);
-  const [isLoadingSections, setIsLoadingSections] = useState(false);
   const [isLoadingStudents, setIsLoadingStudents] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [session, setSession] = useState<AttendanceSession>('MORNING');
@@ -307,7 +306,6 @@ export function useAttendance() {
     students,
     attendanceMap,
     isLoadingClasses,
-    isLoadingSections,
     isLoadingStudents,
     isSaving,
     setStudentStatus,

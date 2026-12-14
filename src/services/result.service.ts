@@ -50,14 +50,16 @@ export const ExamResultsService = {
       EXAM_ENDPOINTS.schedules.list,
       { params: { exam_id: examId, class_id: classId } },
     );
-    // res.data may be a paginated wrapper or a flat array depending on the gateway
-    // The list endpoint returns items inside pagination so unwrap if needed
-    const raw = res.data as any;
-    return Array.isArray(raw) ? raw : (raw?.items ?? raw);
+    return res.data;
   },
 };
 
 // ─── Report Cards ─────────────────────────────────────────────────────────────
+
+export interface GenerateReportCardsResult {
+  generated: number;
+  results: { student_id: string; student_name: string; report_card_id: string; pdf_url: string | null; status: string }[];
+}
 
 export const ReportCardsService = {
   async list(
@@ -79,12 +81,12 @@ export const ReportCardsService = {
 
   async generate(
     payload: GenerateReportCardPayload,
-  ): Promise<{ generated: number; results: { student_id: string; student_name: string; report_card_id: string; pdf_url: string | null; status: string }[] }> {
-    const res = await apiGateway.post(
+  ): Promise<GenerateReportCardsResult> {
+    const res = await apiGateway.post<GenerateReportCardsResult>(
       RESULT_ENDPOINTS.reportCards.generate,
       payload,
     );
-    return res.data as any;
+    return res.data;
   },
 
   async publish(payload: PublishReportCardPayload): Promise<void> {

@@ -90,7 +90,7 @@ function StudentsDesktop() {
                 className="h-7 w-7 rounded-full object-cover shrink-0"
               />
             ) : (
-              <Div className="h-7 w-7 rounded-full bg-muted flex items-center justify-center shrink-0">
+              <Div type="row" className="h-7 w-7 rounded-full bg-muted flex items-center justify-center shrink-0">
                 <P color="muted" className="text-xs font-semibold">
                   {row.original.first_name[0]}
                   {row.original.last_name?.[0] ?? ""}

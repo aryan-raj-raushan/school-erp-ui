@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import {
   AdmissionSourcesService,
   AdmissionEnquiriesService,
+  type CreateEnquiryHistoryPayload,
 } from "@/services/admissions.service";
 import { ClassesService } from "@/services/classes.service";
 import { StaffService, type StaffOption } from "@/services/staff.service";
@@ -400,7 +401,7 @@ export function useAdmissionEnquiryDetail(id?: string) {
   async function addHistory(values: EnquiryHistoryFormValues) {
     if (!id || isNew) return;
     try {
-      const payload: any = {
+      const payload: CreateEnquiryHistoryPayload = {
         action: values.action,
         details: values.details || undefined,
         remarks: values.remarks,

@@ -8,6 +8,7 @@ import { Tabs } from '@/components/ui/tabs';
 import { TransportRouteDetails } from '@/components/finance/TransportRouteDetails';
 import { useFeesSetup } from '@/hooks/useFeesSetup';
 import { PERMISSIONS } from '@/constants/permissions.registry';
+import type { FeeLateRule, FeeType } from '@/services/fees.service';
 
 export default function FeeSetupPage() {
   const {
@@ -42,7 +43,7 @@ export default function FeeSetupPage() {
     FEE_FREQUENCIES, MONTHS, FEE_SETUP_TABS,
   } = useFeesSetup();
 
-  const feeTypeColumns = useMemo<ColumnDef<any>[]>(
+  const feeTypeColumns = useMemo<ColumnDef<FeeType>[]>(
     () => [
       {
         accessorKey: 'name',
@@ -104,7 +105,7 @@ export default function FeeSetupPage() {
     [openEditFeeType, deleteFeeType],
   );
 
-  const lateRuleColumns = useMemo<ColumnDef<any>[]>(
+  const lateRuleColumns = useMemo<ColumnDef<FeeLateRule>[]>(
     () => [
       {
         accessorKey: 'name',
@@ -131,7 +132,7 @@ export default function FeeSetupPage() {
         accessorKey: 'academic_year_id',
         header: 'Academic Year',
         cell: ({ row }) =>
-          (academicYears as any[]).find(y => y.id === row.original.academic_year_id)?.name ??
+          academicYears.find(y => y.id === row.original.academic_year_id)?.name ??
           row.original.academic_year_id.slice(0, 8),
       },
       {
@@ -178,7 +179,7 @@ export default function FeeSetupPage() {
           <P color="default" weight="semibold">
             {category === 'Class' ? 'Class' : 'Transport'} Fee Types ({types.length})
           </P>
-          {loadingFeeTypes ? <Div className="py-8 flex justify-center"><Spinner /></Div> : (
+          {loadingFeeTypes ? <Div type="row" className="py-8 flex justify-center"><Spinner /></Div> : (
             <DataTable
               columns={feeTypeColumns}
               data={types}
@@ -202,7 +203,7 @@ export default function FeeSetupPage() {
       {tab === 'plans' && (
         <Div type="col" gap="lg">
           <P>3 predefined fee plans per school. Toggle each active or inactive as needed.</P>
-          {loadingPlans ? <Div className="py-8 flex justify-center"><Spinner /></Div> : (
+          {loadingPlans ? <Div type="row" className="py-8 flex justify-center"><Spinner /></Div> : (
             <Table>
               <TableHead>
                 <TableHeadRow>
@@ -242,7 +243,7 @@ export default function FeeSetupPage() {
                 <ResponsiveSelect value={structureFilter.academic_year_id}
                   onChange={e => setStructureFilter(f => ({ ...f, academic_year_id: e.target.value }))}
                   customPlaceholder="Select Academic Year"
-                  options={(academicYears as any[]).map(y => ({ value: y.id, label: `${y.name ?? y.year_name}${y.is_current ? ' (Current)' : ''}` }))}
+                  options={academicYears.map(y => ({ value: y.id, label: `${y.name}${y.is_current ? ' (Current)' : ''}` }))}
                 />
               </FormField>
               <FormField label="Fee Plan" required>
@@ -257,7 +258,7 @@ export default function FeeSetupPage() {
                 <ResponsiveSelect value={structureFilter.class_id}
                   onChange={e => setStructureFilter(f => ({ ...f, class_id: e.target.value }))}
                   customPlaceholder="Select Class"
-                  options={(classes as any[]).map(c => ({ value: c.id, label: c.name ?? c.class_name }))}
+                  options={classes.map(c => ({ value: c.id, label: c.name }))}
                 />
               </FormField>
             </Div>
@@ -271,17 +272,17 @@ export default function FeeSetupPage() {
             </Div>
           </FormCard>
 
-          {loadingStructure && <Div className="py-12 flex justify-center"><Spinner /></Div>}
+          {loadingStructure && <Div type="row" className="py-12 flex justify-center"><Spinner /></Div>}
 
           {!loadingStructure && classStructure.length === 0 && structureFilter.class_id && (
             <Div className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
-              No class fee types found. Add fee types in the "Fee Types" tab first, then load here.
+              No class fee types found. Add fee types in the &quot;Fee Types&quot; tab first, then load here.
             </Div>
           )}
 
           {!loadingStructure && classStructure.length > 0 && structureMode === 'idle' && (
             <Div className="rounded-xl border border-dashed border-border/60 bg-muted/10 p-10 type-col gap-3" type="col" align="center" gap="lg">
-              <Div className="w-10 h-10 rounded-full bg-muted/40 flex items-center justify-center">
+              <Div type="row" className="w-10 h-10 rounded-full bg-muted/40 flex items-center justify-center">
                 <Plus className="w-5 h-5 text-muted-foreground" />
               </Div>
               <Div className="text-center">
@@ -541,12 +542,12 @@ export default function FeeSetupPage() {
             <FormField label="Academic Year">
               <ResponsiveSelect value={routeFeesAcademicYear} onChange={e => setRouteFeesAcademicYear(e.target.value)}
                 customPlaceholder="Select Year"
-                options={(academicYears as any[]).map(y => ({ value: y.id, label: `${y.name ?? y.year_name}${y.is_current ? ' (Current)' : ''}` }))}
+                options={academicYears.map(y => ({ value: y.id, label: `${y.name}${y.is_current ? ' (Current)' : ''}` }))}
               />
             </FormField>
           </FormCard>
           {loadingRoutes ? (
-            <Div className="py-8 flex justify-center"><Spinner /></Div>
+            <Div type="row" className="py-8 flex justify-center"><Spinner /></Div>
           ) : transportRoutes.length === 0 ? (
             <Div className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
               No transport routes configured yet.
@@ -618,7 +619,7 @@ export default function FeeSetupPage() {
             </Button>
           </Div>
           {loadingLateRules ? (
-            <Div className="py-8 flex justify-center"><Spinner /></Div>
+            <Div type="row" className="py-8 flex justify-center"><Spinner /></Div>
           ) : (
             <Div type="col" gap="sm">
               <P color="default" weight="semibold">Late Payment Rules ({lateRules.length})</P>
@@ -710,7 +711,7 @@ export default function FeeSetupPage() {
               <ResponsiveSelect value={lateRuleForm.academic_year_id}
                 onChange={e => setLateRuleForm(f => ({ ...f, academic_year_id: e.target.value }))}
                 customPlaceholder="Select Year"
-                options={(academicYears as any[]).map(y => ({ value: y.id, label: `${y.name ?? y.year_name}${y.is_current ? ' (Current)' : ''}` }))}
+                options={academicYears.map(y => ({ value: y.id, label: `${y.name}${y.is_current ? ' (Current)' : ''}` }))}
               />
             </FormField>
             <Div type="grid" cols={2} gap="md">

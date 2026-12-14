@@ -45,9 +45,9 @@ const schema = z.object({
   title: z.string().min(1, 'Title is required').max(200),
   homework_date: z.string().optional(),
   due_date: z.string().min(1, 'Submission date is required'),
-  status: z.enum(['DRAFT', 'ACTIVE', 'CLOSED']).default('ACTIVE'),
-  send_notification: z.boolean().default(false),
-  student_upload_allowed: z.boolean().default(false),
+  status: z.enum(['DRAFT', 'ACTIVE', 'CLOSED']),
+  send_notification: z.boolean(),
+  student_upload_allowed: z.boolean(),
   description: z.string().optional(),
 }).superRefine((values, ctx) => {
   if (values.homework_date && values.due_date && values.due_date < values.homework_date) {
@@ -78,7 +78,7 @@ export function useCreateHomework() {
 
   const form = useForm<CreateHomeworkFormValues>({
     mode: 'onTouched',
-    resolver: zodResolver(schema) as any,
+    resolver: zodResolver(schema),
     defaultValues: {
       status: 'ACTIVE',
       send_notification: false,

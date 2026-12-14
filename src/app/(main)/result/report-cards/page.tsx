@@ -1,6 +1,7 @@
 'use client';
 
 import { Suspense, useMemo, useEffect } from 'react';
+import type { UseFormReturn } from 'react-hook-form';
 import { openExternal } from '@/lib/external-link';
 import { useRouter } from 'next/navigation';
 import {
@@ -39,6 +40,9 @@ import {
   RESULT_ROUTES,
 } from '@/constants/result.constants';
 import type { ReportCardItem, ReportCardFilters } from '@/types/result.types';
+import type { Exam } from '@/types/exam.types';
+import type { AcademicYear, Class, Section, Student } from '@/types';
+import type { GenerateReportCardFormValues } from '@/lib/validations/result.validations';
 import { confirmDelete } from '@/components/ui/confirm-dialog';
 import { PERMISSIONS } from '@/constants/permissions.registry';
 import { sessionOptions } from '@/lib/session-options';
@@ -71,12 +75,12 @@ function GenerateModal({
 }: {
   isOpen: boolean;
   onClose: () => void;
-  years: any[];
-  classes: any[];
-  sections: any[];
-  exams: any[];
-  students: any[];
-  generateForm: any;
+  years: AcademicYear[];
+  classes: Class[];
+  sections: Section[];
+  exams: Exam[];
+  students: Student[];
+  generateForm: UseFormReturn<GenerateReportCardFormValues>;
   handleGenerate: () => void;
   isGenerating: boolean;
   scope: string;
@@ -130,7 +134,7 @@ function GenerateModal({
             </Div>
 
             <SessionPicker years={years} value={selectedAcademicYearId} onChange={setSelectedAcademicYearId}>
-              <FormField label="Academic Year *" error={errors.academic_year_id?.message}>
+              <FormField label="Academic Year *">
                 <ResponsiveSelect
                   value={selectedAcademicYearId}
                   onChange={(e) => {
@@ -140,7 +144,7 @@ function GenerateModal({
                     setValue('exam_id', '');
                   }}
                   customPlaceholder="Select Year"
-                  options={years.map((y: any) => ({ value: y.id, label: y.name }))}
+                  options={years.map((y) => ({ value: y.id, label: y.name }))}
                 />
               </FormField>
             </SessionPicker>
@@ -155,7 +159,7 @@ function GenerateModal({
                   setValue('section_id', '');
                 }}
                 customPlaceholder="Select Class"
-                options={classes.map((c: any) => ({ value: c.id, label: c.name }))}
+                options={classes.map((c) => ({ value: c.id, label: c.name }))}
               />
             </FormField>
 
@@ -168,7 +172,7 @@ function GenerateModal({
                   handleSectionChange(e.target.value);
                 }}
                 customPlaceholder="All Sections"
-                options={sections.map((s: any) => ({ value: s.id, label: s.name }))}
+                options={sections.map((s) => ({ value: s.id, label: s.name }))}
               />
             </FormField>
 
@@ -176,7 +180,7 @@ function GenerateModal({
               <ResponsiveSelect
                 {...register('exam_id')}
                 customPlaceholder="Select Exam"
-                options={exams.map((e: any) => ({ value: e.id, label: `${e.exam_name} — ${EXAM_TERM_LABELS[e.exam_term] ?? e.exam_term}` }))}
+                options={exams.map((e) => ({ value: e.id, label: `${e.exam_name} — ${EXAM_TERM_LABELS[e.exam_term] ?? e.exam_term}` }))}
               />
             </FormField>
 
@@ -185,7 +189,7 @@ function GenerateModal({
                 <ResponsiveSelect
                   {...register('student_id')}
                   customPlaceholder="Select Student"
-                  options={students.map((s: any) => ({ value: s.id, label: `${s.first_name} ${s.last_name ?? ''} ${s.roll_number ? `(Roll: ${s.roll_number})` : ''}` }))}
+                  options={students.map((s) => ({ value: s.id, label: `${s.first_name} ${s.last_name ?? ''} ${s.roll_number ? `(Roll: ${s.roll_number})` : ''}` }))}
                 />
               </FormField>
             )}

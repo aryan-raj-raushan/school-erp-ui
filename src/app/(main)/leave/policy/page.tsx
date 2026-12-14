@@ -119,7 +119,7 @@ export default function LeavePolicyPage() {
       )}
 
       <ResponsiveModalContainer isOpen={isDialogOpen} onClose={closeDialog} title={editingPolicy ? 'Edit Policy' : 'New Leave Policy'}>
-          <div className="px-4 py-4">
+          <Div className="px-4 py-4">
             <Div type="col" gap="md">
               <FormField label="Policy Name">
                 <Input value={form.name} onChange={(e) => updateForm('name', e.target.value)} placeholder="Staff Leave Policy 2024-25" />
@@ -151,7 +151,7 @@ export default function LeavePolicyPage() {
                           <Input value={lt.name} onChange={(e) => updateLeaveType(i, 'name', e.target.value)} placeholder="Casual Leave" />
                         </FormField>
                         <FormField label="Max Days">
-                          <Input type="number" value={lt.max_days} onChange={(e) => updateLeaveType(i, 'max_days', Number(e.target.value))} />
+                          <Input type="number" min={1} value={lt.max_days} onChange={(e) => updateLeaveType(i, 'max_days', Number(e.target.value))} />
                         </FormField>
                       </Div>
                       <Div type="row" justify="between" align="center">
@@ -171,13 +171,13 @@ export default function LeavePolicyPage() {
                 </Div>
               )}
             </Div>
-          </div>
-          <div className="flex justify-end gap-2 px-4 py-3 border-t border-border/30">
+          </Div>
+          <Div type="row" justify="end" gap="sm" className="px-4 py-3 border-t border-border/30">
             <Button variant="outline" onClick={closeDialog}>Cancel</Button>
             <Button loading={isSaving} onClick={() => submit(form)}>
               {editingPolicy ? 'Update' : 'Create'}
             </Button>
-          </div>
+          </Div>
       </ResponsiveModalContainer>
     </PageCol>
   );

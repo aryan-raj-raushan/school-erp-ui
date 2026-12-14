@@ -8,7 +8,6 @@ import { useMissingPunches } from "@/hooks/useMissingPunches";
 import { ATTENDANCE_REPORT_PAGE, ATTENDANCE_STATUS_BADGE } from "@/constants";
 import {
   Div,
-  H2,
   P,
   Button,
   Input,
@@ -116,7 +115,6 @@ export default function StudentAttendanceReportPage() {
     setSelectedAcademicYearId,
     classSection,
     sections,
-    isLoadingSections,
     isLoadingClassSection,
 
     selectedClassId,
@@ -204,14 +202,6 @@ export default function StudentAttendanceReportPage() {
       .filter((s) => s.class_id === classId)
       .map((s) => ({ id: s.id, label: `Section ${s.name}` }));
 
-  // Fallback for tabs not yet updated to use class filtering
-  const sectionOptions = sections.map((s) => ({
-    id: s.id,
-    label: `${
-      classSection.find((c) => c.id === s.class_id)?.name ?? ""
-    } - Section ${s.name}`,
-  }));
-
   function handleFilterChange(next: Record<string, string | undefined>) {
     if ("academic_year_id" in next)
       setSelectedAcademicYearId(next.academic_year_id ?? "");
@@ -237,78 +227,66 @@ export default function StudentAttendanceReportPage() {
     setExportEndDate(today);
   }
 
-  const filterFields = useMemo<FilterField[]>(
-    () => [
-      {
-        type: "select",
-        key: "academic_year_id",
-        label: "Academic Year",
-        placeholder: "All years",
-        options: sessionOptions(academicYears),
-      },
-      {
-        type: "select",
-        key: "class_id",
-        label: "Class",
-        placeholder: "Select Class",
-        options: classOptions.map((c) => ({ value: c.id, label: c.label })),
-        disabled: isLoadingClassSection,
-        resetKeys: ["section_id"],
-      },
-      {
-        type: "select",
-        key: "section_id",
-        label: "Section",
-        placeholder: "Select Section",
-        options: getFilteredSections(selectedClassId).map((s) => ({
-          value: s.id,
-          label: s.label,
-        })),
-        disabled: !selectedClassId || isLoadingClassSection,
-      },
-      {
-        type: "custom",
-        key: "from",
-        label: "From",
-        chipLabel: exportStartDate ? formatDate(exportStartDate) : undefined,
-        render: () => (
-          <DatePicker
-            value={exportStartDate}
-            onChange={(val) => handleFilterChange({ from: val })}
-            maxDate={new Date(today)}
-            size="compact"
-            className="w-36"
-          />
-        ),
-      },
-      {
-        type: "custom",
-        key: "to",
-        label: "To",
-        chipLabel: exportEndDate ? formatDate(exportEndDate) : undefined,
-        render: () => (
-          <DatePicker
-            value={exportEndDate}
-            onChange={(val) => handleFilterChange({ to: val })}
-            minDate={exportStartDate ? new Date(exportStartDate) : undefined}
-            maxDate={new Date(today)}
-            size="compact"
-            className="w-36"
-          />
-        ),
-      },
-    ],
-    [
-      academicYears,
-      classOptions,
-      sections,
-      classSection,
-      isLoadingClassSection,
-      selectedClassId,
-      exportStartDate,
-      exportEndDate,
-    ],
-  );
+  const filterFields: FilterField[] = [
+    {
+      type: "select",
+      key: "academic_year_id",
+      label: "Academic Year",
+      placeholder: "All years",
+      options: sessionOptions(academicYears),
+    },
+    {
+      type: "select",
+      key: "class_id",
+      label: "Class",
+      placeholder: "Select Class",
+      options: classOptions.map((c) => ({ value: c.id, label: c.label })),
+      disabled: isLoadingClassSection,
+      resetKeys: ["section_id"],
+    },
+    {
+      type: "select",
+      key: "section_id",
+      label: "Section",
+      placeholder: "Select Section",
+      options: getFilteredSections(selectedClassId).map((s) => ({
+        value: s.id,
+        label: s.label,
+      })),
+      disabled: !selectedClassId || isLoadingClassSection,
+    },
+    {
+      type: "custom",
+      key: "from",
+      label: "From",
+      chipLabel: exportStartDate ? formatDate(exportStartDate) : undefined,
+      render: () => (
+        <DatePicker
+          value={exportStartDate}
+          onChange={(val) => handleFilterChange({ from: val })}
+          maxDate={new Date(today)}
+          size="compact"
+          className="w-36"
+        />
+      ),
+    },
+    {
+      type: "custom",
+      key: "to",
+      label: "To",
+      chipLabel: exportEndDate ? formatDate(exportEndDate) : undefined,
+      render: () => (
+        <DatePicker
+          value={exportEndDate}
+          onChange={(val) => handleFilterChange({ to: val })}
+          minDate={exportStartDate ? new Date(exportStartDate) : undefined}
+          maxDate={new Date(today)}
+          size="compact"
+          className="w-36"
+        />
+      ),
+    },
+  ];
 
   const filterValues: Record<string, string | undefined> = {
     academic_year_id: selectedAcademicYearId,
@@ -1176,7 +1154,8 @@ export default function StudentAttendanceReportPage() {
 
               <Div className="overflow-x-auto">
                 <Div
-                  className="min-w-full flex gap-2 items-flex-end pb-4 px-2"
+                  type="row"
+                  className="min-w-full flex gap-2 items-end pb-4 px-2"
                   style={{ minHeight: "200px" }}
                 >
                   {lateTrendData.map((entry) => {
@@ -1257,7 +1236,7 @@ export default function StudentAttendanceReportPage() {
         title="Attendance Change History"
         onClose={() => setSelectedAuditId(null)}
       >
-        <div className="px-4 py-4">
+        <Div className="px-4 py-4">
           {isLoadingAudit ? (
             <Div type="row" justify="center" padding="p-8">
               <Spinner />
@@ -1324,7 +1303,7 @@ export default function StudentAttendanceReportPage() {
               ))}
             </Div>
           )}
-        </div>
+        </Div>
       </ResponsiveModalContainer>
     </PageCol>
   );

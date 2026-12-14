@@ -1,5 +1,6 @@
 import { apiGateway } from '@/lib/api-gateway/api-gateway.instance';
 import { ENDPOINTS } from '@/lib/api-gateway/endpoints';
+import type { PaginationMeta } from '@/types';
 import type { SchoolEvent, SchoolEventFilters } from '@/types/setting/school-events.types';
 
 export interface CreateSchoolEventPayload {
@@ -15,10 +16,10 @@ export interface CreateSchoolEventPayload {
   exempt_role_ids?: string[];
 }
 
-export interface UpdateSchoolEventPayload extends Partial<CreateSchoolEventPayload> {}
+export type UpdateSchoolEventPayload = Partial<CreateSchoolEventPayload>;
 
 export const SchoolEventsService = {
-  async list(filters: SchoolEventFilters = {}): Promise<{ items: SchoolEvent[]; pagination: any }> {
+  async list(filters: SchoolEventFilters = {}): Promise<{ items: SchoolEvent[]; pagination: PaginationMeta }> {
     const res = await apiGateway.get<SchoolEvent[]>(ENDPOINTS.schoolEvents.list, { params: filters });
     return { items: res.data, pagination: res.pagination! };
   },

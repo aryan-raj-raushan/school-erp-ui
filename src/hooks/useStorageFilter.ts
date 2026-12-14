@@ -96,7 +96,6 @@ export function useStorageFilter<T extends Record<string, unknown>>({
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setFiltersState({ ...defaultSnapshot, ...stored });
     }
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsHydrated(true);
     // Only re-hydrate if the storage key itself changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps

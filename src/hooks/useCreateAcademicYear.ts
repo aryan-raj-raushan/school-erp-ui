@@ -26,7 +26,7 @@ export function useCreateAcademicYear() {
 
   const form = useForm<CreateAcademicYearFormValues>({
     mode: 'onTouched',
-    resolver: zodResolver(createAcademicYearSchema) as any,
+    resolver: zodResolver(createAcademicYearSchema),
     defaultValues: { is_enabled: true, is_current: false },
   });
 

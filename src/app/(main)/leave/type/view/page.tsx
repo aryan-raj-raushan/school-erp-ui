@@ -71,7 +71,7 @@ function LeaveTypeViewContent() {
           form={form}
           isNew={false}
           isSubmitting={isSubmitting}
-          onSubmit={form.handleSubmit(handleSubmit as any)}
+          onSubmit={handleSubmit}
           onCancel={() => {
             if (startEditing) {
               router.back();
@@ -172,7 +172,7 @@ function LeaveTypeViewContent() {
 
       {/* Edit Form */}
       {isEditing && (
-        <form onSubmit={form.handleSubmit(handleSubmit as any)}>
+        <form onSubmit={handleSubmit}>
           <Div type="col" gap="lg">
             <Div
               type="col"

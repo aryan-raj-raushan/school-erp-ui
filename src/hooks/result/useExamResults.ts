@@ -181,16 +181,13 @@ export function useExamResults() {
         is_absent: r.is_absent,
       };
     });
-    const entries: StudentMarkEntry[] = sts.map((s) => {
-      const academic = (s as any).academic_info ?? s;
-      return {
-        student_id: s.id,
-        student_name: `${s.first_name} ${s.last_name ?? ""}`.trim(),
-        roll_number: academic.roll_number ?? (s as any).roll_number ?? null,
-        admission_number: academic.admission_number ?? (s as any).admission_number ?? "",
-        marks: savedMap[s.id] ?? {},
-      };
-    });
+    const entries: StudentMarkEntry[] = sts.map((s) => ({
+      student_id: s.id,
+      student_name: `${s.first_name} ${s.last_name ?? ""}`.trim(),
+      roll_number: s.roll_number ?? null,
+      admission_number: s.admission_number ?? "",
+      marks: savedMap[s.id] ?? {},
+    }));
     setStudentEntries(entries);
     setIsDirty(false);
   }, []);

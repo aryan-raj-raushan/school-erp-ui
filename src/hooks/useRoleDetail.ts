@@ -32,7 +32,7 @@ export function useRoleDetail(id: string | undefined) {
 
   const form = useForm<RoleFormValues>({
     mode: 'onTouched',
-    resolver: zodResolver(schema) as any,
+    resolver: zodResolver(schema),
     defaultValues: { is_active: true },
   });
 
@@ -80,7 +80,8 @@ export function useRoleDetail(id: string | undefined) {
   function togglePermission(permId: string) {
     setSelectedPermissionIds((prev) => {
       const next = new Set(prev);
-      next.has(permId) ? next.delete(permId) : next.add(permId);
+      if (next.has(permId)) next.delete(permId);
+      else next.add(permId);
       return next;
     });
   }
@@ -90,7 +91,8 @@ export function useRoleDetail(id: string | undefined) {
     const allSelected = ids.every((id) => selectedPermissionIds.has(id));
     setSelectedPermissionIds((prev) => {
       const next = new Set(prev);
-      allSelected ? ids.forEach((id) => next.delete(id)) : ids.forEach((id) => next.add(id));
+      if (allSelected) ids.forEach((id) => next.delete(id));
+      else ids.forEach((id) => next.add(id));
       return next;
     });
   }

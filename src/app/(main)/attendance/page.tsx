@@ -1,6 +1,6 @@
 'use client';
 
-import { PageHeader, PageCol, Div, Button, H3, P, Badge } from '@/components/ui';
+import { PageHeader, PageCol, Div, H3, P, Badge } from '@/components/ui';
 import { Calendar, Users, TrendingUp, Clock } from 'lucide-react';
 import Link from 'next/link';
 
@@ -91,7 +91,7 @@ export default function AttendancePage() {
         <Div type="col" gap="sm">
           <Div type="row" gap="sm" align="start">
             <Badge>1</Badge>
-            <P color="muted" className="text-sm">Use "Mark Student Attendance" to record daily attendance for all students in a class section</P>
+            <P color="muted" className="text-sm">Use &quot;Mark Student Attendance&quot; to record daily attendance for all students in a class section</P>
           </Div>
           <Div type="row" gap="sm" align="start">
             <Badge>2</Badge>

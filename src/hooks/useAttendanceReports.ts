@@ -10,7 +10,6 @@ import type { Student, AcademicYear } from "@/types";
 import { useSessionState } from "./useSessionState";
 import type {
   DailyAttendanceReport,
-  MonthlyAttendanceSummary,
   AttendanceDefaulter,
   AttendanceRecord,
   PaginationMeta,
@@ -49,7 +48,6 @@ export function useAttendanceReports() {
   const [selectedAcademicYearId, setSelectedAcademicYearId] = useState("");
 
   const [sections, setSections] = useState<Section[]>([]);
-  const [isLoadingSections, setIsLoadingSections] = useState(false);
 
   const [classSection, setClassSection] = useState<Class[]>([]);
   const [isLoadingClassSection, setIsLoadingClassSection] = useState(false);
@@ -140,11 +138,6 @@ export function useAttendanceReports() {
       setIsLoadingClassSection(false);
     }
   }, [selectedAcademicYearId]);
-
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const fetchSections = useCallback(async () => {
-    // sections now loaded in fetchClasses via ClassesService.list()
-  }, []);
 
   async function fetchDailyReport() {
     if (!selectedSectionId) {
@@ -327,10 +320,6 @@ export function useAttendanceReports() {
   }, [fetchAcademicYears]);
 
   useEffect(() => {
-    fetchSections();
-  }, [fetchSections]);
-
-  useEffect(() => {
     fetchClasses();
   }, [fetchClasses]);
 
@@ -350,7 +339,6 @@ export function useAttendanceReports() {
     setSelectedAcademicYearId,
     classSection,
     sections,
-    isLoadingSections,
     isLoadingClassSection,
 
     // Class/Section — shared across all tabs and export

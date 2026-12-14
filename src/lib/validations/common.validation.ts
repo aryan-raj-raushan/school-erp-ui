@@ -56,3 +56,8 @@ export const optionalMoneySchema = z.preprocess(
     .refine((n) => Math.abs(n * 100 - Math.round(n * 100)) < 1e-6, 'Use at most 2 decimal places')
     .optional(),
 );
+
+export const optionalPositiveIntSchema = z
+  .transform((v: number | undefined) => (v == null || String(v) === '' ? undefined : Number(v)))
+  .pipe(z.number({ error: 'Enter a number' }).int('Enter a whole number').min(1, 'Must be 1 or more').optional())
+  .optional();

@@ -965,7 +965,7 @@ export function StudentDetail({ id }: { id: string }) {
                           disabled={isReadOnly}
                         />
                       </FormField>
-                      <Div className="flex gap-6 pt-2 col-span-full">
+                      <Div type="row" className="flex gap-6 pt-2 col-span-full">
                         <Div type="row" align="center" gap="sm">
                           <input
                             type="checkbox"

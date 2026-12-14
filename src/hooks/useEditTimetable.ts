@@ -52,7 +52,7 @@ export function useEditTimetable(id: string) {
       ]);
 
       setClasses(clsRes.items);
-      setStaff(staffRes.map((s: any) => ({ id: s.id, name: `${s.first_name} ${s.last_name}` })));
+      setStaff(staffRes.map((s) => ({ id: s.id, name: `${s.first_name} ${s.last_name}` })));
       setSubjects(subRes);
       setName(tt.name);
       setAcademicYearId(tt.academic_year_id ?? '');

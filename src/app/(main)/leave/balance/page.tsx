@@ -6,10 +6,10 @@ import {
   PageHeader,
   Div,
   P,
+  Span,
   Badge,
   Spinner,
   DataTable,
-  Select,
   FilterBar,
   FilterLabel,
   EmptyState,
@@ -22,8 +22,8 @@ export default function LeaveBalancePage() {
   const { balances, isLoading, academicYearId, setAcademicYearId, academicYears, load } = useLeaveBalance();
 
   const columns: ColumnDef<LeaveBalance>[] = [
-    { header: 'Staff', accessorKey: 'staff_id', cell: ({ row }) => <span>{row.original.staff_name ?? row.original.staff_id.slice(0, 8) + '…'}</span> },
-    { header: 'Leave Type', accessorKey: 'leave_type_id', cell: ({ row }) => <span>{row.original.leave_type?.name ?? row.original.leave_type_id.slice(0, 8)}</span> },
+    { header: 'Staff', accessorKey: 'staff_id', cell: ({ row }) => <Span>{row.original.staff_name ?? row.original.staff_id.slice(0, 8) + '…'}</Span> },
+    { header: 'Leave Type', accessorKey: 'leave_type_id', cell: ({ row }) => <Span>{row.original.leave_type?.name ?? row.original.leave_type_id.slice(0, 8)}</Span> },
     { header: 'Allocated', accessorKey: 'allocated' },
     { header: 'Used', accessorKey: 'used' },
     {

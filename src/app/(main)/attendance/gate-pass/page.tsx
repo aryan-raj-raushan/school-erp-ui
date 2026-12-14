@@ -333,7 +333,7 @@ export default function GatePassPage() {
           )}
         </Div>
 
-        <Div className="flex justify-end gap-2 px-4 py-3 border-t border-border/30">
+        <Div type="row" className="flex justify-end gap-2 px-4 py-3 border-t border-border/30">
           <Button variant="outline" onClick={closeDialog}>Cancel</Button>
           <Button onClick={handleSubmit}>Create Gate Pass</Button>
         </Div>

@@ -183,6 +183,7 @@ export const ResponsiveSelect = React.forwardRef<
 
     // Re-sync after every render so this reflects both user interaction and
     // programmatic changes (e.g. react-hook-form's reset()/setValue()).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     useEffect(() => {
       setDisplayValue(selectRef.current?.value ?? '');
     });

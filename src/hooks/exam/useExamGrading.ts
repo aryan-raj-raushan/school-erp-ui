@@ -93,7 +93,7 @@ export function useExamGradingBulkForm() {
 
   const form = useForm<{ grades: GradingFormInput[] }, unknown, { grades: GradingFormOutput[] }>({
     mode: 'onTouched',
-    resolver: zodResolver(bulkGradingFormSchema) as any,
+    resolver: zodResolver(bulkGradingFormSchema),
     defaultValues: { grades: [{ ...defaultGradeRow }] },
   });
 

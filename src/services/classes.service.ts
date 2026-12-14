@@ -26,7 +26,7 @@ export interface CreateClassPayload {
   is_active?: boolean;
 }
 
-export interface UpdateClassPayload extends Partial<CreateClassPayload> {}
+export type UpdateClassPayload = Partial<CreateClassPayload>;
 
 export interface SectionFilters {
   page?: number;
@@ -43,7 +43,7 @@ export interface CreateSectionPayload {
   class_teacher_id?: string | null;
 }
 
-export interface UpdateSectionPayload extends Partial<CreateSectionPayload> {}
+export type UpdateSectionPayload = Partial<CreateSectionPayload>;
 
 // Raw shape returned by backend /classes (section-class JOIN)
 type RawClassSection = {

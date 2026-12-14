@@ -46,4 +46,4 @@ export const CLASSES_PAGE = {
   },
 } as const;
 
-export const CLASS_SEQUENCE_OPTIONS = Array.from({ length: 31 }, (_, i) => i) as number[];
+export const CLASS_SEQUENCE_OPTIONS = Array.from({ length: 30 }, (_, i) => i + 1);

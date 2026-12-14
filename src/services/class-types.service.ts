@@ -17,7 +17,7 @@ export interface CreateClassTypePayload {
   is_active?: boolean;
 }
 
-export interface UpdateClassTypePayload extends Partial<CreateClassTypePayload> {}
+export type UpdateClassTypePayload = Partial<CreateClassTypePayload>;
 
 export const ClassTypesService = {
   async list(filters: { page?: number; limit?: number; is_active?: boolean } = {}): Promise<{ items: ClassTypeItem[]; pagination: PaginationMeta }> {

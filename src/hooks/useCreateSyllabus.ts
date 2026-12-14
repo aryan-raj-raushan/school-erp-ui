@@ -49,7 +49,7 @@ export function useCreateSyllabus() {
 
   const form = useForm<CreateSyllabusFormValues>({
     mode: 'onTouched',
-    resolver: zodResolver(schema) as any,
+    resolver: zodResolver(schema),
     defaultValues: { is_enabled: true, content: '' },
   });
 

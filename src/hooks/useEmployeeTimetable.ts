@@ -31,7 +31,7 @@ export function useEmployeeTimetable() {
     setIsLoadingStaff(true);
     try {
       const staffRes = await import('@/services/staff.service').then((m) => m.StaffService.listOptions());
-      setStaff(staffRes.map((s: any) => ({ id: s.id, name: `${s.first_name} ${s.last_name}` })));
+      setStaff(staffRes.map((s) => ({ id: s.id, name: `${s.first_name} ${s.last_name}` })));
     } catch { /* ignore */ } finally { setIsLoadingStaff(false); }
   }, [canPickStaff, user]);
 

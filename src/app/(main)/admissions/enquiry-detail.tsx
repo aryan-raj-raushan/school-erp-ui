@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { useAdmissionEnquiryDetail } from "@/hooks/useAdmissions";
 import { useAcademicYears } from "@/hooks/useAcademicYears";
-import type { EnquiryAction } from "@/types/admissions.types";
+import type { EnquiryAction, EnquiryHistory } from "@/types/admissions.types";
 import {
   Div,
   H2,
@@ -99,7 +99,7 @@ export function AdmissionEnquiryDetail({ id }: { id: string }) {
     reset,
   } = form;
 
-  const historyColumns = useMemo<ColumnDef<any>[]>(
+  const historyColumns = useMemo<ColumnDef<EnquiryHistory>[]>(
     () => [
       {
         accessorKey: "action",
@@ -834,7 +834,7 @@ export function AdmissionEnquiryDetail({ id }: { id: string }) {
         onClose={closeHistoryModal}
         title="Add History Entry"
       >
-        <form onSubmit={historyForm.handleSubmit(handleAddHistory as any)}>
+        <form onSubmit={handleAddHistory}>
           <Div type="col" gap="sm" className="px-4 py-3 sm:py-3.5">
             <FormField
               label="Action"
@@ -905,7 +905,7 @@ export function AdmissionEnquiryDetail({ id }: { id: string }) {
             </FormField>
           </Div>
 
-          <Div className="flex justify-end gap-2 px-4 py-2.5 border-t border-border/30">
+          <Div type="row" className="flex justify-end gap-2 px-4 py-2.5 border-t border-border/30">
             <Button
               type="button"
               variant="outline"

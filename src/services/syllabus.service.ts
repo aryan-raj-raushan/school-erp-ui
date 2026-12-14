@@ -42,7 +42,7 @@ export interface CreateSyllabusPayload {
   attachments?: SyllabusAttachmentPayload[];
 }
 
-export interface UpdateSyllabusPayload extends Partial<CreateSyllabusPayload> {}
+export type UpdateSyllabusPayload = Partial<CreateSyllabusPayload>;
 
 export const SyllabusService = {
   async list(filters: SyllabusFilters = {}): Promise<{ items: Syllabus[]; pagination: PaginationMeta }> {

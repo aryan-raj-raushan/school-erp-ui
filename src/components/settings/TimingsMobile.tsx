@@ -192,7 +192,7 @@ function TimingMobileForm({
             />
           </FieldRow>
           <FieldRow>
-            <MobileTextField label="Period (min)" {...numberField("period_duration_minutes")} />
+            <MobileTextField label="Period (min)" min={5} max={180} {...numberField("period_duration_minutes")} />
             <MobileTextField label="Priority" {...numberField("priority")} />
           </FieldRow>
           <p className="px-1 text-xs text-muted-foreground">

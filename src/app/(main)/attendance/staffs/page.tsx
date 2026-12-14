@@ -92,22 +92,19 @@ export default function StaffAttendancePage() {
   const attendancePct = hasStaff ? Math.round((presentCount / staff.length) * 100) : 0;
   const isLoading = isLoadingStaff || isLoadingAttendance;
 
-  const filterFields = useMemo<FilterField[]>(
-    () => [
-      {
-        type: "custom",
-        key: "date",
-        label: "Date",
-        chipLabel: date
-          ? `${formatDate(date)}${new Date(`${date}T00:00:00`).getDay() === 0 ? " (Sunday)" : ""}`
-          : undefined,
-        render: () => (
-          <DatePicker value={date} onChange={handleDateChange} maxDate={new Date()} size="compact" className="w-40" />
-        ),
-      },
-    ],
-    [date],
-  );
+  const filterFields: FilterField[] = [
+    {
+      type: "custom",
+      key: "date",
+      label: "Date",
+      chipLabel: date
+        ? `${formatDate(date)}${new Date(`${date}T00:00:00`).getDay() === 0 ? " (Sunday)" : ""}`
+        : undefined,
+      render: () => (
+        <DatePicker value={date} onChange={handleDateChange} maxDate={new Date()} size="compact" className="w-40" />
+      ),
+    },
+  ];
 
   const filterValues: Record<string, string | undefined> = { date };
 

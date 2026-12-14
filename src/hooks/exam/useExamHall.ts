@@ -20,8 +20,8 @@ export const hallDetailSchema = z
   .object({
     room_name: z.string().min(1, "Room name is required").max(150),
     // Grid mode: rows × cols auto-computes capacity
-    grid_rows: z.coerce.number().int().min(1).optional().or(z.literal("")),
-    grid_cols: z.coerce.number().int().min(1).optional().or(z.literal("")),
+    grid_rows: z.coerce.number().int().min(1, "Must be 1 or more").optional().or(z.literal("")),
+    grid_cols: z.coerce.number().int().min(1, "Must be 1 or more").optional().or(z.literal("")),
     // Manual capacity — required when grid not provided
     sitting_capacity: z.coerce.number().int().min(0).optional(),
     is_enabled: z.boolean().optional(),

@@ -131,15 +131,6 @@ export function useMarkAttendance({
       .finally(() => setIsLoadingSchedules(false));
   }, [examId, classId]);
 
-  // Build attendance rows automatically when all data is ready
-  useEffect(() => {
-    if (!examId || !academicYearId || !classId) return;
-    if (isLoadingSchedules || schedules.length === 0) return;
-    if (students.length === 0) return;
-    buildRows();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [examId, academicYearId, classId, sectionId, schedules, students, isLoadingSchedules]);
-
   async function buildRows() {
     let existing: ExamAttendance[] = [];
     if (examId && academicYearId) {
@@ -184,6 +175,15 @@ export function useMarkAttendance({
 
     setRows(initial);
   }
+
+  // Build attendance rows automatically when all data is ready
+  useEffect(() => {
+    if (!examId || !academicYearId || !classId) return;
+    if (isLoadingSchedules || schedules.length === 0) return;
+    if (students.length === 0) return;
+    buildRows();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [examId, academicYearId, classId, sectionId, schedules, students, isLoadingSchedules]);
 
   function cycleStatus(studentId: string, scheduleId: string) {
     setRows((prev) =>

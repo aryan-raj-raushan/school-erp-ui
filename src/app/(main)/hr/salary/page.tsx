@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { Plus, Trash2, Pencil, CheckCircle, X, Printer } from "lucide-react";
 import {
   Div,
@@ -27,6 +27,7 @@ import { isNativeApp } from "@/lib/platform";
 import { confirmDelete } from '@/components/ui/confirm-dialog';
 import { PERMISSIONS } from '@/constants/permissions.registry';
 import { PermissionGate } from "@/components/ui/permission-gate";
+import type { SalaryAssignment, SalaryHead, SalaryTransaction } from '@/services/salary.service';
 
 const TABS = [
   { value: "heads" as const, label: "Salary Heads" },
@@ -45,6 +46,19 @@ const STATUS_VARIANT: Record<
   PROCESSED: "success",
   PAID: "success",
 };
+
+const fmt = (n: string | number) =>
+  `₹${parseFloat(String(n)).toLocaleString("en-IN", {
+    minimumFractionDigits: 0,
+  })}`;
+const fmtDate = (d: string) =>
+  d
+    ? new Date(d).toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      })
+    : "—";
 
 export default function SalaryManagementPage() {
   const {
@@ -112,26 +126,17 @@ export default function SalaryManagementPage() {
     SALARY_PAYMENT_MODES,
   } = useSalary();
 
-  const fmt = (n: string | number) =>
-    `₹${parseFloat(String(n)).toLocaleString("en-IN", {
-      minimumFractionDigits: 0,
-    })}`;
-  const fmtDate = (d: string) =>
-    d
-      ? new Date(d).toLocaleDateString("en-IN", {
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-        })
-      : "—";
-  const staffName = (id: string) => {
-    const s = staffList.find((x) => x.id === id);
-    return s ? `${s.first_name} ${s.last_name ?? ""}`.trim() : id;
-  };
+  const staffName = useCallback(
+    (id: string) => {
+      const s = staffList.find((x) => x.id === id);
+      return s ? `${s.first_name} ${s.last_name ?? ""}`.trim() : id;
+    },
+    [staffList],
+  );
   const templateTotal = (items: { default_amount: string }[]) =>
     items.reduce((sum, i) => sum + parseFloat(i.default_amount || "0"), 0);
 
-  const headColumns = useMemo<ColumnDef<any>[]>(
+  const headColumns = useMemo<ColumnDef<SalaryHead>[]>(
     () => [
       {
         id: "index",
@@ -202,10 +207,10 @@ export default function SalaryManagementPage() {
         ),
       },
     ],
-    [fmtDate, startEditHead, deleteHead],
+    [startEditHead, deleteHead],
   );
 
-  const assignmentColumns = useMemo<ColumnDef<any>[]>(
+  const assignmentColumns = useMemo<ColumnDef<SalaryAssignment>[]>(
     () => [
       {
         id: "index",
@@ -227,7 +232,7 @@ export default function SalaryManagementPage() {
         header: "Fixed Salary",
         cell: ({ row }) => (
           <Div type="col" gap="xs">
-            {row.original.items.map((item: any) => (
+            {row.original.items.map((item) => (
               <Div key={item.id} type="row" gap="sm">
                 <Span color="muted">{item.head_name}</Span>
                 <Span color="default">{fmt(item.default_amount)}</Span>
@@ -281,10 +286,10 @@ export default function SalaryManagementPage() {
           ) : null,
       },
     ],
-    [staffName, fmtDate, fmt, deactivateAssignment],
+    [staffName, deactivateAssignment],
   );
 
-  const transactionColumns = useMemo<ColumnDef<any>[]>(
+  const transactionColumns = useMemo<ColumnDef<SalaryTransaction>[]>(
     () => [
       {
         id: "index",
@@ -375,10 +380,10 @@ export default function SalaryManagementPage() {
           ) : null,
       },
     ],
-    [staffName, fmt, fmtDate, processTxn, deleteTxn],
+    [staffName, processTxn, deleteTxn],
   );
 
-  const pendingColumns = useMemo<ColumnDef<any>[]>(
+  const pendingColumns = useMemo<ColumnDef<SalaryTransaction>[]>(
     () => [
       {
         id: "index",
@@ -453,7 +458,7 @@ export default function SalaryManagementPage() {
         ),
       },
     ],
-    [staffName, fmt, fmtDate, processTxn],
+    [staffName, processTxn],
   );
 
   return (

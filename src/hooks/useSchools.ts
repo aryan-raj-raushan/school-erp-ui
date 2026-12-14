@@ -271,7 +271,7 @@ export function useSchools(initialFilters: SchoolFilters = {}) {
       city: school.city ?? '',
       state: school.state ?? '',
       pincode: school.pincode ?? '',
-      board_type: (school.board_type as any) ?? undefined,
+      board_type: school.board_type ?? undefined,
       marking_system: school.marking_system ?? '',
       support_name: school.support_name ?? '',
       support_dial_code: school.support_dial_code || DEFAULT_DIAL_CODE,

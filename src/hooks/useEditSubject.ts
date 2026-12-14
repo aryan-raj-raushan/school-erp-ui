@@ -13,9 +13,9 @@ import { errorMessage } from '@/lib/api-error';
 const editSubjectSchema = z.object({
   name: z.string().min(1, 'Name is required').max(100),
   code: z.string().max(20).optional(),
-  display_order: z.coerce.number().int().min(0),
-  total_marks: z.coerce.number().int().min(0),
-  passing_marks: z.coerce.number().int().min(0),
+  display_order: z.coerce.number<number>().int().min(0),
+  total_marks: z.coerce.number<number>().int().min(0),
+  passing_marks: z.coerce.number<number>().int().min(0),
   is_elective: z.boolean(),
   is_active: z.boolean(),
 });
@@ -28,7 +28,7 @@ export function useEditSubject(id: string) {
 
   const form = useForm<EditSubjectFormValues>({
     mode: 'onTouched',
-    resolver: zodResolver(editSubjectSchema) as any,
+    resolver: zodResolver(editSubjectSchema),
     defaultValues: { display_order: 0, total_marks: 100, passing_marks: 0, is_elective: false, is_active: true },
   });
 

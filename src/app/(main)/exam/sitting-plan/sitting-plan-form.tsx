@@ -31,6 +31,7 @@ function PoolChip({
 }) {
   return (
     <Div
+      type="row"
       draggable
       onDragStart={() => {
         draggingRef.current = { studentId: slot.student_id, fromSeatIndex: null };
@@ -165,21 +166,20 @@ function RoomSittingContent() {
 
   const isMobile = useIsMobileSync();
   const draggingRef = useRef<DragPayload | null>(null);
-  const [isDragging, setIsDragging] = useState(false);
+  const [dragSource, setDragSource] = useState<"pool" | "seat" | null>(null);
   const { isDownloadingPdf, downloadRoomPdf } = useRoomPdfDownload();
 
   function handleDownloadPdf() {
     void downloadRoomPdf({ hallDetailId, examId, academicYearId, roomName: room?.room_name });
   }
 
-  function endDrag() { draggingRef.current = null; setIsDragging(false); }
+  function endDrag() { draggingRef.current = null; setDragSource(null); }
 
   function handleDropToSeat(toIdx: number) {
     const d = draggingRef.current;
     if (!d) return;
-    d.fromSeatIndex === null
-      ? movePoolToSeat(d.studentId, toIdx)
-      : moveSeatToSeat(d.fromSeatIndex, toIdx);
+    if (d.fromSeatIndex === null) movePoolToSeat(d.studentId, toIdx);
+    else moveSeatToSeat(d.fromSeatIndex, toIdx);
     endDrag();
   }
 
@@ -275,11 +275,11 @@ function RoomSittingContent() {
 
         {/* Left — unassigned pool */}
         <Div
-          onDragOver={(e) => { if (isDragging && draggingRef.current?.fromSeatIndex != null) e.preventDefault(); }}
+          onDragOver={(e) => { if (dragSource === "seat") e.preventDefault(); }}
           onDrop={(e) => { e.preventDefault(); handleDropToPool(); }}
           className={[
             "w-44 shrink-0 flex flex-col rounded-xl border-2 transition-colors",
-            isDragging && draggingRef.current?.fromSeatIndex != null
+            dragSource === "seat"
               ? "border-amber-400 bg-amber-50/30 dark:bg-amber-950/10"
               : "border-border",
           ].join(" ")}
@@ -289,7 +289,7 @@ function RoomSittingContent() {
             <P className="text-[11px] font-semibold">Unassigned</P>
             <P className="ml-auto text-[9px] bg-secondary text-secondary-foreground px-1.5 py-0.5 rounded-full">{unassigned.length}</P>
           </Div>
-          {isDragging && draggingRef.current?.fromSeatIndex != null && (
+          {dragSource === "seat" && (
             <P className="text-center text-[9px] text-amber-600 dark:text-amber-400 font-medium py-1 bg-amber-50/50 dark:bg-amber-950/10 shrink-0">
               drop to unassign
             </P>
@@ -302,7 +302,7 @@ function RoomSittingContent() {
                     key={s.student_id}
                     slot={s}
                     draggingRef={draggingRef}
-                    onDragStart={() => setIsDragging(true)}
+                    onDragStart={() => setDragSource("pool")}
                   />
                 ))
             }
@@ -324,9 +324,9 @@ function RoomSittingContent() {
                 key={i}
                 index={i}
                 slot={slot}
-                isDragging={isDragging}
+                isDragging={dragSource !== null}
                 draggingRef={draggingRef}
-                onDragStart={() => setIsDragging(true)}
+                onDragStart={() => setDragSource("seat")}
                 onDrop={handleDropToSeat}
                 onRemove={removeSeat}
               />

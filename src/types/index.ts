@@ -1,4 +1,5 @@
 import type { AxiosRequestConfig } from 'axios';
+import type { BoardType } from '@/constants/schools.constants';
 
 // ─── Role ─────────────────────────────────────────────────────────────────────
 
@@ -106,7 +107,7 @@ export interface School {
   country?: string;
   pincode?: string | null;
   logo_url?: string | null;
-  board_type?: string | null;
+  board_type?: BoardType | null;
   marking_system?: string | null;
   lat?: number | null;
   lng?: number | null;

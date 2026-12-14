@@ -12,6 +12,7 @@ import {
   LeaveProvisionSheet,
 } from "@/components/leave/LeavePolicyMobile";
 import { PERMISSIONS } from "@/constants/permissions.registry";
+import type { LeaveType } from "@/types";
 
 export default function LeavePolicyPage() {
   const isMobile = useIsMobile();
@@ -36,7 +37,7 @@ export default function LeavePolicyPage() {
 
   const { register, handleSubmit, formState: { errors } } = form;
 
-  const leaveTypeColumns = useMemo<ColumnDef<any>[]>(
+  const leaveTypeColumns = useMemo<ColumnDef<LeaveType>[]>(
     () => [
       {
         accessorKey: "name",

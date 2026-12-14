@@ -17,6 +17,7 @@ import { useBulkImport } from '@/hooks/useBulkImport';
 import { usePermissions } from '@/hooks/usePermissions';
 import { PERMISSIONS } from '@/constants/permissions.registry';
 import { AccountSheet, HeadSheet } from '@/components/finance/FinanceSetupSheets';
+import type { FinanceAccount, FinanceHead } from '@/services/finance.service';
 
 export default function FinanceSetupPage() {
   const isMobile = useIsMobile();
@@ -40,7 +41,7 @@ export default function FinanceSetupPage() {
   const headImport = useBulkImport('finance-heads', { title: 'Income & Expense Heads', onImported: refetchHeads });
   const activeImport = tab === 'accounts' ? accountImport : headImport;
 
-  const accountColumns = useMemo<ColumnDef<any>[]>(
+  const accountColumns = useMemo<ColumnDef<FinanceAccount>[]>(
     () => [
       {
         accessorKey: 'name',
@@ -112,7 +113,7 @@ export default function FinanceSetupPage() {
     [openEditAccount, deleteAccount],
   );
 
-  const headColumns = useMemo<ColumnDef<any>[]>(
+  const headColumns = useMemo<ColumnDef<FinanceHead>[]>(
     () => [
       {
         accessorKey: 'name',

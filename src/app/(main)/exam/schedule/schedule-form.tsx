@@ -63,7 +63,7 @@ export function ScheduleFormContent() {
     if (schedule?.academic_year_id) {
       setSelectedAcademicYearId(schedule.academic_year_id);
     }
-  }, [schedule?.academic_year_id]);
+  }, [schedule?.academic_year_id, setSelectedAcademicYearId]);
 
   const yearName = years.find((y) => y.id === schedule?.academic_year_id)?.name ?? "—";
   const className = classes.find((c) => c.id === schedule?.class_id)?.name ?? "—";

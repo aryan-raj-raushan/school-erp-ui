@@ -16,7 +16,7 @@ function formatDate(value: string | null) {
 function StatTile({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
     <Div type="row" align="center" gap="sm" className="rounded-xl border border-border/60 bg-background/60 p-4">
-      <Div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">{icon}</Div>
+      <Div type="row" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">{icon}</Div>
       <Div gap="xs">
         <P size="xs">{label}</P>
         <P color="default" className="text-xl font-semibold tabular-nums">{value}</P>
@@ -32,7 +32,7 @@ function StatusView({ status }: { status: PublicSchoolStatus }) {
   return (
     <Div gap="lg">
       <Div type="row" align="center" gap="md">
-        <Div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border/60 bg-muted">
+        <Div type="row" className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border/60 bg-muted">
           {school.logo_url ? (
             <Image src={school.logo_url} alt={school.name} width={56} height={56} className="h-full w-full object-cover" unoptimized />
           ) : (
@@ -109,7 +109,7 @@ function SchoolStatusContent() {
 
 export default function SchoolStatusPage() {
   return (
-    <Div className="flex min-h-dvh items-center justify-center px-4 py-10">
+    <Div type="row" className="flex min-h-dvh items-center justify-center px-4 py-10">
       <Div gap="lg" className="w-full max-w-lg">
         <Div type="row" align="center" justify="center" gap="sm">
           <BrandLogo size={28} />

@@ -7,7 +7,7 @@ import {
   Div, Button,
   PageHeader, PageCol,
   DataTable,
-  Badge, Spinner, Icon, FilterLabel,
+  Badge, Icon, FilterLabel,
   type ColumnDef,
   ResponsiveSelect,
 } from '@/components/ui';

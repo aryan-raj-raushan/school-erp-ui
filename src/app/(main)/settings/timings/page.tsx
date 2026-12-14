@@ -117,16 +117,16 @@ export default function TimingsPage() {
         const badge = TIMING_TYPE_BADGE[t.timing_type];
         const activeDays = t.working_days.split(',').filter(Boolean);
         return (
-          <Div className="flex items-center gap-3 py-0.5">
+          <Div type="row" className="flex items-center gap-3 py-0.5">
             <Div className="flex flex-col gap-1">
-              <Div className="flex items-center gap-2">
+              <Div type="row" className="flex items-center gap-2">
                 <Div className="font-semibold text-foreground text-sm">{t.name}</Div>
                 <Badge variant={badge.variant as 'warning'}>{badge.label}</Badge>
                 {!t.is_active && (
                   <Badge variant="default">Inactive</Badge>
                 )}
               </Div>
-              <Div className="flex items-center gap-1">
+              <Div type="row" className="flex items-center gap-1">
                 {ALL_DAYS.map((day) => {
                   const active = activeDays.includes(day);
                   return (
@@ -154,14 +154,14 @@ export default function TimingsPage() {
       cell: ({ row }) => {
         const t = row.original;
         return (
-          <Div className="flex items-start gap-3 py-0.5">
-            <Div className="flex items-center gap-1.5 shrink-0">
+          <Div type="row" className="flex items-start gap-3 py-0.5">
+            <Div type="row" className="flex items-center gap-1.5 shrink-0">
               <Clock size={13} className="text-muted-foreground" />
               <Span className="text-sm font-medium tabular-nums whitespace-nowrap">
                 {fmtTime(t.school_start_time)} – {fmtTime(t.school_end_time)}
               </Span>
             </Div>
-            <Div className="flex items-center gap-1.5 flex-wrap">
+            <Div type="row" className="flex items-center gap-1.5 flex-wrap">
               <Span className="inline-flex px-1.5 py-0.5 rounded bg-muted/60 text-[11px] font-medium whitespace-nowrap">
                 Grace {t.grace_period_minutes}m
               </Span>
@@ -211,9 +211,9 @@ export default function TimingsPage() {
       cell: ({ row }) => {
         const t = row.original;
         return (
-          <Div className="flex items-center gap-2 py-0.5">
+          <Div type="row" className="flex items-center gap-2 py-0.5">
             <CalendarRange size={13} className="text-muted-foreground shrink-0" />
-            <Div className="flex items-center gap-1.5">
+            <Div type="row" className="flex items-center gap-1.5">
               <Span className="text-xs text-foreground whitespace-nowrap">{fmtDate(t.effective_from)}</Span>
               <Span className="text-xs text-muted-foreground">→</Span>
               <Span className="text-xs text-muted-foreground whitespace-nowrap">{fmtDate(t.effective_to)}</Span>
@@ -228,7 +228,7 @@ export default function TimingsPage() {
       cell: ({ row }) => {
         const t = row.original;
         return (
-          <Div className="flex items-center justify-end gap-1">
+          <Div type="row" className="flex items-center justify-end gap-1">
             <Button
               permission={PERMISSIONS.schoolSettings.update}
               onClick={(e) => { e.stopPropagation(); handleOpenEdit(t); }}
@@ -349,7 +349,7 @@ export default function TimingsPage() {
                   <TimeField value={form.absent_cutoff_time} onChange={(value) => updateForm('absent_cutoff_time', value)} />
                 </FormField>
                 <FormField label="Period Duration (min)">
-                  <Input type="number" value={form.period_duration_minutes ?? ''} onChange={(e) => updateForm('period_duration_minutes', Number(e.target.value))} />
+                  <Input type="number" min={5} max={180} value={form.period_duration_minutes ?? ''} onChange={(e) => updateForm('period_duration_minutes', Number(e.target.value))} />
                 </FormField>
                 <FormField label="Lunch Start">
                   <TimeField value={form.lunch_start_time} onChange={(value) => updateForm('lunch_start_time', value)} />
@@ -392,7 +392,7 @@ export default function TimingsPage() {
               </FormField>
             </Div>
           </Div>
-          <Div className="flex justify-end gap-2 px-4 py-3 border-t border-border/30">
+          <Div type="row" className="flex justify-end gap-2 px-4 py-3 border-t border-border/30">
             <Button variant="outline" onClick={closeDialog}>Cancel</Button>
             <Button loading={isSubmitting} onClick={() => submit(form)}>
               {editingTiming ? 'Update Schedule' : 'Create Schedule'}

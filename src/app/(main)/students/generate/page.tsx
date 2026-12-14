@@ -407,23 +407,23 @@ function GenerateDesktop() {
         </Div>
 
         {bulkItems && (
-          <div
+          <Div
             id="bulk-print-area"
             ref={bulkAreaRef}
             aria-hidden
             style={{ position: "fixed", left: -100000, top: 0, display: "flex", flexWrap: "wrap", gap: 12 }}
           >
             {bulkItems.map((item) => (
-              <div key={item.id_card.id} data-bulk-card className="inline-block bg-white p-1">
+              <Div key={item.id_card.id} data-bulk-card className="inline-block bg-white p-1">
                 <CardPreview
                   template={selectedTemplate}
                   mode={cardMode}
                   idCardData={item.id_card}
                   pickupCardData={{ student: item.id_card, parents: item.parents }}
                 />
-              </div>
+              </Div>
             ))}
-          </div>
+          </Div>
         )}
 
         {/* ── Preview ──────────────────────────────────────────────────── */}
@@ -442,6 +442,7 @@ function GenerateDesktop() {
           ) : !selectedStudentId ? (
             <Div type="col" align="center" gap="md" className="px-8 text-center">
               <Div
+                type="row"
                 className="h-14 w-14 rounded-2xl flex items-center justify-center"
                 style={{ background: "hsl(var(--muted))" }}
               >
@@ -450,17 +451,15 @@ function GenerateDesktop() {
               <P color="muted">{STUDENT_PAGE.generate.noStudent}</P>
             </Div>
           ) : (
-            // NOTE: kept as a raw <div> intentionally — it carries `ref={printRef}`
-            // for window.print(), and the shared <Div> primitive does not forward refs.
             <ScaleToFit width={LAYOUT_DIMS[CARD_THEMES[selectedTemplate].layout].w}>
-              <div id="card-print-area" ref={printRef} className="mx-auto">
+              <Div id="card-print-area" ref={printRef} className="block mx-auto">
                 <CardPreview
                   template={selectedTemplate}
                   mode={cardMode}
                   idCardData={idCardData}
                   pickupCardData={pickupCardData}
                 />
-              </div>
+              </Div>
             </ScaleToFit>
           )}
         </Div>

@@ -156,7 +156,7 @@ export default function EditAcademicYearPage() {
   return (
     <Suspense
       fallback={
-        <Div className="flex justify-center py-20">
+        <Div type="row" className="flex justify-center py-20">
           <Div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
         </Div>
       }

@@ -34,12 +34,12 @@ const MONTH_NUM_LABELS: Record<string, string> = {
 
 export function buildMonthYearOpts(
   academicYearId: string,
-  academicYears: { id: string; start_date?: string | null; name?: string; year_name?: string }[],
+  academicYears: { id: string; start_date?: string | null; name?: string }[],
 ) {
   const ayObj = academicYears.find(y => y.id === academicYearId);
   const startYr = ayObj?.start_date
     ? new Date(ayObj.start_date).getFullYear()
-    : parseInt((ayObj?.name ?? ayObj?.year_name ?? '').split('-')[0]) || new Date().getFullYear();
+    : parseInt((ayObj?.name ?? '').split('-')[0]) || new Date().getFullYear();
   return ACADEMIC_MONTHS.map(m => {
     const year = m.n >= 4 ? startYr : startYr + 1;
     return { label: `${m.l}-${year}`, value: `${year}-${String(m.n).padStart(2, '0')}` };

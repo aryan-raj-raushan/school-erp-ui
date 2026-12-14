@@ -59,6 +59,7 @@ export function ConfirmDialog({
       <Div gap="md" className="p-5">
         <Div type="row" align="center" gap="sm">
           <Div
+            type="row"
             className={cn(
               "flex h-10 w-10 shrink-0 items-center justify-center rounded-full ring-4",
               destructive

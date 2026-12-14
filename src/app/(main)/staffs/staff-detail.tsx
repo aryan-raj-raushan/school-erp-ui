@@ -1,7 +1,7 @@
 "use client";
 
 import type * as React from "react";
-import { ArrowLeft, Pencil } from "lucide-react";
+import { Pencil } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 import { useStaffDetail, getStaffRoleLabel } from "@/hooks/useStaffDetail";
 import { BLOOD_GROUP_LABEL, GENDER_LABEL, BLOOD_GROUPS, SALUTATION_OPTIONS } from "@/constants";
@@ -60,7 +60,6 @@ export function StaffDetail({ id }: { id: string }) {
     classTeacherPicker,
     isSubmitting,
     handleSubmit,
-    handleBack,
     handleCancelEdit,
     refetch,
     hasSavedDraft,

@@ -26,7 +26,7 @@ export interface CreateRolePayload {
   is_active?: boolean;
 }
 
-export interface UpdateRolePayload extends Partial<Omit<CreateRolePayload, 'slug'>> {}
+export type UpdateRolePayload = Partial<Omit<CreateRolePayload, 'slug'>>;
 
 export const RolesService = {
   async list(filters: RoleFilters = {}): Promise<{ items: Role[]; pagination: PaginationMeta }> {

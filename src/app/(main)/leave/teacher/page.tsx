@@ -10,9 +10,6 @@ import {
   PageHeader,
   PageCol,
   DataTable,
-  Modal,
-  ModalBody,
-  ModalFooter,
   FormField,
   Input,
   EmptyState,
@@ -111,7 +108,7 @@ export default function TeacherLeavePage() {
 
       {selectedRequest && (
         <ResponsiveModalContainer isOpen={!!selectedRequest} onClose={closeReview} title="Review Leave Request">
-          <div className="px-4 py-4">
+          <Div className="px-4 py-4">
             <Div type="grid" cols={2} gap="sm">
               <Div type="col" gap="xs">
                 <P size="xs">Period</P>
@@ -131,12 +128,12 @@ export default function TeacherLeavePage() {
                 />
               </FormField>
             </Div>
-          </div>
-          <div className="flex justify-end gap-2 px-4 py-3 border-t border-border/30">
+          </Div>
+          <Div type="row" justify="end" gap="sm" className="px-4 py-3 border-t border-border/30">
             <Button variant="outline" onClick={closeReview}>Cancel</Button>
             <Button variant="destructive" loading={isReviewing} onClick={() => review('REJECTED')}>Reject</Button>
             <Button variant="success" loading={isReviewing} onClick={() => review('APPROVED')}>Approve</Button>
-          </div>
+          </Div>
         </ResponsiveModalContainer>
       )}
     </PageCol>

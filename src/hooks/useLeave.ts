@@ -47,17 +47,9 @@ const reviewSchema = z.object({
   reviewer_remarks: z.string().optional(),
 });
 
-const applyStudentLeaveSchema = z.object({
-  student_id: z.string().min(1, 'Student required'),
-  from_date: z.string().min(1, 'From date required'),
-  to_date: z.string().min(1, 'To date required'),
-  reason: z.string().min(1, 'Reason required'),
-});
-
 export type PolicyFormValues = z.infer<typeof policySchema>;
 export type ApplyLeaveFormValues = z.infer<typeof applyLeaveSchema>;
 export type ReviewFormValues = z.infer<typeof reviewSchema>;
-export type ApplyStudentLeaveFormValues = z.infer<typeof applyStudentLeaveSchema>;
 
 // ─── useLeavePolicy (SCHOOL_ADMIN) ────────────────────────────────────────────
 

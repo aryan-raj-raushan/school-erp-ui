@@ -77,6 +77,23 @@ const RULES = [
   },
 ];
 
+// R10: <Div> stacks its children as a column by default, so a bare `flex` class breaks rows
+const DIV_TAG = /<Div\b((?:=>|[^>])*)>/g;
+const BARE_FLEX_CLASS = /className=(?:"|\{`)(?:[^"`]*\s)?flex(?=[\s"`])/;
+const FLEX_DIRECTION = /\btype=|\bflex-(?:row|col)\b/;
+
+function findRowlessFlex(filePath, content) {
+  return [...content.matchAll(DIV_TAG)]
+    .filter(([, attrs]) => BARE_FLEX_CLASS.test(attrs) && !FLEX_DIRECTION.test(attrs))
+    .map((match) => ({
+      file:    filePath,
+      line:    content.slice(0, match.index).split('\n').length,
+      rule:    'R10',
+      msg:     '<Div> is a column by default — add type="row" instead of a bare flex class',
+      snippet: match[0].replace(/\s+/g, ' ').slice(0, 120),
+    }));
+}
+
 // ─── Scope classification ─────────────────────────────────────────────────────
 
 /**
@@ -130,8 +147,9 @@ function scanFile(filePath) {
   const scope = classify(filePath);
   if (scope === 'ui' || scope === 'root-layout') return [];
 
-  const lines = fs.readFileSync(filePath, 'utf8').split('\n');
-  const violations = [];
+  const content = fs.readFileSync(filePath, 'utf8');
+  const lines = content.split('\n');
+  const violations = findRowlessFlex(filePath, content);
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];

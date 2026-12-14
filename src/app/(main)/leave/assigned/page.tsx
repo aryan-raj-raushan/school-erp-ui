@@ -31,14 +31,15 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { LeaveAssignSheet } from "@/components/leave/LeaveAssignSheet";
 import { confirmAction } from '@/components/ui/confirm-dialog';
 import { PERMISSIONS } from '@/constants/permissions.registry';
+import type { AcademicYear, PaginationMeta } from '@/types';
 
 // ─── Assignments DataTable Component ──────────────────────────────────────────
 interface AssignmentsDataTableProps {
   data: EmployeeLeaveView[];
   isLoading: boolean;
-  pagination: any;
+  pagination: PaginationMeta | null;
   onRevoke: (id: string) => void;
-  years: any[];
+  years: AcademicYear[];
 }
 
 function AssignmentsDataTable({
@@ -211,7 +212,7 @@ function EmployeePicker({ onSelect }: EmployeePickerProps) {
               >
                 <Div type="row" align="center" gap="md">
                   {/* Avatar */}
-                  <Div className="h-10 w-10 shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-sm font-semibold text-primary">
+                  <Div type="row" className="h-10 w-10 shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-sm font-semibold text-primary">
                     {initials}
                   </Div>
                   <Div type="col" gap="xs" className="flex-1 min-w-0">
@@ -287,7 +288,7 @@ function AssignmentsView({ employee, onBack }: AssignmentsViewProps) {
 
       {/* Employee info pill */}
       <Div type="row" align="center" gap="sm">
-        <Div className="h-8 w-8 shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-xs font-semibold text-primary">
+        <Div type="row" className="h-8 w-8 shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-xs font-semibold text-primary">
           {`${employee.first_name?.[0] ?? ""}${employee.last_name?.[0] ?? ""}`.toUpperCase()}
         </Div>
         <Div type="col" gap="xs">

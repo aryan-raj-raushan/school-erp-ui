@@ -42,7 +42,7 @@ export function TransportRouteDetails({ routeId, academicYearId }: TransportRout
     if (confirmed) await removeRider(rider.student_id);
   }
 
-  if (isLoading) return <Div className="flex justify-center py-6"><Spinner /></Div>;
+  if (isLoading) return <Div type="row" className="flex justify-center py-6"><Spinner /></Div>;
 
   return (
     <Div type="col" gap="lg">

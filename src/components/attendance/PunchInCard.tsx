@@ -3,7 +3,6 @@
 import { Fingerprint, MapPin } from "lucide-react";
 import { Badge, Button, Div, P } from "@/components/ui";
 import { useStaffPunchIn } from "@/hooks/useStaffPunchIn";
-import { cn } from "@/lib/utils";
 import { ATTENDANCE_MODE_LABEL, formatMarkedTime, mapLink } from "@/lib/attendance-mode";
 
 export function PunchInCard({ variant = "card" }: { variant?: "card" | "compact" }) {
@@ -12,7 +11,7 @@ export function PunchInCard({ variant = "card" }: { variant?: "card" | "compact"
 
   if (variant === "compact") {
     return (
-      <div className={cn("flex items-center gap-3 rounded-full border border-[var(--dash-border)] bg-[var(--dash-card)] py-1.5 pl-1.5", today ? "pr-4" : "pr-1.5")}>
+      <div className={`flex items-center gap-3 rounded-full border border-[var(--dash-border)] bg-[var(--dash-card)] py-1.5 pl-1.5 ${today ? "pr-4" : "pr-1.5"}`}>
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
           <Fingerprint size={16} />
         </span>
@@ -40,7 +39,7 @@ export function PunchInCard({ variant = "card" }: { variant?: "card" | "compact"
       className="flex-wrap rounded-2xl border border-border bg-card px-4 py-3"
     >
       <Div type="row" align="center" gap="sm">
-        <Div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+        <Div type="row" className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
           <Fingerprint size={20} />
         </Div>
         <Div type="col">

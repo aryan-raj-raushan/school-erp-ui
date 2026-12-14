@@ -43,6 +43,7 @@ export function useStudentDetail(id?: string) {
   const [profileImageUrl, setProfileImageUrl] = useState<string | null>(null);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const imageInputRef = useRef<HTMLInputElement>(null);
+  const [pendingImage, setPendingImage] = useState<File | null>(null);
   const [nextNumbers, setNextNumbers] = useState<StudentNextNumbers | null>(null);
   const [issuedCredentials, setIssuedCredentials] = useState<IssuedCredential[]>([]);
   const [pendingRedirect, setPendingRedirect] = useState<string | null>(null);
@@ -127,7 +128,7 @@ export function useStudentDetail(id?: string) {
     if (!id || isNew) return;
     setIsLoading(true);
     try {
-      const data: any = await StudentsService.getById(id);
+      const data = await StudentsService.getById(id);
       setStudent(data);
       setProfileImageUrl(data.student.profile_image ?? null);
       // Reset form with fetched data
@@ -190,7 +191,7 @@ export function useStudentDetail(id?: string) {
               room_number: data.hostelInfo.room_number ?? "",
             }
           : { hostel_required: false },
-        parents: data.parents.map((p:any) => ({
+        parents: data.parents.map((p) => ({
           id: p.id,
           relation: p.relation,
           salutation: p.salutation ?? defaultSalutationForRelation(p.relation),
@@ -210,7 +211,7 @@ export function useStudentDetail(id?: string) {
           enable_login: p.has_login ?? false,
           reset_password: false,
         })),
-        documents: data.documents.map((d:any) => ({
+        documents: data.documents.map((d) => ({
           document_name: d.document_name,
           file_type: d.file_type,
           document_link: d.document_link,
@@ -326,7 +327,7 @@ export function useStudentDetail(id?: string) {
       const reader = new FileReader();
       reader.onload = (ev) => setProfileImageUrl(ev.target?.result as string);
       reader.readAsDataURL(file);
-      (imageInputRef as any)._pendingFile = file;
+      setPendingImage(file);
     }
   }
 
@@ -339,7 +340,7 @@ export function useStudentDetail(id?: string) {
       const reader = new FileReader();
       reader.onload = (ev) => setProfileImageUrl(ev.target?.result as string);
       reader.readAsDataURL(file);
-      (imageInputRef as any)._pendingFile = file;
+      setPendingImage(file);
     }
   }
 
@@ -390,19 +391,22 @@ export function useStudentDetail(id?: string) {
         hostel_info: values.hostel_info ? clean(values.hostel_info) : undefined,
         parents: values.parents
           ?.filter((p) => p.first_name?.trim() && p.phone_number?.trim())
-          .map(({ has_login, ...rest }) => clean(rest)),
+          .map((parent) => {
+            const payloadParent = clean(parent);
+            delete payloadParent.has_login;
+            return payloadParent;
+          }),
         documents: values.documents?.map(clean),
       };
 
       if (isNew) {
         if (!(await confirmCreate(`student ${values.first_name}`))) return;
-        const created = await StudentsService.create(payload as any);
+        const created = await StudentsService.create(payload);
         if (!created?.student?.id) {
           throw new Error("Server did not return the created student — please try again.");
         }
-        const pendingFile = (imageInputRef as any)._pendingFile as File | undefined;
-        if (pendingFile) {
-          await handleImageUpload(pendingFile, created.student.id);
+        if (pendingImage) {
+          await handleImageUpload(pendingImage, created.student.id);
         }
         savedForm.clearSavedForm();
         toast.success(
@@ -414,7 +418,7 @@ export function useStudentDetail(id?: string) {
           router.push(STUDENT_ROUTES.view(created.student.id));
         }
       } else {
-        const updated = await StudentsService.update(id!, payload as any);
+        const updated = await StudentsService.update(id!, payload);
         setStudent(updated);
         toast.success("Student updated successfully");
         showParentCredentials(updated.parent_credentials);

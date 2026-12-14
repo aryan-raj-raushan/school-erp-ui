@@ -160,91 +160,88 @@ export default function BillingPage() {
     [schoolNameById, chargeTypeLabel],
   );
 
-  const pendingPaymentColumns = useMemo<ColumnDef<InvoicePayment>[]>(
-    () => [
-      {
-        id: 'index',
-        header: '#',
-        cell: ({ row }) => row.index + 1,
-      },
-      {
-        id: 'school',
-        header: PENDING_PAYMENTS_SECTION.table.school,
-        meta: { primary: true },
-        cell: ({ row }) =>
-          schoolNameById.get(row.original.school_id) ?? row.original.school_id.slice(0, 8),
-      },
-      {
-        accessorKey: 'payment_method',
-        header: PENDING_PAYMENTS_SECTION.table.method,
-      },
-      {
-        accessorKey: 'amount',
-        header: PENDING_PAYMENTS_SECTION.table.amount,
-        cell: ({ row }) => `₹${row.original.amount}`,
-      },
-      {
-        id: 'proof',
-        header: PENDING_PAYMENTS_SECTION.table.proof,
-        cell: ({ row }) =>
-          row.original.proof_url ? (
-            <a href={row.original.proof_url} target="_blank" rel="noopener noreferrer" className="underline">
-              {PENDING_PAYMENTS_SECTION.viewProof}
-            </a>
-          ) : '—',
-      },
-      {
-        accessorKey: 'created_at',
-        header: PENDING_PAYMENTS_SECTION.table.submitted,
-        cell: ({ row }) => fmtDate(row.original.created_at),
-      },
-      {
-        id: 'actions',
-        header: 'Actions',
-        cell: ({ row }) => {
-          const payment = row.original;
-          if (!isMobile && rejectingPaymentId === payment.id) {
-            return (
-              <Div type="col" gap="xs">
-                <Input
-                  width="sm"
-                  placeholder={PENDING_PAYMENTS_SECTION.rejectPrompt}
-                  value={rejectReason}
-                  onChange={(e) => setRejectReason(e.target.value)}
-                />
-                <Div type="row" gap="xs">
-                  <Button size="sm" variant="ghost" onClick={() => handleReject(payment)}>
-                    {PENDING_PAYMENTS_SECTION.rejectSubmit}
-                  </Button>
-                  <Button size="sm" variant="outline" onClick={() => { setRejectingPaymentId(null); setRejectReason(''); }}>
-                    {PENDING_PAYMENTS_SECTION.rejectCancel}
-                  </Button>
-                </Div>
-              </Div>
-            );
-          }
+  const pendingPaymentColumns: ColumnDef<InvoicePayment>[] = [
+    {
+      id: 'index',
+      header: '#',
+      cell: ({ row }) => row.index + 1,
+    },
+    {
+      id: 'school',
+      header: PENDING_PAYMENTS_SECTION.table.school,
+      meta: { primary: true },
+      cell: ({ row }) =>
+        schoolNameById.get(row.original.school_id) ?? row.original.school_id.slice(0, 8),
+    },
+    {
+      accessorKey: 'payment_method',
+      header: PENDING_PAYMENTS_SECTION.table.method,
+    },
+    {
+      accessorKey: 'amount',
+      header: PENDING_PAYMENTS_SECTION.table.amount,
+      cell: ({ row }) => `₹${row.original.amount}`,
+    },
+    {
+      id: 'proof',
+      header: PENDING_PAYMENTS_SECTION.table.proof,
+      cell: ({ row }) =>
+        row.original.proof_url ? (
+          <a href={row.original.proof_url} target="_blank" rel="noopener noreferrer" className="underline">
+            {PENDING_PAYMENTS_SECTION.viewProof}
+          </a>
+        ) : '—',
+    },
+    {
+      accessorKey: 'created_at',
+      header: PENDING_PAYMENTS_SECTION.table.submitted,
+      cell: ({ row }) => fmtDate(row.original.created_at),
+    },
+    {
+      id: 'actions',
+      header: 'Actions',
+      cell: ({ row }) => {
+        const payment = row.original;
+        if (!isMobile && rejectingPaymentId === payment.id) {
           return (
-            <RowActions
-              actions={[
-                {
-                  label: PENDING_PAYMENTS_SECTION.approve,
-                  icon: <CheckCircle size={14} className="text-emerald-500" />,
-                  onClick: () => approvePayment(payment),
-                },
-                {
-                  label: PENDING_PAYMENTS_SECTION.reject,
-                  icon: <XCircle size={14} className="text-red-500" />,
-                  variant: 'destructive',
-                  onClick: () => setRejectingPaymentId(payment.id),
-                },
-              ]}
-            />
+            <Div type="col" gap="xs">
+              <Input
+                width="sm"
+                placeholder={PENDING_PAYMENTS_SECTION.rejectPrompt}
+                value={rejectReason}
+                onChange={(e) => setRejectReason(e.target.value)}
+              />
+              <Div type="row" gap="xs">
+                <Button size="sm" variant="ghost" onClick={() => handleReject(payment)}>
+                  {PENDING_PAYMENTS_SECTION.rejectSubmit}
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => { setRejectingPaymentId(null); setRejectReason(''); }}>
+                  {PENDING_PAYMENTS_SECTION.rejectCancel}
+                </Button>
+              </Div>
+            </Div>
           );
-        },
+        }
+        return (
+          <RowActions
+            actions={[
+              {
+                label: PENDING_PAYMENTS_SECTION.approve,
+                icon: <CheckCircle size={14} className="text-emerald-500" />,
+                onClick: () => approvePayment(payment),
+              },
+              {
+                label: PENDING_PAYMENTS_SECTION.reject,
+                icon: <XCircle size={14} className="text-red-500" />,
+                variant: 'destructive',
+                onClick: () => setRejectingPaymentId(payment.id),
+              },
+            ]}
+          />
+        );
       },
-    ],
-    [schoolNameById, rejectingPaymentId, rejectReason, approvePayment, handleReject, isMobile],
-  );
+    },
+  ];
 
   return (
     <PageCol>

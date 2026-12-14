@@ -161,7 +161,7 @@ interface ThemeState {
   setCustomColor: (hex: string) => void;
 }
 
-export const useThemeStore = create<ThemeState>((set, get) => ({
+export const useThemeStore = create<ThemeState>((set) => ({
   mode: 'light',
   templateId: 'amber',
   customColor: undefined,

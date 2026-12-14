@@ -18,7 +18,7 @@ export interface CreateAdmissionSourcePayload {
   end_date?: string;
   is_enabled?: boolean;
 }
-export interface UpdateAdmissionSourcePayload extends Partial<CreateAdmissionSourcePayload> {}
+export type UpdateAdmissionSourcePayload = Partial<CreateAdmissionSourcePayload>;
 
 // ---------- Enquiries ----------
 

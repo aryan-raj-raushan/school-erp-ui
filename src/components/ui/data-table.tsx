@@ -51,7 +51,7 @@ export interface DataTablePagination {
 const CLIENT_PAGE_SIZE = 25;
 
 export interface DataTableProps<TData> {
-  columns: ColumnDef<TData, any>[];
+  columns: ColumnDef<TData>[];
   data: TData[];
   isLoading?: boolean;
   emptyText?: string;
@@ -88,19 +88,19 @@ export interface DataTableProps<TData> {
   showAllRows?: boolean;
 }
 
-function getColumnId(col: ColumnDef<any, any>): string | undefined {
+function getColumnId<TData>(col: ColumnDef<TData>): string | undefined {
   return col.id ?? (col as { accessorKey?: string }).accessorKey;
 }
 
-function getPinnedStyle(
-  column: Column<any>,
+function getPinnedStyle<TData>(
+  column: Column<TData>,
   offsets: Record<string, number>,
 ): React.CSSProperties | undefined {
   if (!column.getIsPinned()) return undefined;
   return { left: offsets[column.id] ?? 0 };
 }
 
-function getPinnedClass(column: Column<any>, isHeader: boolean): string {
+function getPinnedClass<TData>(column: Column<TData>, isHeader: boolean): string {
   if (!column.getIsPinned()) return '';
   return isHeader
     ? 'sticky z-30 bg-muted shadow-[1px_0_0_0_hsl(var(--border))]'

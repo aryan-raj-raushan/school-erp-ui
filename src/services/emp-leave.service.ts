@@ -10,7 +10,6 @@ import type {
   LeaveApplicationFilters,
   LeaveValidity,
   LeavePayType,
-  LeaveApplicationStatus,
 } from '@/types/leave.types';
 import type { PaginationMeta } from '@/types';
 

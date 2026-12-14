@@ -129,7 +129,7 @@ function LeaveApplyContent() {
                         gap="md"
                         className="rounded-lg border border-primary/30 bg-primary/5 px-4 py-3"
                       >
-                        <Div className="h-9 w-9 shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-sm font-semibold text-primary">
+                        <Div type="row" className="h-9 w-9 shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-sm font-semibold text-primary">
                           {`${selectedEmployee.first_name?.[0] ?? ""}${selectedEmployee.last_name?.[0] ?? ""}`.toUpperCase()}
                         </Div>
                         <Div type="col" gap="xs" className="flex-1 min-w-0">
@@ -201,7 +201,7 @@ function LeaveApplyContent() {
                                     onClick={() => selectEmployee(staff)}
                                     className="flex items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-muted/50 transition-colors"
                                   >
-                                    <Div className="h-7 w-7 shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-xs font-semibold text-primary">
+                                    <Div type="row" className="h-7 w-7 shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-xs font-semibold text-primary">
                                       {`${staff.first_name?.[0] ?? ""}${staff.last_name?.[0] ?? ""}`.toUpperCase()}
                                     </Div>
                                     <Div type="col" gap="xs">

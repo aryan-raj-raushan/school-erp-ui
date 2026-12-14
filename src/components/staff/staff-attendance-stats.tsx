@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, X, Save } from "lucide-react";
+import { Save } from "lucide-react";
 import { Div, MiniStat, Button, P } from "@/components/ui";
 import { PERMISSIONS } from "@/constants/permissions.registry";
 

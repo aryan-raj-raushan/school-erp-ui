@@ -43,7 +43,7 @@ import {
 import { Tabs } from '@/components/ui/tabs';
 import { useFeesPayments } from '@/hooks/useFeesPayments';
 import { useFeesSetup } from '@/hooks/useFeesSetup';
-import type { FeeBill, PaymentMode } from '@/services/fees.service';
+import type { FeeBill, PaymentMode, StudentMonthlyDue } from '@/services/fees.service';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { FeePaymentSheet } from '@/components/finance/FeePaymentSheet';
 import {
@@ -54,15 +54,6 @@ import { PERMISSIONS } from '@/constants/permissions.registry';
 import { SessionPicker } from '@/components/shared/SessionPicker';
 
 type BillRow = Omit<FeeBill, 'bill_month' | 'due_date'> & { bill_month?: string; due_date?: string };
-
-type MonthlyDueRow = {
-  student_id: string;
-  admission_number?: string;
-  student_name: string;
-  father_name?: string;
-  phone?: string;
-  due_amount: string;
-};
 
 type StructureRow = {
   fee_type_id: string;
@@ -213,7 +204,7 @@ export default function FeePaymentsPage() {
   ], [openBillHistory, openBillDiscount, openPayBillModal]);
 
   // Monthly dues columns
-  const monthlyDuesColumns = useMemo<ColumnDef<MonthlyDueRow>[]>(() => [
+  const monthlyDuesColumns = useMemo<ColumnDef<StudentMonthlyDue>[]>(() => [
     {
       accessorKey: 'admission_number',
       header: 'Reg ID',
@@ -257,7 +248,7 @@ export default function FeePaymentsPage() {
       cell: ({ row }) => {
         const amount = parseFloat(row.original.due_amount);
         return amount > 0 ? (
-          <Button permission={PERMISSIONS.fees.approve} size="sm" onClick={() => openPayDueModal(row.original as any)}>
+          <Button permission={PERMISSIONS.fees.approve} size="sm" onClick={() => openPayDueModal(row.original)}>
             <CreditCard className="w-3.5 h-3.5 mr-1" /> Pay
           </Button>
         ) : null;
@@ -312,7 +303,7 @@ export default function FeePaymentsPage() {
                   <ResponsiveSelect value={studentFilter.academic_year_id}
                     onChange={e => handleSessionChange(e.target.value)}
                     customPlaceholder="Select Session"
-                    options={(academicYears as any[]).map(y => ({ value: y.id, label: `${y.name ?? y.year_name}${y.is_current ? ' (Current)' : ''}` }))}
+                    options={academicYears.map(y => ({ value: y.id, label: `${y.name}${y.is_current ? ' (Current)' : ''}` }))}
                   />
                 </FormField>
               </SessionPicker>
@@ -320,7 +311,7 @@ export default function FeePaymentsPage() {
                 <ResponsiveSelect value={studentFilter.class_id}
                   onChange={e => handleClassChange(e.target.value)}
                   customPlaceholder="Select Class"
-                  options={(classes as any[]).map(c => ({ value: c.id, label: c.name ?? c.class_name }))}
+                  options={classes.map(c => ({ value: c.id, label: c.name }))}
                 />
               </FormField>
               <FormField label="Student" required>
@@ -369,7 +360,7 @@ export default function FeePaymentsPage() {
 
           {selectedStudent && !loadingStudentStructure && studentStructure.length > 0 && (
             <SectionCard
-              title={`${(classes as any[]).find(c => c.id === studentFilter.class_id)?.name ?? (classes as any[]).find(c => c.id === studentFilter.class_id)?.class_name ?? ''} Class Fee Structure`}
+              title={`${classes.find(c => c.id === studentFilter.class_id)?.name ?? ''} Class Fee Structure`}
               subtitle={`${studentStructure.length} fee types`}
             >
               <DataTable
@@ -417,7 +408,7 @@ export default function FeePaymentsPage() {
                 <Div type="col" align="center" center gap="sm" padding="p-8">
                   <Zap className="w-7 h-7 text-primary/50" />
                   <P color="default" weight="medium">No bills generated yet</P>
-                  <P size="xs">Fee structure is configured. Click "Generate Bills" above to create them.</P>
+                  <P size="xs">Fee structure is configured. Click &quot;Generate Bills&quot; above to create them.</P>
                 </Div>
               ) : (
                 <DataTable
@@ -460,20 +451,20 @@ export default function FeePaymentsPage() {
                 <FormField label="Academic Year" required>
                   <ResponsiveSelect value={monthlyFilter.academic_year_id} onChange={e => setMonthlyFilter(f => ({ ...f, academic_year_id: e.target.value }))}
                     customPlaceholder="Select Academic Year"
-                    options={(academicYears as any[]).map(y => ({ value: y.id, label: `${y.name ?? y.year_name}${y.is_current ? ' (Current)' : ''}` }))}
+                    options={academicYears.map(y => ({ value: y.id, label: `${y.name}${y.is_current ? ' (Current)' : ''}` }))}
                   />
                 </FormField>
               </SessionPicker>
               <FormField label="Class" required>
                 <ResponsiveSelect value={monthlyFilter.class_id} onChange={e => setMonthlyFilter(f => ({ ...f, class_id: e.target.value }))}
                   customPlaceholder="Select Class"
-                  options={(classes as any[]).map(c => ({ value: c.id, label: c.name ?? c.class_name }))}
+                  options={classes.map(c => ({ value: c.id, label: c.name }))}
                 />
               </FormField>
               <FormField label="Month" required>
                 <ResponsiveSelect value={monthlyFilter.month} onChange={e => setMonthlyFilter(f => ({ ...f, month: e.target.value }))}
                   customPlaceholder="Select Month"
-                  options={buildMonthYearOpts(monthlyFilter.academic_year_id, academicYears as any[]).map(o => ({ value: o.value, label: o.label }))}
+                  options={buildMonthYearOpts(monthlyFilter.academic_year_id, academicYears).map(o => ({ value: o.value, label: o.label }))}
                 />
               </FormField>
             </Div>
@@ -491,18 +482,12 @@ export default function FeePaymentsPage() {
 
           {!loadingMonthlyDues && monthlyDues.length > 0 && (
             <SectionCard
-              title={`${monthValueToLabel(monthlyFilter.month)} ${(classes as any[]).find(c => c.id === monthlyFilter.class_id)?.name ?? (classes as any[]).find(c => c.id === monthlyFilter.class_id)?.class_name ?? ''} Class Fee Payment Details`}
-              subtitle={`${monthlyDues.length} student${monthlyDues.length !== 1 ? 's' : ''} · ${(academicYears as any[]).find(y => y.id === monthlyFilter.academic_year_id)?.name ?? ''}`}
+              title={`${monthValueToLabel(monthlyFilter.month)} ${classes.find(c => c.id === monthlyFilter.class_id)?.name ?? ''} Class Fee Payment Details`}
+              subtitle={`${monthlyDues.length} student${monthlyDues.length !== 1 ? 's' : ''} · ${academicYears.find(y => y.id === monthlyFilter.academic_year_id)?.name ?? ''}`}
             >
               <DataTable
                 columns={monthlyDuesColumns}
-                data={monthlyDues.map(m => ({
-                  ...m,
-                  admission_number: m.admission_number ?? undefined,
-                  father_name: m.father_name ?? undefined,
-                  phone: m.phone ?? undefined,
-                  roll_no: m.roll_no ?? undefined,
-                }))}
+                data={monthlyDues}
                 emptyText="No dues found"
               />
             </SectionCard>
@@ -531,7 +516,7 @@ export default function FeePaymentsPage() {
           />
           {createScope === 'class' && (
             <P size="xs" className="mb-4">
-              Bills every active student in the class using the amount set for this fee type in the Class Fee Structure. A transport fee bills only the students on a route, at that route's amount. Students already billed for the same fee and month are skipped.
+              Bills every active student in the class using the amount set for this fee type in the Class Fee Structure. A transport fee bills only the students on a route, at that route&apos;s amount. Students already billed for the same fee and month are skipped.
             </P>
           )}
           <Div type="grid" cols={1} gap="md" className="sm:grid-cols-2">
@@ -544,7 +529,7 @@ export default function FeePaymentsPage() {
                 <ResponsiveSelect value={createForm.academic_year_id}
                   onChange={e => handleCreateSessionChange(e.target.value)}
                   customPlaceholder="Select Academic Year"
-                  options={(academicYears as any[]).map(y => ({ value: y.id, label: `${y.name ?? y.year_name}${y.is_current ? ' (Current)' : ''}` }))}
+                  options={academicYears.map(y => ({ value: y.id, label: `${y.name}${y.is_current ? ' (Current)' : ''}` }))}
                 />
               </FormField>
             </SessionPicker>
@@ -552,7 +537,7 @@ export default function FeePaymentsPage() {
               <ResponsiveSelect value={createClassId} disabled={!createForm.academic_year_id}
                 onChange={e => handleCreateClassChange(e.target.value, createForm.academic_year_id)}
                 customPlaceholder="Select Class"
-                options={(classes as any[]).map(c => ({ value: c.id, label: c.name ?? c.class_name }))}
+                options={classes.map(c => ({ value: c.id, label: c.name }))}
               />
             </FormField>
             {createScope === 'student' && (
@@ -585,7 +570,7 @@ export default function FeePaymentsPage() {
               <ResponsiveSelect value={createForm.bill_month} disabled={!createForm.academic_year_id}
                 onChange={e => setCreateForm(f => ({ ...f, bill_month: e.target.value }))}
                 customPlaceholder="One-time / No month"
-                options={buildMonthYearOpts(createForm.academic_year_id, academicYears as any[]).map(o => ({ value: o.value, label: o.label }))}
+                options={buildMonthYearOpts(createForm.academic_year_id, academicYears).map(o => ({ value: o.value, label: o.label }))}
               />
             </FormField>
             <FormField label="Due Date">
@@ -625,7 +610,7 @@ export default function FeePaymentsPage() {
                 <FormField label="Academic Year" required>
                   <ResponsiveSelect value={structFilter.academic_year_id} onChange={e => setStructFilter(f => ({ ...f, academic_year_id: e.target.value }))}
                     customPlaceholder="Select Academic Year"
-                    options={(academicYears as any[]).map(y => ({ value: y.id, label: `${y.name ?? y.year_name}${y.is_current ? ' (Current)' : ''}` }))}
+                    options={academicYears.map(y => ({ value: y.id, label: `${y.name}${y.is_current ? ' (Current)' : ''}` }))}
                   />
                 </FormField>
               </SessionPicker>
@@ -638,7 +623,7 @@ export default function FeePaymentsPage() {
               <FormField label="Class" required>
                 <ResponsiveSelect value={structFilter.class_id} onChange={e => setStructFilter(f => ({ ...f, class_id: e.target.value }))}
                   customPlaceholder="Select Class"
-                  options={(classes as any[]).map(c => ({ value: c.id, label: c.name ?? c.class_name }))}
+                  options={classes.map(c => ({ value: c.id, label: c.name }))}
                 />
               </FormField>
             </Div>
@@ -694,14 +679,14 @@ export default function FeePaymentsPage() {
                 <FormField label="Academic Year" required>
                   <ResponsiveSelect value={receiptFilter.academic_year_id} onChange={e => setReceiptFilter(f => ({ ...f, academic_year_id: e.target.value }))}
                     customPlaceholder="Select Academic Year"
-                    options={(academicYears as any[]).map(y => ({ value: y.id, label: `${y.name ?? y.year_name}${y.is_current ? ' (Current)' : ''}` }))}
+                    options={academicYears.map(y => ({ value: y.id, label: `${y.name}${y.is_current ? ' (Current)' : ''}` }))}
                   />
                 </FormField>
               </SessionPicker>
               <FormField label="Class" required>
                 <ResponsiveSelect value={receiptFilter.class_id} onChange={e => setReceiptFilter(f => ({ ...f, class_id: e.target.value }))}
                   customPlaceholder="Select Class"
-                  options={(classes as any[]).map(c => ({ value: c.id, label: c.name ?? c.class_name }))}
+                  options={classes.map(c => ({ value: c.id, label: c.name }))}
                 />
               </FormField>
               <FormField label="Month From" required>
@@ -792,14 +777,14 @@ export default function FeePaymentsPage() {
                 <FormField label="Academic Year" required>
                   <ResponsiveSelect value={discountForm.academic_year_id} onChange={e => setDiscountForm(f => ({ ...f, academic_year_id: e.target.value }))}
                     customPlaceholder="Select Academic Year"
-                    options={(academicYears as any[]).map(y => ({ value: y.id, label: `${y.name ?? y.year_name}${y.is_current ? ' (Current)' : ''}` }))}
+                    options={academicYears.map(y => ({ value: y.id, label: `${y.name}${y.is_current ? ' (Current)' : ''}` }))}
                   />
                 </FormField>
               </SessionPicker>
               <FormField label="Class (leave blank = all classes)">
                 <ResponsiveSelect value={discountForm.class_id} onChange={e => setDiscountForm(f => ({ ...f, class_id: e.target.value }))}
                   customPlaceholder="All Classes"
-                  options={(classes as any[]).map(c => ({ value: c.id, label: c.name ?? c.class_name }))}
+                  options={classes.map(c => ({ value: c.id, label: c.name }))}
                 />
               </FormField>
               <FormField label="Fee Type" required>
@@ -846,14 +831,14 @@ export default function FeePaymentsPage() {
                 <FormField label="Academic Year" required>
                   <ResponsiveSelect value={extraForm.academic_year_id} onChange={e => setExtraForm(f => ({ ...f, academic_year_id: e.target.value }))}
                     customPlaceholder="Select Academic Year"
-                    options={(academicYears as any[]).map(y => ({ value: y.id, label: `${y.name ?? y.year_name}${y.is_current ? ' (Current)' : ''}` }))}
+                    options={academicYears.map(y => ({ value: y.id, label: `${y.name}${y.is_current ? ' (Current)' : ''}` }))}
                   />
                 </FormField>
               </SessionPicker>
               <FormField label="Class (leave blank = all classes)">
                 <ResponsiveSelect value={extraForm.class_id} onChange={e => setExtraForm(f => ({ ...f, class_id: e.target.value }))}
                   customPlaceholder="All Classes"
-                  options={(classes as any[]).map(c => ({ value: c.id, label: c.name ?? c.class_name }))}
+                  options={classes.map(c => ({ value: c.id, label: c.name }))}
                 />
               </FormField>
               <FormField label="Fee Type" required>
@@ -1051,7 +1036,7 @@ export default function FeePaymentsPage() {
             <FormField label="Month Year">
               <ResponsiveSelect value={addFeeForm.bill_month} onChange={e => setAddFeeForm(f => ({ ...f, bill_month: e.target.value }))}
                 customPlaceholder="One-time / No month"
-                options={buildMonthYearOpts(studentFilter.academic_year_id, academicYears as any[]).map(o => ({ value: o.value, label: o.label }))}
+                options={buildMonthYearOpts(studentFilter.academic_year_id, academicYears).map(o => ({ value: o.value, label: o.label }))}
               />
             </FormField>
             <FormField label="Fee Amount" required>

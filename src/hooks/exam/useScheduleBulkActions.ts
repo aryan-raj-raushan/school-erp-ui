@@ -1,14 +1,22 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { toast } from "sonner";
 import { ExamScheduleService } from "@/services/exam.service";
+import { StaffService, type StaffOption } from "@/services/staff.service";
 import type { BulkUpdateSchedulePayload } from "@/types/exam.types";
 
-export function useScheduleBulkActions(onDone: () => void) {
+export function useScheduleBulkActions(onDone: () => void, enabled: boolean) {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [isApplying, setIsApplying] = useState(false);
   const [conflicts, setConflicts] = useState<{ id: string; reason: string }[]>([]);
+
+  const [staff, setStaff] = useState<StaffOption[]>([]);
+
+  useEffect(() => {
+    if (!enabled) return;
+    StaffService.listOptions().then(setStaff).catch(() => {});
+  }, [enabled]);
 
   const toggle = useCallback((id: string) => {
     setSelectedIds((prev) => {
@@ -77,6 +85,7 @@ export function useScheduleBulkActions(onDone: () => void) {
   }
 
   return {
+    staff,
     selectedIds,
     toggle,
     toggleAll,

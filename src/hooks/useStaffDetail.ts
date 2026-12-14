@@ -15,7 +15,7 @@ import { RolesService, type Role } from '@/services/roles.service';
 import { ROUTES, REGEX, PERMISSIONS, formatPersonName } from '@/constants';
 import { FORM_STORAGE_KEYS } from '@/constants/form-storage-keys.constants';
 import { useSavedForm } from '@/hooks/useSavedForm';
-import type { Staff } from '@/types';
+import type { Staff, StaffRole } from '@/types';
 import type { IssuedCredential } from '@/components/shared/CredentialsDialog';
 import { createStaffSchema, updateStaffSchema, type StaffFormValues } from '@/lib/validations/staff.validation';
 import { errorMessage } from '@/lib/api-error';
@@ -76,6 +76,7 @@ export function useStaffDetail(id: string | undefined) {
   const [profileImageUrl, setProfileImageUrl] = useState<string | null>(null);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const imageInputRef = useRef<HTMLInputElement>(null);
+  const [pendingImage, setPendingImage] = useState<File | null>(null);
   const { isNative, pickImage } = usePlatformFilePicker();
   const { hasPermission } = usePermissions();
   const startInEdit = useStartInEdit(PERMISSIONS.staff.update);
@@ -83,7 +84,7 @@ export function useStaffDetail(id: string | undefined) {
 
   const form = useForm<StaffFormValues>({
     mode: 'onTouched',
-    resolver: zodResolver(isNew ? createStaffSchema : updateStaffSchema) as any,
+    resolver: zodResolver(isNew ? createStaffSchema : updateStaffSchema),
     defaultValues: { dial_code: '+91', is_active: true },
   });
 
@@ -141,6 +142,8 @@ export function useStaffDetail(id: string | undefined) {
       toast.error(err instanceof Error ? err.message : 'Failed to load staff member');
       router.push(ROUTES.staffs);
     }
+    // resetFormFromStaff also reads allRoles; depending on it would refetch the employee once roles load.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, isNew, form, router]);
 
   useEffect(() => {
@@ -231,7 +234,7 @@ export function useStaffDetail(id: string | undefined) {
       const reader = new FileReader();
       reader.onload = (ev) => setProfileImageUrl(ev.target?.result as string);
       reader.readAsDataURL(file);
-      (imageInputRef as any)._pendingFile = file;
+      setPendingImage(file);
     }
   }
 
@@ -245,7 +248,7 @@ export function useStaffDetail(id: string | undefined) {
       const reader = new FileReader();
       reader.onload = (ev) => setProfileImageUrl(ev.target?.result as string);
       reader.readAsDataURL(file);
-      (imageInputRef as any)._pendingFile = file;
+      setPendingImage(file);
     }
   }
 
@@ -261,7 +264,7 @@ export function useStaffDetail(id: string | undefined) {
   async function onSubmit(values: StaffFormValues) {
     try {
       const selectedRole = allRoles.find((r) => r.id === values.role_id);
-      const role = selectedRole?.is_system ? (selectedRole.slug.toUpperCase() as any) : undefined;
+      const role = selectedRole?.is_system ? (selectedRole.slug.toUpperCase() as StaffRole) : undefined;
       const custom_role_id = selectedRole && !selectedRole.is_system ? selectedRole.id : undefined;
       // eslint-disable-next-line @typescript-eslint/no-unused-vars -- role_id is a picker-only field, excluded from the API payload
       const { role_id: _roleId, ...rest } = values;
@@ -274,7 +277,7 @@ export function useStaffDetail(id: string | undefined) {
         gender: values.gender || undefined,
         date_of_birth: values.date_of_birth || undefined,
         role,
-        blood_group: (values.blood_group || undefined) as any,
+        blood_group: values.blood_group || undefined,
         address: values.address || undefined,
         permanent_address: values.permanent_address || undefined,
         city: values.city || undefined,
@@ -297,9 +300,8 @@ export function useStaffDetail(id: string | undefined) {
       if (isNew) {
         if (!(await confirmCreate(`employee ${values.first_name}`))) return;
         const { staff: created, login_credentials } = await StaffService.create(payload);
-        const pendingFile = (imageInputRef as any)._pendingFile as File | undefined;
-        if (pendingFile) {
-          await handleImageUpload(pendingFile, created.id);
+        if (pendingImage) {
+          await handleImageUpload(pendingImage, created.id);
         }
         if (Object.keys(pendingDocuments).length > 0) {
           try {
@@ -381,7 +383,6 @@ export function useStaffDetail(id: string | undefined) {
     });
   }
 
-  function handleBack() { router.push(ROUTES.staffs); }
   function handleCancelEdit() {
     setIsEditing(false);
     classTeacher.reset();
@@ -409,7 +410,7 @@ export function useStaffDetail(id: string | undefined) {
       : undefined,
     isSubmitting: form.formState.isSubmitting,
     handleSubmit: form.handleSubmit(onSubmit),
-    handleBack, handleCancelEdit,
+    handleCancelEdit,
     refetch: fetchStaff,
     hasSavedDraft: savedForm.hasDraft,
     restoreSavedDraft: savedForm.restoreDraft,

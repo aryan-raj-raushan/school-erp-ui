@@ -152,7 +152,7 @@ export function useFeesPayments() {
     ]);
 
     if (billsRes.status === 'fulfilled') {
-      setStudentBills((billsRes.value as any).data ?? billsRes.value);
+      setStudentBills(billsRes.value.data);
     } else { toast.error(errorMessage(billsRes.reason, 'Failed to load student bills')); }
 
     if (parentsRes.status === 'fulfilled') {
@@ -160,8 +160,8 @@ export function useFeesPayments() {
     }
 
     if (structRes.status === 'fulfilled' && structRes.value) {
-      const data = (structRes.value as any).data ?? structRes.value;
-      setStudentStructure((data ?? []).filter((s: any) => s.is_enabled === true));
+      const data = structRes.value.data;
+      setStudentStructure((data ?? []).filter((s) => s.is_enabled === true));
     }
 
     setLoadingStudentBills(false);
@@ -180,7 +180,7 @@ export function useFeesPayments() {
     setGeneratingBills(true);
     try {
       const res = await feeBillService.generateForStudent(payload);
-      const data = (res as any).data ?? res;
+      const data = res.data;
       toast.success(`${data.created} bills generated, ${data.skipped} skipped`);
       onSuccess?.();
     } catch (err) { toast.error(errorMessage(err, 'Failed to generate bills')); }
@@ -200,7 +200,7 @@ export function useFeesPayments() {
     setLoadingStudentBills(true);
     try {
       const res = await feeBillService.studentBills(studentId, academicYearId);
-      setStudentBills((res as any).data ?? res);
+      setStudentBills(res.data);
     } catch (err) { toast.error(errorMessage(err, 'Failed to load student bills')); }
     finally { setLoadingStudentBills(false); }
   }, []);
@@ -241,8 +241,8 @@ export function useFeesPayments() {
     try {
       if (!(await confirmCreate('fee bills for the whole class'))) return;
       const res = await feeBillService.generateClass(payload);
-      const created = (res as any).data?.created ?? 0;
-      const skipped = (res as any).data?.skipped ?? 0;
+      const created = res.data.created ?? 0;
+      const skipped = res.data.skipped ?? 0;
       toast.success(
         skipped
           ? `${created} bills generated, ${skipped} skipped (already billed)`
@@ -256,7 +256,7 @@ export function useFeesPayments() {
     setLoadingMonthlyDues(true);
     try {
       const res = await monthlyDuesService.get(params);
-      setMonthlyDues((res as any).data ?? res);
+      setMonthlyDues(res.data);
     } catch (err) { toast.error(errorMessage(err, 'Failed to load monthly dues')); }
     finally { setLoadingMonthlyDues(false); }
   }, []);
@@ -266,7 +266,7 @@ export function useFeesPayments() {
     setLoadingStructureView(true);
     try {
       const res = await feeClassStructureService.get(params);
-      setStructureView((res as any).data ?? res);
+      setStructureView(res.data);
     } catch (err) { toast.error(errorMessage(err, 'Failed to load structure view')); }
     finally { setLoadingStructureView(false); }
   }, []);
@@ -274,14 +274,14 @@ export function useFeesPayments() {
   const fetchFeePlans = useCallback(async () => {
     try {
       const res = await feePlanService.list();
-      setFeePlans((res as any).data ?? res);
+      setFeePlans(res.data);
     } catch (err) { toast.error(errorMessage(err, 'Failed to load fee plans')); }
   }, []);
 
   const fetchAllFeeTypes = useCallback(async () => {
     try {
       const res = await feeTypeService.list({ limit: 100 });
-      setAllFeeTypes((res as any).data ?? res);
+      setAllFeeTypes(res.data);
     } catch (err) { toast.error(errorMessage(err, 'Failed to load fee types')); }
   }, []);
 
@@ -290,7 +290,7 @@ export function useFeesPayments() {
     setLoadingDemandReceipt(true);
     try {
       const res = await demandReceiptService.get(params);
-      setDemandReceipts((res as any).data ?? res);
+      setDemandReceipts(res.data);
     } catch (err) { toast.error(errorMessage(err, 'Failed to load demand receipt')); }
     finally { setLoadingDemandReceipt(false); }
   }, []);
@@ -298,8 +298,8 @@ export function useFeesPayments() {
   const applyBulkDiscount = async (payload: BulkDiscountPayload) => {
     try {
       const res = await feeBulkService.discount(payload);
-      const applied = (res as any).data?.applied ?? 0;
-      const skipped = (res as any).data?.skipped ?? 0;
+      const applied = res.data.applied ?? 0;
+      const skipped = res.data.skipped ?? 0;
       toast.success(
         skipped
           ? `Discount applied to ${applied} bills, ${skipped} skipped (already discounted or nothing due)`
@@ -311,8 +311,8 @@ export function useFeesPayments() {
   const applyBulkExtra = async (payload: BulkExtraPayload) => {
     try {
       const res = await feeBulkService.extra(payload);
-      const created = (res as any).data?.created ?? 0;
-      const skipped = (res as any).data?.skipped ?? 0;
+      const created = res.data.created ?? 0;
+      const skipped = res.data.skipped ?? 0;
       toast.success(
         skipped
           ? `${created} extra bills created, ${skipped} skipped (already billed)`
@@ -326,7 +326,7 @@ export function useFeesPayments() {
     fetchFeePlans();
     fetchAllFeeTypes();
     fetchFinanceAccounts();
-  }, []);
+  }, [fetchFeePlans, fetchAllFeeTypes, fetchFinanceAccounts]);
 
   // ─── Modal / selection handlers ──────────────────────────────────────────────
   const openPayBillModal = (bill: FeeBill, due: number) => {

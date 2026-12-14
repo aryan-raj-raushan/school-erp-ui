@@ -11,11 +11,9 @@ import {
   ExamTimetableService,
   ExamStudentsService,
   ExamRoomsService,
-  ExamSeatingService,
   AdmitCardsService,
   ExamMarksService,
   type CreateExamPayload,
-  type CreateExamPolicyPayload,
   type CreateTimetablePayload,
 } from '@/services/exams.service';
 import { ClassesService } from '@/services/classes.service';
@@ -27,9 +25,7 @@ import type {
   ExamTimetableEntry,
   ExamStudent,
   ExamRoom,
-  ExamSeat,
   AdmitCard,
-  ExamMark,
   Class,
   Section,
   Student,
@@ -578,7 +574,6 @@ export function useExamMarks() {
   const [selectedSubjectId, setSelectedSubjectId] = useState('');
   const [totalMarks, setTotalMarks] = useState(100);
   const [students, setStudents] = useState<Student[]>([]);
-  const [existingMarks, setExistingMarks] = useState<ExamMark[]>([]);
   const [marksMap, setMarksMap] = useState<Record<string, { obtained: string; grade: string; absent: boolean }>>({});
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -628,7 +623,6 @@ export function useExamMarks() {
         ExamMarksService.list(selectedExamId, selectedSectionId, selectedSubjectId),
       ]);
       setStudents(studs.items);
-      setExistingMarks(marks);
       const map: typeof marksMap = {};
       studs.items.forEach((s) => {
         const existing = marks.find((m) => m.student_id === s.id);

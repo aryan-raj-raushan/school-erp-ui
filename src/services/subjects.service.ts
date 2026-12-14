@@ -34,7 +34,7 @@ export interface CreateSubjectPayload {
   is_active?: boolean;
 }
 
-export interface UpdateSubjectPayload extends Partial<CreateSubjectPayload> {}
+export type UpdateSubjectPayload = Partial<CreateSubjectPayload>;
 
 export const SubjectsService = {
   async list(filters: SubjectFilters = {}): Promise<{ items: Subject[]; pagination: PaginationMeta }> {

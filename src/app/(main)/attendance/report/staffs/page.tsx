@@ -1,7 +1,6 @@
 'use client';
 
 import { FileDown } from 'lucide-react';
-import { useMemo } from 'react';
 import { useStaffAttendanceReports } from '@/hooks/useStaffAttendanceReports';
 import {
   Div,
@@ -60,8 +59,6 @@ export default function StaffAttendanceReportPage() {
     roleFilter,
     setRoleFilter,
     roles,
-    staff,
-    records,
     monthlyRecords,
     isLoading,
     isExporting,
@@ -74,7 +71,6 @@ export default function StaffAttendanceReportPage() {
     presentCount,
     absentCount,
     lateCount,
-    totalStaff,
     exportAttendance,
     loadMonthlyReport,
   } = useStaffAttendanceReports();
@@ -151,49 +147,46 @@ export default function StaffAttendanceReportPage() {
     setExportEndDate(today);
   }
 
-  const filterFields = useMemo<FilterField[]>(
-    () => [
-      {
-        type: 'select',
-        key: 'role',
-        label: 'Role',
-        placeholder: 'All Roles',
-        options: roles.map((r) => ({ value: r, label: r })),
-      },
-      {
-        type: 'custom',
-        key: 'from',
-        label: 'From',
-        chipLabel: exportStartDate ? formatDate(exportStartDate) : undefined,
-        render: () => (
-          <DatePicker
-            value={exportStartDate}
-            onChange={(val) => handleFilterChange({ from: val })}
-            maxDate={new Date(today)}
-            size="compact"
-            className="w-36"
-          />
-        ),
-      },
-      {
-        type: 'custom',
-        key: 'to',
-        label: 'To',
-        chipLabel: exportEndDate ? formatDate(exportEndDate) : undefined,
-        render: () => (
-          <DatePicker
-            value={exportEndDate}
-            onChange={(val) => handleFilterChange({ to: val })}
-            minDate={exportStartDate ? new Date(exportStartDate) : undefined}
-            maxDate={new Date(today)}
-            size="compact"
-            className="w-36"
-          />
-        ),
-      },
-    ],
-    [roles, exportStartDate, exportEndDate],
-  );
+  const filterFields: FilterField[] = [
+    {
+      type: 'select',
+      key: 'role',
+      label: 'Role',
+      placeholder: 'All Roles',
+      options: roles.map((r) => ({ value: r, label: r })),
+    },
+    {
+      type: 'custom',
+      key: 'from',
+      label: 'From',
+      chipLabel: exportStartDate ? formatDate(exportStartDate) : undefined,
+      render: () => (
+        <DatePicker
+          value={exportStartDate}
+          onChange={(val) => handleFilterChange({ from: val })}
+          maxDate={new Date(today)}
+          size="compact"
+          className="w-36"
+        />
+      ),
+    },
+    {
+      type: 'custom',
+      key: 'to',
+      label: 'To',
+      chipLabel: exportEndDate ? formatDate(exportEndDate) : undefined,
+      render: () => (
+        <DatePicker
+          value={exportEndDate}
+          onChange={(val) => handleFilterChange({ to: val })}
+          minDate={exportStartDate ? new Date(exportStartDate) : undefined}
+          maxDate={new Date(today)}
+          size="compact"
+          className="w-36"
+        />
+      ),
+    },
+  ];
 
   const filterValues: Record<string, string | undefined> = {
     role: roleFilter,

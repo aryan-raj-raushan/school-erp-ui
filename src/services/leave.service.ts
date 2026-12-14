@@ -6,7 +6,6 @@ import type {
   LeaveBalance,
   TeacherLeaveRequest,
   StudentLeaveRequest,
-  LeaveRequestStatus,
 } from '@/types';
 
 // ─── Leave Policies ───────────────────────────────────────────────────────────

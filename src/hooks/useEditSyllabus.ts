@@ -49,7 +49,7 @@ export function useEditSyllabus(id: string) {
 
   const form = useForm<EditSyllabusFormValues>({
     mode: 'onTouched',
-    resolver: zodResolver(schema) as any,
+    resolver: zodResolver(schema),
     defaultValues: { is_enabled: true, content: '' },
   });
 

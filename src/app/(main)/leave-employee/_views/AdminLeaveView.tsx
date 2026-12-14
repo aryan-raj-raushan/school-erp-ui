@@ -23,6 +23,7 @@ import { Eye } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { LeaveDecisionSheet } from "@/components/leave/LeaveSheets";
 import { PERMISSIONS } from "@/constants/permissions.registry";
+import type { StudentLeaveRequest, TeacherLeaveRequest } from '@/types';
 
 type Tab = "teacher" | "student";
 
@@ -49,7 +50,7 @@ export default function AdminLeaveView() {
   const pendingTeacher = teacherRequests.filter((r) => r.status === "PENDING").length;
   const pendingStudent = studentRequests.filter((r) => r.status === "PENDING").length;
 
-  const teacherColumns = useMemo<ColumnDef<any>[]>(
+  const teacherColumns = useMemo<ColumnDef<TeacherLeaveRequest>[]>(
     () => [
       {
         id: "index",
@@ -111,7 +112,7 @@ export default function AdminLeaveView() {
     [openReview],
   );
 
-  const studentColumns = useMemo<ColumnDef<any>[]>(
+  const studentColumns = useMemo<ColumnDef<StudentLeaveRequest>[]>(
     () => [
       {
         id: "index",

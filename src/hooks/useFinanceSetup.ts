@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import {
   FinanceService,
   FinanceAccount, CreateAccountPayload, UpdateAccountPayload,
-  FinanceHead, CreateHeadPayload, UpdateHeadPayload,
+  FinanceHead, CreateHeadPayload,
   ACCOUNT_TYPES, HEAD_TYPES,
 } from '@/services/finance.service';
 

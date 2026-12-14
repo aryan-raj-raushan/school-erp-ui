@@ -45,7 +45,7 @@ export default function LeaveTypeCreatePage() {
         form={form}
         isNew
         isSubmitting={isSubmitting}
-        onSubmit={form.handleSubmit(onFormSubmit as any)}
+        onSubmit={form.handleSubmit(onFormSubmit)}
         onCancel={() => router.back()}
       />
     );
@@ -61,7 +61,7 @@ export default function LeaveTypeCreatePage() {
         <H1>{LEAVE_TYPE_PAGE.buttons.addLeaveType}</H1>
       </Div>
 
-      <form onSubmit={form.handleSubmit(onFormSubmit as any)}>
+      <form onSubmit={form.handleSubmit(onFormSubmit)}>
         <Div type="col" gap="lg">
           <Div
             type="col"

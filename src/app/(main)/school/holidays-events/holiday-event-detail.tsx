@@ -298,7 +298,7 @@ export function HolidayEventDetail({ id }: { id: string }) {
 
       {/* Create / Edit Form */}
       {(isEditing || isNew) && (
-        <form onSubmit={form.handleSubmit(onSubmit as any)}>
+        <form onSubmit={form.handleSubmit(onSubmit)}>
           <Div type="col" gap="lg">
             <Div
               type="col"

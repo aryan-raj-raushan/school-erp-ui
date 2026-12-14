@@ -31,12 +31,13 @@ import {
   SetupTab, BuilderItem, FEE_SETUP_TABS,
   EMPTY_FEE_TYPE, EMPTY_ROUTE, EMPTY_LATE_RULE,
 } from '@/constants/fee-setup.constants';
+import type { AcademicYear, Class } from '@/types';
 import { errorMessage } from '@/lib/api-error';
 
 export function useFeesSetup() {
   // Lookup data
-  const [academicYears, setAcademicYears] = useState<{ id: string; name: string }[]>([]);
-  const [classes, setClasses] = useState<{ id: string; name: string }[]>([]);
+  const [academicYears, setAcademicYears] = useState<AcademicYear[]>([]);
+  const [classes, setClasses] = useState<Class[]>([]);
   const [incomeHeads, setIncomeHeads] = useState<{ id: string; name: string }[]>([]);
 
   // Tab
@@ -108,7 +109,7 @@ export function useFeesSetup() {
     setLoadingFeeTypes(true);
     try {
       const res = await feeTypeService.list({ fee_category: 'Class', limit: 100 });
-      setClassFeeTypes((res as any).data ?? res);
+      setClassFeeTypes(res.data);
     } catch (err) { toast.error(errorMessage(err, 'Failed to load class fee types')); }
     finally { setLoadingFeeTypes(false); }
   }, []);
@@ -117,7 +118,7 @@ export function useFeesSetup() {
     setLoadingFeeTypes(true);
     try {
       const res = await feeTypeService.list({ fee_category: 'Transport', limit: 100 });
-      setTransportFeeTypes((res as any).data ?? res);
+      setTransportFeeTypes(res.data);
     } catch (err) { toast.error(errorMessage(err, 'Failed to load transport fee types')); }
     finally { setLoadingFeeTypes(false); }
   }, []);
@@ -126,7 +127,7 @@ export function useFeesSetup() {
     setLoadingPlans(true);
     try {
       const res = await feePlanService.list();
-      setFeePlans((res as any).data ?? res);
+      setFeePlans(res.data);
     } catch (err) { toast.error(errorMessage(err, 'Failed to load fee plans')); }
     finally { setLoadingPlans(false); }
   }, []);
@@ -136,7 +137,7 @@ export function useFeesSetup() {
     setLoadingStructure(true);
     try {
       const res = await feeClassStructureService.get(filter);
-      setClassStructure((res as any).data ?? res);
+      setClassStructure(res.data);
     } catch (err) { toast.error(errorMessage(err, 'Failed to load class fee structure')); }
     finally { setLoadingStructure(false); }
   }, []);
@@ -145,7 +146,7 @@ export function useFeesSetup() {
     setLoadingRoutes(true);
     try {
       const res = await transportRouteService.list();
-      setTransportRoutes((res as any).data ?? res);
+      setTransportRoutes(res.data);
     } catch (err) { toast.error(errorMessage(err, 'Failed to load transport routes')); }
     finally { setLoadingRoutes(false); }
   }, []);
@@ -154,7 +155,7 @@ export function useFeesSetup() {
     setLoadingLateRules(true);
     try {
       const res = await feeLateRuleService.list(academicYearId);
-      setLateRules((res as any).data ?? res);
+      setLateRules(res.data);
     } catch (err) { toast.error(errorMessage(err, 'Failed to load late rules')); }
     finally { setLoadingLateRules(false); }
   }, []);
@@ -220,10 +221,9 @@ export function useFeesSetup() {
     s => !builderItems.some(i => i.fee_type_id === s.fee_type_id),
   );
   const hasExistingStructure = classStructure.some(s => s.structure_id !== null);
-  const selectedAcademicYearName = (academicYears as any[]).find(y => y.id === structureFilter.academic_year_id)?.name ?? '';
+  const selectedAcademicYearName = academicYears.find(y => y.id === structureFilter.academic_year_id)?.name ?? '';
   const selectedPlanName = feePlans.find(p => p.id === structureFilter.fee_plan_id)?.name ?? '';
-  const selectedClassName = (classes as any[]).find(c => c.id === structureFilter.class_id)?.name
-    ?? (classes as any[]).find(c => c.id === structureFilter.class_id)?.class_name ?? '';
+  const selectedClassName = classes.find(c => c.id === structureFilter.class_id)?.name ?? '';
   const builderTotal = builderItems.reduce((sum, i) => sum + (parseFloat(i.amount) || 0), 0);
 
   // Fee type actions

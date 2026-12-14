@@ -29,7 +29,7 @@ import {
   LEAVE_STATUS_BADGE,
   LEAVE_PAY_TYPE_LABEL,
 } from '@/constants/emp-leave.constants';
-import type { LeaveApplicationFilters, LeaveApplication } from '@/types/leave.types';
+import type { LeaveApplicationFilters, LeaveApplication, LeaveApplicationStatus } from '@/types/leave.types';
 import { useLeaveTypes } from '@/hooks/leave/useLeaveTypes';
 import { useRouter } from 'next/navigation';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -232,7 +232,7 @@ function LeaveApplicationsContent() {
           width="sm"
           value={filters.status ?? ''}
           onChange={(e) =>
-            handleFilterChange({ status: (e.target.value as any) || undefined })
+            handleFilterChange({ status: (e.target.value as LeaveApplicationStatus) || undefined })
           }
           options={LEAVE_STATUS_OPTIONS}
           customPlaceholder={LEAVE_APPLICATION_PAGE.filters.allStatus || 'All Statuses'}

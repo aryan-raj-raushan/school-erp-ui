@@ -1,6 +1,5 @@
 import { apiGateway } from '@/lib/api-gateway/api-gateway.instance';
 import { ENDPOINTS } from '@/lib/api-gateway/endpoints';
-import type { PaginationMeta } from '@/types';
 
 // ─── Enums & Constants ───────────────────────────────────────────────────────
 
@@ -335,38 +334,38 @@ export interface CreateFeeLateRulePayload {
 
 export const feeTypeService = {
   list: (params?: FilterFeeTypeParams) =>
-    apiGateway.get<{ data: FeeType[]; meta: PaginationMeta }>(ENDPOINTS.fees.types, { params }),
+    apiGateway.get<FeeType[]>(ENDPOINTS.fees.types, { params }),
   getById: (id: string) =>
-    apiGateway.get<{ data: FeeType }>(ENDPOINTS.fees.typeById(id)),
+    apiGateway.get<FeeType>(ENDPOINTS.fees.typeById(id)),
   create: (payload: CreateFeeTypePayload) =>
-    apiGateway.post<{ data: FeeType }>(ENDPOINTS.fees.types, payload),
+    apiGateway.post<FeeType>(ENDPOINTS.fees.types, payload),
   update: (id: string, payload: UpdateFeeTypePayload) =>
-    apiGateway.patch<{ data: FeeType }>(ENDPOINTS.fees.typeById(id), payload),
+    apiGateway.patch<FeeType>(ENDPOINTS.fees.typeById(id), payload),
   delete: (id: string) =>
     apiGateway.delete(ENDPOINTS.fees.typeById(id)),
 };
 
 export const feePlanService = {
   list: () =>
-    apiGateway.get<{ data: FeePlan[] }>(ENDPOINTS.fees.plans),
+    apiGateway.get<FeePlan[]>(ENDPOINTS.fees.plans),
   update: (id: string, payload: UpdateFeePlanPayload) =>
-    apiGateway.patch<{ data: FeePlan }>(ENDPOINTS.fees.planById(id), payload),
+    apiGateway.patch<FeePlan>(ENDPOINTS.fees.planById(id), payload),
 };
 
 export const feeClassStructureService = {
   get: (params: FilterClassStructureParams) =>
-    apiGateway.get<{ data: FeeClassStructureItem[] }>(ENDPOINTS.fees.classStructure, { params }),
+    apiGateway.get<FeeClassStructureItem[]>(ENDPOINTS.fees.classStructure, { params }),
   upsert: (payload: UpsertClassStructurePayload) =>
-    apiGateway.put<{ data: FeeClassStructureItem[] }>(ENDPOINTS.fees.classStructure, payload),
+    apiGateway.put<FeeClassStructureItem[]>(ENDPOINTS.fees.classStructure, payload),
 };
 
 export const transportRouteService = {
   list: () =>
-    apiGateway.get<{ data: TransportRoute[] }>(ENDPOINTS.fees.transportRoutes),
+    apiGateway.get<TransportRoute[]>(ENDPOINTS.fees.transportRoutes),
   create: (payload: CreateTransportRoutePayload) =>
-    apiGateway.post<{ data: TransportRoute }>(ENDPOINTS.fees.transportRoutes, payload),
+    apiGateway.post<TransportRoute>(ENDPOINTS.fees.transportRoutes, payload),
   update: (id: string, payload: Partial<CreateTransportRoutePayload> & { is_active?: boolean }) =>
-    apiGateway.patch<{ data: TransportRoute }>(ENDPOINTS.fees.transportRouteById(id), payload),
+    apiGateway.patch<TransportRoute>(ENDPOINTS.fees.transportRouteById(id), payload),
   delete: (id: string) =>
     apiGateway.delete(ENDPOINTS.fees.transportRouteById(id)),
   getFees: (id: string, academic_year_id: string) =>
@@ -383,17 +382,17 @@ export const transportRouteService = {
 
 export const feeBillService = {
   list: (params?: FilterFeeBillParams) =>
-    apiGateway.get<{ data: FeeBill[]; meta: PaginationMeta }>(ENDPOINTS.fees.bills, { params }),
+    apiGateway.get<FeeBill[]>(ENDPOINTS.fees.bills, { params }),
   studentBills: (studentId: string, academic_year_id: string) =>
-    apiGateway.get<{ data: FeeBill[] }>(ENDPOINTS.fees.studentBills(studentId), { params: { academic_year_id } }),
+    apiGateway.get<FeeBill[]>(ENDPOINTS.fees.studentBills(studentId), { params: { academic_year_id } }),
   create: (payload: CreateFeeBillPayload) =>
-    apiGateway.post<{ data: FeeBill }>(ENDPOINTS.fees.bills, payload),
+    apiGateway.post<FeeBill>(ENDPOINTS.fees.bills, payload),
   generateClass: (payload: BulkCreateFeeBillPayload) =>
-    apiGateway.post<{ data: { created: number; skipped: number } }>(ENDPOINTS.fees.generateClass, payload),
+    apiGateway.post<{ created: number; skipped: number }>(ENDPOINTS.fees.generateClass, payload),
   generateForStudent: (payload: GenerateStudentBillsPayload) =>
-    apiGateway.post<{ data: { created: number; skipped: number } }>(ENDPOINTS.fees.generateForStudent, payload),
+    apiGateway.post<{ created: number; skipped: number }>(ENDPOINTS.fees.generateForStudent, payload),
   pay: (id: string, payload: CreateFeePaymentPayload) =>
-    apiGateway.post<{ data: FeeBillPayment }>(ENDPOINTS.fees.payBill(id), payload),
+    apiGateway.post<FeeBillPayment>(ENDPOINTS.fees.payBill(id), payload),
   payments: (id: string) =>
     apiGateway.get<FeeBillPayment[]>(ENDPOINTS.fees.billPayments(id)),
   discount: (id: string, payload: { discount_amount: number; reason?: string }) =>
@@ -404,19 +403,19 @@ export const feeBillService = {
 
 export const monthlyDuesService = {
   get: (params: FilterMonthlyDuesParams) =>
-    apiGateway.get<{ data: StudentMonthlyDue[] }>(ENDPOINTS.fees.monthlyDues, { params }),
+    apiGateway.get<StudentMonthlyDue[]>(ENDPOINTS.fees.monthlyDues, { params }),
 };
 
 export const feeBulkService = {
   discount: (payload: BulkDiscountPayload) =>
-    apiGateway.post<{ data: { applied: number; skipped: number } }>(ENDPOINTS.fees.bulkDiscount, payload),
+    apiGateway.post<{ applied: number; skipped: number }>(ENDPOINTS.fees.bulkDiscount, payload),
   extra: (payload: BulkExtraPayload) =>
-    apiGateway.post<{ data: { created: number; skipped: number } }>(ENDPOINTS.fees.bulkExtra, payload),
+    apiGateway.post<{ created: number; skipped: number }>(ENDPOINTS.fees.bulkExtra, payload),
 };
 
 export const demandReceiptService = {
   get: (params: GenerateDemandReceiptParams) =>
-    apiGateway.get<{ data: DemandReceiptStudent[] }>(ENDPOINTS.fees.demandReceipt, { params }),
+    apiGateway.get<DemandReceiptStudent[]>(ENDPOINTS.fees.demandReceipt, { params }),
 };
 
 export const feeDueDayService = {
@@ -426,11 +425,11 @@ export const feeDueDayService = {
 
 export const feeLateRuleService = {
   list: (academic_year_id?: string) =>
-    apiGateway.get<{ data: FeeLateRule[] }>(ENDPOINTS.fees.lateRules, { params: academic_year_id ? { academic_year_id } : undefined }),
+    apiGateway.get<FeeLateRule[]>(ENDPOINTS.fees.lateRules, { params: academic_year_id ? { academic_year_id } : undefined }),
   create: (payload: CreateFeeLateRulePayload) =>
-    apiGateway.post<{ data: FeeLateRule }>(ENDPOINTS.fees.lateRules, payload),
+    apiGateway.post<FeeLateRule>(ENDPOINTS.fees.lateRules, payload),
   update: (id: string, payload: Partial<CreateFeeLateRulePayload> & { is_enabled?: boolean }) =>
-    apiGateway.patch<{ data: FeeLateRule }>(ENDPOINTS.fees.lateRuleById(id), payload),
+    apiGateway.patch<FeeLateRule>(ENDPOINTS.fees.lateRuleById(id), payload),
   delete: (id: string) =>
     apiGateway.delete(ENDPOINTS.fees.lateRuleById(id)),
 };

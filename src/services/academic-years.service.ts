@@ -17,7 +17,7 @@ export interface CreateAcademicYearPayload {
   is_enabled?: boolean;
 }
 
-export interface UpdateAcademicYearPayload extends Partial<CreateAcademicYearPayload> {}
+export type UpdateAcademicYearPayload = Partial<CreateAcademicYearPayload>;
 
 export const AcademicYearsService = {
   async list(filters: AcademicYearFilters = {}): Promise<{ items: AcademicYear[]; pagination: PaginationMeta }> {

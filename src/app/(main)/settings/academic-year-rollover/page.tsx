@@ -137,7 +137,7 @@ export default function AcademicYearPage() {
             />
           </Div>
         </Div>
-        <Div className="flex justify-end gap-2 px-4 py-3 border-t border-border/30">
+        <Div type="row" className="flex justify-end gap-2 px-4 py-3 border-t border-border/30">
           <Button variant="outline" onClick={() => setIsRolloverOpen(false)}>
             Cancel
           </Button>

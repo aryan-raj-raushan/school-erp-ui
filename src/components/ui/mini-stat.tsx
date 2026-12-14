@@ -16,10 +16,10 @@ export function MiniStat({ label, value, color = "default" }: MiniStatProps) {
 
   return (
     <Div color={color} type="col" gap="xs">
-      <P size="xs" color={labelColor as any}>
+      <P size="xs" color={labelColor}>
         {label}
       </P>
-      <P size="sm" weight="semibold" color={valueColor as any}>
+      <P size="sm" weight="semibold" color={valueColor}>
         {value as string}
       </P>
     </Div>

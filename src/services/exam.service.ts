@@ -367,8 +367,8 @@ export const SittingPlanService = {
     params.exam_ids.forEach((id) => q.append('exam_ids', id));
     const res = await apiGateway.get<ArrayBuffer>(`${EXAM_ENDPOINTS.sittingPlans.roomPdf}?${q.toString()}`, {
       responseType: 'blob',
-    } as any);
-    const blob = new Blob([res as any], { type: 'application/pdf' });
+    });
+    const blob = new Blob([res as unknown as Blob], { type: 'application/pdf' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -383,9 +383,9 @@ export const SittingPlanService = {
     if (params.date) q.set('date', params.date);
     const res = await apiGateway.get<ArrayBuffer>(
       `${EXAM_ENDPOINTS.sittingPlans.masterPdf}?${q.toString()}`,
-      { responseType: 'blob' } as any,
+      { responseType: 'blob' },
     );
-    const blob = new Blob([res as any], { type: 'application/pdf' });
+    const blob = new Blob([res as unknown as Blob], { type: 'application/pdf' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;

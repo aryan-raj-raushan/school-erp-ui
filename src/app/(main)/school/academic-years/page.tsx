@@ -7,7 +7,7 @@ import {
   Div, Button,
   PageHeader, PageCol,
   DataTable,
-  Badge, Spinner, Icon,
+  Badge, Icon,
   type ColumnDef,
 } from '@/components/ui';
 import { Pencil } from 'lucide-react';

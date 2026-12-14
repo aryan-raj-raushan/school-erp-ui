@@ -13,7 +13,6 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { useFilterParams } from "@/hooks/useFilterParams";
 import { useStorageFilter } from "@/hooks/useStorageFilter";
 import { STORAGE_FILTER_KEYS } from "@/constants/storage-filter-keys.constants";
-import { StaffService, type StaffOption } from "@/services/staff.service";
 import {
   Div,
   P,
@@ -65,10 +64,8 @@ function ScheduleContent() {
   });
 
   const {
-    filters: _storedFilters,
     updateFilters: persistFilters,
     clearFilters: clearStoredFilters,
-    isHydrated: _isStorageHydrated,
   } = useStorageFilter<PersistedScheduleFilters>({
     key: STORAGE_FILTER_KEYS.EXAMS + ":schedule",
     defaultValue: {},
@@ -91,19 +88,14 @@ function ScheduleContent() {
   const { can } = usePermissions();
   const classRestricted = useClassRestricted();
   const canBulkEdit = can(EXAM_SCHEDULE_EDIT) && !classRestricted;
-  const bulk = useScheduleBulkActions(refetch);
+  const bulk = useScheduleBulkActions(refetch, canBulkEdit);
+  const { selectedIds, toggle, toggleAll } = bulk;
   const { details: hallRooms } = useHallDetails();
-  const [staff, setStaff] = useState<StaffOption[]>([]);
   const [bulkDate, setBulkDate] = useState("");
   const [bulkStart, setBulkStart] = useState("");
   const [bulkEnd, setBulkEnd] = useState("");
   const [bulkInvigilatorId, setBulkInvigilatorId] = useState("");
   const [bulkHallId, setBulkHallId] = useState("");
-
-  useEffect(() => {
-    if (!canBulkEdit) return;
-    StaffService.listOptions().then(setStaff).catch(() => {});
-  }, [canBulkEdit]);
 
   const {
     years,
@@ -124,6 +116,8 @@ function ScheduleContent() {
         academic_year_id: currentYear.id,
       });
     }
+    // Only defaults the session when it first loads, so clearing the filter later is respected.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentYear]);
 
   const { exams } = useExams(
@@ -170,10 +164,6 @@ function ScheduleContent() {
       page: undefined,
     });
     clearStoredFilters();
-  }
-
-  async function handleDelete(id: string) {
-    await remove(id);
   }
 
   const filterFields = useMemo<FilterField[]>(
@@ -243,31 +233,32 @@ function ScheduleContent() {
           {
             id: "select",
             header: () => (
-              <button
+              <Button
                 type="button"
-                onClick={() => bulk.toggleAll(schedules.filter((s) => !s.locked).map((s) => s.id))}
-                className="flex items-center justify-center"
+                variant="ghost"
+                size="icon-xs"
+                onClick={() => toggleAll(schedules.filter((s) => !s.locked).map((s) => s.id))}
               >
-                {bulk.selectedIds.size > 0 && bulk.selectedIds.size === schedules.filter((s) => !s.locked).length ? (
+                {selectedIds.size > 0 && selectedIds.size === schedules.filter((s) => !s.locked).length ? (
                   <CheckSquare size={14} className="text-primary" />
                 ) : (
                   <Square size={14} className="text-muted-foreground" />
                 )}
-              </button>
+              </Button>
             ),
             cell: ({ row }) =>
               row.original.locked ? (
-                <span title="Locked">
+                <Span title="Locked">
                   <Lock size={13} className="text-muted-foreground" />
-                </span>
+                </Span>
               ) : (
-                <button type="button" onClick={() => bulk.toggle(row.original.id)} className="flex items-center justify-center">
-                  {bulk.selectedIds.has(row.original.id) ? (
+                <Button type="button" variant="ghost" size="icon-xs" onClick={() => toggle(row.original.id)}>
+                  {selectedIds.has(row.original.id) ? (
                     <CheckSquare size={14} className="text-primary" />
                   ) : (
                     <Square size={14} className="text-muted-foreground" />
                   )}
-                </button>
+                </Button>
               ),
             size: 36,
           },
@@ -349,14 +340,14 @@ function ScheduleContent() {
                   description: "Are you sure you want to delete this schedule entry? This action cannot be undone.",
                   confirmLabel: "Delete",
                 },
-                onClick: () => handleDelete(row.original.id),
+                onClick: () => remove(row.original.id),
               },
             ]}
           />
         ),
       },
     ],
-    [allSections, router, canBulkEdit, bulk.selectedIds, bulk.toggle, bulk.toggleAll, schedules]
+    [allSections, router, canBulkEdit, selectedIds, toggle, toggleAll, schedules, remove]
   );
 
   const pageHeaderConfig: PageHeaderConfig = {
@@ -386,11 +377,11 @@ function ScheduleContent() {
       />
 
       {/* Bulk action bar */}
-      {bulk.selectedIds.size > 0 && (
+      {selectedIds.size > 0 && (
         <Div variant="card" className="p-4">
           <Div type="col" gap="sm">
             <Div type="row" align="center" justify="between">
-              <P size="sm" weight="semibold">{bulk.selectedIds.size} selected</P>
+              <P size="sm" weight="semibold">{selectedIds.size} selected</P>
               <Button size="sm" variant="outline" onClick={bulk.clear}>Clear</Button>
             </Div>
             <Div className="grid grid-cols-1 sm:grid-cols-5 gap-2">
@@ -399,7 +390,7 @@ function ScheduleContent() {
               <Input type="time" placeholder="End" value={bulkEnd} onChange={(e) => setBulkEnd(e.target.value)} />
               <Select value={bulkInvigilatorId} onChange={(e) => setBulkInvigilatorId(e.target.value)}>
                 <option value="">Invigilator</option>
-                {staff.map((s) => (
+                {bulk.staff.map((s) => (
                   <option key={s.id} value={s.id}>{[s.first_name, s.last_name].filter(Boolean).join(" ")}</option>
                 ))}
               </Select>
@@ -434,7 +425,7 @@ function ScheduleContent() {
               <Button permission={EXAM_SCHEDULE_EDIT} size="sm" variant="outline" loading={bulk.isApplying} onClick={() => bulk.applyBulkLock(false)}>
                 <Unlock size={13} /> Unlock
               </Button>
-              <Button permission={EXAM_SCHEDULE_DELETE} size="sm" variant="destructive" loading={bulk.isApplying} onClick={() => void confirmDelete(`${bulk.selectedIds.size} selected schedule(s)`, bulk.applyBulkDelete)}>
+              <Button permission={EXAM_SCHEDULE_DELETE} size="sm" variant="destructive" loading={bulk.isApplying} onClick={() => void confirmDelete(`${selectedIds.size} selected schedule(s)`, bulk.applyBulkDelete)}>
                 <Trash2 size={13} /> Delete
               </Button>
             </Div>

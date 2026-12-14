@@ -32,6 +32,7 @@ import { Plus } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { LeaveRequestSheet } from "@/components/leave/LeaveSheets";
 import { SessionPicker } from "@/components/shared/SessionPicker";
+import type { TeacherLeaveRequest } from '@/types';
 
 type Tab = "requests" | "balance";
 
@@ -58,7 +59,7 @@ export default function TeacherLeaveView() {
   const pending = myRequests.filter((r) => r.status === "PENDING").length;
   const approved = myRequests.filter((r) => r.status === "APPROVED").length;
 
-  const requestColumns = useMemo<ColumnDef<any>[]>(
+  const requestColumns = useMemo<ColumnDef<TeacherLeaveRequest>[]>(
     () => [
       {
         id: "index",

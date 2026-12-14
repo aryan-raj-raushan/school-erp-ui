@@ -6,7 +6,7 @@ import {
   Div, Button, Span, P,
   PageHeader, PageCol,
   Table, TableHead, TableHeadRow, TableHeaderCell, TableBody, TableRow, TableCell, TableEmptyRow,
-  Badge, Spinner, Icon, FormField, Input, FormCard,
+  Badge, Spinner, FormField, Input, FormCard,
   ResponsiveSelect,
   DataTable, type ColumnDef, RowActions,
   BulkImportDialog,
@@ -16,6 +16,7 @@ import { useFinanceLedger, LEDGER_TABS } from '@/hooks/useFinanceLedger';
 import { useBulkImport } from '@/hooks/useBulkImport';
 import { PERMISSIONS } from '@/constants/permissions.registry';
 import { PermissionGate } from '@/components/ui/permission-gate';
+import type { FinanceExpense, FinanceIncomeRecord, FinanceTransfer } from '@/services/finance.service';
 
 export default function FinanceLedgerPage() {
   const {
@@ -34,7 +35,7 @@ export default function FinanceLedgerPage() {
   const expenseImport = useBulkImport('finance-expenses', { title: 'Expense Entries', onImported: refreshAfterExpenseImport });
   const incomeImport = useBulkImport('finance-income', { title: 'Income Entries', onImported: refreshAfterIncomeImport });
 
-  const expenseColumns = useMemo<ColumnDef<any>[]>(
+  const expenseColumns = useMemo<ColumnDef<FinanceExpense>[]>(
     () => [
       {
         accessorKey: 'expense_head_name',
@@ -91,7 +92,7 @@ export default function FinanceLedgerPage() {
     [fmt, fmtDate, deleteExpense],
   );
 
-  const incomeColumns = useMemo<ColumnDef<any>[]>(
+  const incomeColumns = useMemo<ColumnDef<FinanceIncomeRecord>[]>(
     () => [
       {
         accessorKey: 'income_head_name',
@@ -148,7 +149,7 @@ export default function FinanceLedgerPage() {
     [fmt, fmtDate, deleteIncome],
   );
 
-  const transferColumns = useMemo<ColumnDef<any>[]>(
+  const transferColumns = useMemo<ColumnDef<FinanceTransfer>[]>(
     () => [
       {
         accessorKey: 'from_account_name',
@@ -269,7 +270,7 @@ export default function FinanceLedgerPage() {
                   <Input placeholder="Enter Remarks" value={expenseForm.remarks ?? ''} onChange={e => setExpenseForm(f => ({ ...f, remarks: e.target.value }))} />
                 </FormField>
               </Div>
-              <Div className="mt-4 flex justify-end">
+              <Div type="row" className="mt-4 flex justify-end">
                 <Button onClick={submitExpense} disabled={submitting}>
                   {submitting ? <Spinner /> : 'Add Expense'}
                 </Button>
@@ -323,7 +324,7 @@ export default function FinanceLedgerPage() {
                   <Input placeholder="Enter Remarks" value={incomeForm.remarks ?? ''} onChange={e => setIncomeForm(f => ({ ...f, remarks: e.target.value }))} />
                 </FormField>
               </Div>
-              <Div className="mt-4 flex justify-end">
+              <Div type="row" className="mt-4 flex justify-end">
                 <Button onClick={submitIncome} disabled={submitting}>
                   {submitting ? <Spinner /> : 'Add Income'}
                 </Button>
@@ -373,7 +374,7 @@ export default function FinanceLedgerPage() {
                   </FormField>
                 </Div>
               </Div>
-              <Div className="mt-4 flex justify-end">
+              <Div type="row" className="mt-4 flex justify-end">
                 <Button onClick={submitTransfer} disabled={submitting}>
                   {submitting ? <Spinner /> : <><ArrowRightLeft size={14} className="mr-1" />Transfer</>}
                 </Button>
@@ -411,7 +412,7 @@ export default function FinanceLedgerPage() {
                 <Input type="date" value={statementFilters.end_date} onChange={e => setStatementFilters(f => ({ ...f, end_date: e.target.value }))} />
               </FormField>
             </Div>
-            <Div className="mt-4 flex justify-end">
+            <Div type="row" className="mt-4 flex justify-end">
               <Button onClick={loadStatement} disabled={loadingStatement}>
                 {loadingStatement ? <Spinner /> : <><Search size={14} className="mr-1" />View Statement</>}
               </Button>
@@ -421,7 +422,7 @@ export default function FinanceLedgerPage() {
           {statement && (
             <Div type="col" gap="md">
               <Div className="rounded-xl border border-border/50 bg-card p-5">
-                <Div className="flex flex-wrap gap-x-8 gap-y-2 text-sm">
+                <Div type="row" className="flex flex-wrap gap-x-8 gap-y-2 text-sm">
                   <Span color="default" className="font-semibold text-base">{statement.account.name}</Span>
                   <Span>Create Date: {fmtDate(statement.account.account_start_date)}</Span>
                   <Span>Opening Balance: {fmt(statement.opening_balance)}</Span>
@@ -490,7 +491,7 @@ export default function FinanceLedgerPage() {
                 />
               </FormField>
             </Div>
-            <Div className="mt-4 flex justify-end">
+            <Div type="row" className="mt-4 flex justify-end">
               <Button onClick={loadRegister} disabled={loadingRegister}>
                 {loadingRegister ? <Spinner /> : <><Search size={14} className="mr-1" />Load Register</>}
               </Button>
@@ -558,7 +559,7 @@ export default function FinanceLedgerPage() {
                 <Input type="date" value={plFilters.end_date} onChange={e => setPlFilters(f => ({ ...f, end_date: e.target.value }))} />
               </FormField>
             </Div>
-            <Div className="mt-4 flex justify-end">
+            <Div type="row" className="mt-4 flex justify-end">
               <Button onClick={loadProfitLoss} disabled={loadingPL}>
                 {loadingPL ? <Spinner /> : <><Search size={14} className="mr-1" />Calculate</>}
               </Button>

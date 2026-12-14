@@ -12,18 +12,14 @@ import { StaffService, type StaffOption } from '@/services/staff.service';
 import { ALL_SECTION_NAMES, ROUTES } from '@/constants';
 import type { AcademicYear, Section } from '@/types';
 import { errorMessage } from '@/lib/api-error';
-
-const optionalPositiveInt = z.preprocess(
-  (v) => (v === '' || v == null ? undefined : Number(v)),
-  z.number().int().min(1).optional(),
-);
+import { optionalPositiveIntSchema } from '@/lib/validations/common.validation';
 
 const editClassSchema = z.object({
   academic_year_id: z.string().min(1, 'Academic year is required'),
   name: z.string().min(1, 'Name is required').max(50),
   class_type: z.string().max(50).optional(),
-  class_sequence: optionalPositiveInt,
-  no_of_sessions: optionalPositiveInt,
+  class_sequence: optionalPositiveIntSchema,
+  no_of_sessions: optionalPositiveIntSchema,
   class_code: z.string().max(50).optional(),
   sections: z.array(z.string()),
   description: z.string().max(255).optional(),
@@ -66,7 +62,7 @@ export function useEditClass(classId: string) {
 
   const form = useForm<EditClassFormValues>({
     mode: 'onTouched',
-    resolver: zodResolver(editClassSchema) as any,
+    resolver: zodResolver(editClassSchema),
     defaultValues: { sections: [], is_active: true },
   });
 

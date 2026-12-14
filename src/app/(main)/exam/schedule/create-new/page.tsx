@@ -3,8 +3,13 @@
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Plus, Trash2, ChevronDown, ChevronUp, BookOpen, Wand2 } from "lucide-react";
-import { useFieldArray, useFormState, Controller } from "react-hook-form";
-import { useExamScheduleForm } from "@/hooks/exam/useExamSchedule";
+import { useFieldArray, useFormState, Controller, type Control, type UseFormRegister } from "react-hook-form";
+import {
+  useExamScheduleForm,
+  type BulkScheduleField,
+  type ScheduleFormInput,
+  type ScheduleFormValues,
+} from "@/hooks/exam/useExamSchedule";
 import { useAcademicClassSection } from "@/hooks/useAcademicClassSection";
 import { useExams } from "@/hooks/exam/useExams";
 import { useHallDetails } from "@/hooks/exam/useExamHall";
@@ -33,13 +38,20 @@ import { SessionPicker } from "@/components/shared/SessionPicker";
 
 // ── Sub-schedule rows (unchanged) ─────────────────────────────────────────────
 
-function SubScheduleRows({ nestIndex, control, register, isReadOnly }: any) {
+interface SubScheduleRowsProps {
+  nestIndex: number;
+  control: Control<ScheduleFormInput, unknown, ScheduleFormValues>;
+  register: UseFormRegister<ScheduleFormInput>;
+  isReadOnly: boolean;
+}
+
+function SubScheduleRows({ nestIndex, control, register, isReadOnly }: SubScheduleRowsProps) {
   const { fields, append, remove } = useFieldArray({
     control,
     name: `schedules.${nestIndex}.sub_schedules`,
   });
   const { errors } = useFormState({ control, name: `schedules.${nestIndex}.sub_schedules` });
-  const subErrors = (errors.schedules as any)?.[nestIndex]?.sub_schedules;
+  const subErrors = errors.schedules?.[nestIndex]?.sub_schedules;
 
   return (
     <Div type="col" gap="sm" className="pl-4 border-l-2 border-border mt-3">
@@ -96,7 +108,7 @@ function SubScheduleRows({ nestIndex, control, register, isReadOnly }: any) {
 
 // ── Right panel: live schedule summary ───────────────────────────────────────
 
-function ScheduleSummary({ schedules }: { schedules: any[] }) {
+function ScheduleSummary({ schedules }: { schedules: ScheduleFormInput["schedules"] }) {
   const filled = schedules.filter((s) => s.subject_name);
   return (
     <Div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
@@ -125,9 +137,9 @@ function ScheduleSummary({ schedules }: { schedules: any[] }) {
                 {s.start_time && s.end_time && (
                   <Span className="text-[10px] text-muted-foreground">{s.start_time}–{s.end_time}</Span>
                 )}
-                {s.exam_marks > 0 && (
+                {Number(s.exam_marks) > 0 && (
                   <Span className="text-[10px] bg-muted text-muted-foreground px-1.5 py-0.5 rounded">
-                    {s.exam_marks} marks
+                    {Number(s.exam_marks)} marks
                   </Span>
                 )}
               </Div>
@@ -141,7 +153,7 @@ function ScheduleSummary({ schedules }: { schedules: any[] }) {
 
 // ── Bulk-apply strip ─────────────────────────────────────────────────────────
 
-function BulkApplyStrip({ onApply, disabled }: { onApply: (f: string, v: any) => void; disabled: boolean }) {
+function BulkApplyStrip({ onApply, disabled }: { onApply: (field: BulkScheduleField, value: string | number) => void; disabled: boolean }) {
   const [date, setDate] = useState("");
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
@@ -372,7 +384,7 @@ function ScheduleCreateDesktop() {
             {/* Bulk-apply strip */}
             <BulkApplyStrip
               disabled={!watchedExamId || schedulesField.fields.length === 0}
-              onApply={(field, value) => applyToAll(field as any, value)}
+              onApply={applyToAll}
             />
 
             {/* Schedule rows */}
@@ -407,8 +419,8 @@ function ScheduleCreateDesktop() {
                           <FormField
                             label={SCHEDULE_PAGE.labels.subject + " *"}
                             error={
-                              (errors.schedules?.[i] as any)?.subject_id?.message ??
-                              (errors.schedules?.[i] as any)?.subject_name?.message
+                              errors.schedules?.[i]?.subject_id?.message ??
+                              errors.schedules?.[i]?.subject_name?.message
                             }
                           >
                             {/* Show subject name as read-only text if loaded via loadAllSubjects, or a manual input */}
@@ -426,19 +438,19 @@ function ScheduleCreateDesktop() {
                               ))}
                             </Select>
                           </FormField>
-                          <FormField label={SCHEDULE_PAGE.labels.examDate + " *"} error={(errors.schedules?.[i] as any)?.exam_date?.message}>
+                          <FormField label={SCHEDULE_PAGE.labels.examDate + " *"} error={errors.schedules?.[i]?.exam_date?.message}>
                             <Input {...register(`schedules.${i}.exam_date`)} type="date" />
                           </FormField>
-                          <FormField label={SCHEDULE_PAGE.labels.startTime + " *"} error={(errors.schedules?.[i] as any)?.start_time?.message}>
+                          <FormField label={SCHEDULE_PAGE.labels.startTime + " *"} error={errors.schedules?.[i]?.start_time?.message}>
                             <Input {...register(`schedules.${i}.start_time`)} type="time" />
                           </FormField>
-                          <FormField label={SCHEDULE_PAGE.labels.endTime + " *"} error={(errors.schedules?.[i] as any)?.end_time?.message}>
+                          <FormField label={SCHEDULE_PAGE.labels.endTime + " *"} error={errors.schedules?.[i]?.end_time?.message}>
                             <Input {...register(`schedules.${i}.end_time`)} type="time" />
                           </FormField>
                           <FormField label={SCHEDULE_PAGE.labels.examMarks + " *"}>
                             <Input {...register(`schedules.${i}.exam_marks`)} type="number" min={0} />
                           </FormField>
-                          <FormField label={SCHEDULE_PAGE.labels.passingMarks + " *"} error={(errors.schedules?.[i] as any)?.passing_marks?.message}>
+                          <FormField label={SCHEDULE_PAGE.labels.passingMarks + " *"} error={errors.schedules?.[i]?.passing_marks?.message}>
                             <Input {...register(`schedules.${i}.passing_marks`)} type="number" min={0} />
                           </FormField>
                           <FormField label={SCHEDULE_PAGE.labels.room}>

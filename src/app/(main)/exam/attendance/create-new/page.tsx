@@ -308,7 +308,7 @@ function MarkAttendanceContent() {
           {!canMarkAttendance ? (
             <Div variant="card-dashed">
               <P color="muted">
-                Attendance can only be marked once "{selectedExam?.exam_name}" is published
+                Attendance can only be marked once &quot;{selectedExam?.exam_name}&quot; is published
                 (currently {selectedExam?.status}).
               </P>
             </Div>

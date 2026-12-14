@@ -79,6 +79,8 @@ export type ScheduleFormValues = z.infer<typeof scheduleFormSchema>;
 
 export type ScheduleFormInput = z.input<typeof scheduleFormSchema>;
 
+export type BulkScheduleField = "exam_date" | "start_time" | "end_time" | "exam_marks" | "passing_marks";
+
 const defaultScheduleItem = {
   subject_id: "",
   subject_name: "",
@@ -141,7 +143,7 @@ export function useExamSchedules(initialFilters: ScheduleFilters = {}) {
     setFilters((prev) => ({ ...prev, ...next, page: next.page ?? 1 }));
   }
 
-  async function remove(id: string) {
+  const remove = useCallback(async (id: string) => {
     try {
       await ExamScheduleService.remove(id);
       toast.success(SCHEDULE_PAGE.toasts.deleteSuccess);
@@ -149,7 +151,7 @@ export function useExamSchedules(initialFilters: ScheduleFilters = {}) {
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "Failed to delete");
     }
-  }
+  }, [fetch]);
 
   return {
     schedules,
@@ -244,9 +246,9 @@ export function useExamScheduleForm() {
     }
   }
 
-  function applyToAll(field: "exam_date" | "start_time" | "end_time" | "exam_marks" | "passing_marks", value: string | number) {
+  function applyToAll(field: BulkScheduleField, value: string | number) {
     schedulesField.fields.forEach((_, i) => {
-      form.setValue(`schedules.${i}.${field}` as any, value as any);
+      form.setValue(`schedules.${i}.${field}`, value);
     });
   }
 
@@ -290,7 +292,7 @@ export function useExamScheduleEdit(id: string | null) {
 
   const form = useForm<SingleScheduleInput, unknown, SingleScheduleValues>({
     mode: 'onTouched',
-    resolver: zodResolver(singleScheduleSchema) as any,
+    resolver: zodResolver(singleScheduleSchema),
     defaultValues: {
       subject_name: "",
       subject_type: "MAIN_EXAM",
@@ -325,7 +327,7 @@ export function useExamScheduleEdit(id: string | null) {
       })
       .catch(() => toast.error(SCHEDULE_PAGE.toasts.fetchError))
       .finally(() => setIsLoading(false));
-  }, [id]);
+  }, [id, form]);
 
   const onSubmit = form.handleSubmit(async (values) => {
     if (!id) return;

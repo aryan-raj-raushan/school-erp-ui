@@ -78,8 +78,8 @@ export function useStudyMaterials() {
       if (subjectItems.length > 0) {
         setSubjects(subjectItems.map((s) => ({ id: s.id, name: s.name })));
       } else {
-        const masterRes = await apiGateway.get<any[]>(ENDPOINTS.masterData.subjects, { params: { limit: 200 } });
-        setSubjects((masterRes.data ?? []).map((s: any) => ({ id: s.id, name: s.subject_name })));
+        const masterRes = await apiGateway.get<{ id: string; subject_name: string }[]>(ENDPOINTS.masterData.subjects, { params: { limit: 200 } });
+        setSubjects((masterRes.data ?? []).map((s) => ({ id: s.id, name: s.subject_name })));
       }
     } catch { /* ignore */ }
   }
@@ -94,8 +94,8 @@ export function useStudyMaterials() {
       if (items.length > 0) {
         setSubjects(items.map((s) => ({ id: s.id, name: s.name })));
       } else {
-        const masterRes = await apiGateway.get<any[]>(ENDPOINTS.masterData.subjects, { params: { limit: 200 } });
-        setSubjects((masterRes.data ?? []).map((s: any) => ({ id: s.id, name: s.subject_name })));
+        const masterRes = await apiGateway.get<{ id: string; subject_name: string }[]>(ENDPOINTS.masterData.subjects, { params: { limit: 200 } });
+        setSubjects((masterRes.data ?? []).map((s) => ({ id: s.id, name: s.subject_name })));
       }
     } catch { /* ignore */ }
   }

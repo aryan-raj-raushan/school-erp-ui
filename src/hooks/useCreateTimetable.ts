@@ -12,7 +12,7 @@ import {
 import { ClassesService } from '@/services/classes.service';
 import { SubjectsService, type Subject } from '@/services/subjects.service';
 import { useAcademicYears } from './useAcademicYears';
-import { ROUTES, DAYS_OF_WEEK, MAX_PERIODS_OPTIONS } from '@/constants';
+import { ROUTES, DAYS_OF_WEEK } from '@/constants';
 import type { Class } from '@/types';
 import { errorMessage } from '@/lib/api-error';
 
@@ -70,7 +70,7 @@ export function useCreateTimetable() {
         SubjectsService.listAll(),
       ]);
       setClasses(clsRes.items);
-      setStaff(staffRes.map((s: any) => ({ id: s.id, name: `${s.first_name} ${s.last_name}` })));
+      setStaff(staffRes.map((s) => ({ id: s.id, name: `${s.first_name} ${s.last_name}` })));
       setSubjects(subRes);
     } catch (err) { toast.error(errorMessage(err, 'Failed to load form data')); }
     finally { setIsLoadingData(false); }
