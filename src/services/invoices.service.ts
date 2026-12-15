@@ -1,6 +1,6 @@
 import { apiGateway } from '@/lib/api-gateway/api-gateway.instance';
 import { ENDPOINTS } from '@/lib/api-gateway/endpoints';
-import type { Invoice, InvoiceWithLineItems, InvoiceStatus, OneTimeCharge, OneTimeChargeType, PaginationMeta } from '@/types';
+import type { Invoice, InvoiceSchedule, InvoiceWithLineItems, InvoiceStatus, OneTimeCharge, OneTimeChargeType, PaginationMeta } from '@/types';
 
 export interface InvoiceFilters {
   page?: number;
@@ -61,6 +61,26 @@ export const InvoicesService = {
   async create(payload: CreateInvoicePayload): Promise<Invoice> {
     const res = await apiGateway.post<Invoice>(ENDPOINTS.invoices.list, payload);
     return res.data;
+  },
+
+  async void(id: string, reason?: string): Promise<Invoice> {
+    const res = await apiGateway.post<Invoice>(ENDPOINTS.invoices.void(id), reason ? { reason } : {});
+    return res.data;
+  },
+
+  async getSchedule(): Promise<InvoiceSchedule> {
+    const res = await apiGateway.get<InvoiceSchedule>(ENDPOINTS.invoices.schedule);
+    return res.data;
+  },
+
+  async updateSchedule(time: string): Promise<InvoiceSchedule> {
+    const res = await apiGateway.put<InvoiceSchedule>(ENDPOINTS.invoices.schedule, { time });
+    return res.data;
+  },
+
+  async runSchedule(): Promise<string> {
+    const res = await apiGateway.post<unknown>(ENDPOINTS.invoices.runSchedule, {});
+    return res.message;
   },
 
   async addLineItem(invoiceId: string, payload: ExtraLineItemInput): Promise<InvoiceWithLineItems> {

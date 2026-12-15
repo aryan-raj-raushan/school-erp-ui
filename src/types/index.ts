@@ -1057,10 +1057,19 @@ export interface Invoice {
   issued_at: string;
   paid_at?: string | null;
   notes?: string | null;
+  voided_at?: string | null;
+  void_reason?: string | null;
   pdf_url?: string | null;
   created_by?: string | null;
   created_at: string;
   updated_at?: string | null;
+}
+
+export interface InvoiceSchedule {
+  time: string;
+  time_zone: string;
+  last_scheduled_on: string | null;
+  last_run_at: string | null;
 }
 
 export interface InvoiceWithLineItems extends Invoice {

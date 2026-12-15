@@ -139,6 +139,9 @@ export const ENDPOINTS = {
     byId: (id: string) => `/invoices/${id}`,
     pdf: (id: string) => `/invoices/${id}/pdf`,
     lineItems: (id: string) => `/invoices/${id}/line-items`,
+    void: (id: string) => `/invoices/${id}/void`,
+    schedule: "/billing/invoice-schedule",
+    runSchedule: "/billing/invoice-schedule/run",
   },
   oneTimeCharges: {
     list: "/one-time-charges",

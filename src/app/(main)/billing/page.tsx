@@ -10,7 +10,7 @@ import { Div, P, Button, Input, Table, TableHead, TableHeadRow, TableHeaderCell,
 import { useIsMobile } from '@/hooks/use-mobile';
 import { BillingInvoiceSheet, ReasonSheet } from '@/components/platform/InvoiceMobile';
 import { BillingExtraItems } from '@/components/platform/BillingExtraItems';
-import { CheckCircle, XCircle } from 'lucide-react';
+import { Ban, CheckCircle, XCircle } from 'lucide-react';
 
 function fmtDate(v?: string | null): string {
   return v ? new Date(v).toLocaleDateString() : '—';
@@ -31,6 +31,8 @@ export default function BillingPage() {
     oneTimeCharges, chargesPagination, isChargesLoading, setChargesPage,
     viewingInvoice, isDetailLoading, openInvoice, closeInvoice,
     canAddItems, addItemToInvoice, isAddingItem,
+    refreshPendingPayments, pendingInvoiceIds, canVoid, voidInvoice,
+    schedule, scheduleTime, setScheduleTime, saveScheduleTime, isSavingSchedule, runScheduleNow, isRunningSchedule,
   } = useBilling();
   const { schools } = useSchoolOptions();
   const visibleTabs = BILLING_TABS.filter((t) =>
@@ -97,9 +99,14 @@ export default function BillingPage() {
         accessorKey: 'status',
         header: BILLING_PAGE.table.status,
         cell: ({ row }) => (
-          <Badge variant={INVOICE_STATUS_BADGE[row.original.status]}>
-            {row.original.status}
-          </Badge>
+          <Div type="row" gap="xs" wrap>
+            <Badge variant={INVOICE_STATUS_BADGE[row.original.status]}>
+              {row.original.status}
+            </Badge>
+            {pendingInvoiceIds.has(row.original.id) && (
+              <Badge variant="warning">{BILLING_PAGE.awaitingApproval}</Badge>
+            )}
+          </Div>
         ),
       },
       {
@@ -107,8 +114,36 @@ export default function BillingPage() {
         header: BILLING_PAGE.table.dueDate,
         cell: ({ row }) => fmtDate(row.original.due_date),
       },
+      ...(access.canManageBilling
+        ? [
+            {
+              id: 'actions',
+              header: 'Actions',
+              cell: ({ row }) => (
+                <Div onClick={(e) => e.stopPropagation()}>
+                  <RowActions
+                    actions={[
+                      {
+                        label: BILLING_PAGE.void.action,
+                        icon: <Ban size={14} />,
+                        variant: 'destructive',
+                        hidden: !canVoid(row.original),
+                        confirm: {
+                          title: BILLING_PAGE.void.title,
+                          description: BILLING_PAGE.void.description(row.original.invoice_number),
+                          confirmLabel: BILLING_PAGE.void.confirm,
+                        },
+                        onClick: () => voidInvoice(row.original),
+                      },
+                    ]}
+                  />
+                </Div>
+              ),
+            } satisfies ColumnDef<Invoice>,
+          ]
+        : []),
     ],
-    [schoolNameById],
+    [schoolNameById, pendingInvoiceIds, access.canManageBilling, canVoid, voidInvoice],
   );
 
   const chargeTypeLabel = useMemo(
@@ -258,6 +293,36 @@ export default function BillingPage() {
         }
       />
 
+      {access.canManageBilling && schedule && (
+        <Div type="row" gap="md" wrap className="items-end justify-between rounded-xl border border-border/40 px-4 py-3">
+          <Div type="col" gap="xs">
+            <P>{BILLING_PAGE.schedule.title}</P>
+            <P color="muted" className="text-xs">
+              {BILLING_PAGE.schedule.description(schedule.time)}{' '}
+              {schedule.last_run_at
+                ? BILLING_PAGE.schedule.lastRun(new Date(schedule.last_run_at).toLocaleString())
+                : BILLING_PAGE.schedule.neverRun}
+            </P>
+          </Div>
+          <Div type="row" gap="sm" wrap className="items-end">
+            <FormField label={BILLING_PAGE.schedule.time}>
+              <Input type="time" width="sm" value={scheduleTime} onChange={(e) => setScheduleTime(e.target.value)} />
+            </FormField>
+            <Button
+              variant="outline"
+              loading={isSavingSchedule}
+              disabled={!scheduleTime || scheduleTime === schedule.time}
+              onClick={saveScheduleTime}
+            >
+              {BILLING_PAGE.schedule.save}
+            </Button>
+            <Button loading={isRunningSchedule} onClick={runScheduleNow}>
+              {BILLING_PAGE.schedule.runNow}
+            </Button>
+          </Div>
+        </Div>
+      )}
+
       {visibleTabs.length > 1 && (
         <Tabs
           options={visibleTabs.map((t) => ({
@@ -265,7 +330,10 @@ export default function BillingPage() {
             label: t.value === 'pending' && pendingPayments.length > 0 ? `${t.label} (${pendingPayments.length})` : t.label,
           }))}
           value={tab}
-          onChange={setTab}
+          onChange={(next) => {
+            setTab(next);
+            if (next === 'pending') refreshPendingPayments();
+          }}
           className="w-full sm:w-[30rem]"
         />
       )}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import {
@@ -12,8 +12,9 @@ import {
 } from '@/services/invoices.service';
 import { SubscriptionsService } from '@/services/subscriptions.service';
 import { PaymentsService } from '@/services/payments.service';
-import type { Invoice, InvoiceWithLineItems, PaginationMeta, Subscription, OneTimeCharge, OneTimeChargeType, InvoicePayment } from '@/types';
-import { confirmCreate } from '@/components/ui/confirm-dialog';
+import type { Invoice, InvoiceSchedule, InvoiceWithLineItems, PaginationMeta, Subscription, OneTimeCharge, OneTimeChargeType, InvoicePayment } from '@/types';
+import { confirmAction, confirmCreate } from '@/components/ui/confirm-dialog';
+import { BILLING_PAGE } from '@/constants/invoices.constants';
 import { usePlatformAccess } from '@/hooks/usePlatformAccess';
 
 interface GenerateInvoiceFormValues {
@@ -34,6 +35,7 @@ interface OneTimeChargeFormValues {
 }
 
 const FINAL_STATUSES: Invoice['status'][] = ['PAID', 'VOID'];
+const PENDING_REFRESH_MS = 60_000;
 
 export function useBilling(initialFilters: InvoiceFilters = {}) {
   const access = usePlatformAccess();
@@ -58,6 +60,11 @@ export function useBilling(initialFilters: InvoiceFilters = {}) {
   const [viewingInvoice, setViewingInvoice] = useState<InvoiceWithLineItems | null>(null);
   const [isDetailLoading, setIsDetailLoading] = useState(false);
   const [isAddingItem, setIsAddingItem] = useState(false);
+
+  const [schedule, setSchedule] = useState<InvoiceSchedule | null>(null);
+  const [scheduleTime, setScheduleTime] = useState('');
+  const [isSavingSchedule, setIsSavingSchedule] = useState(false);
+  const [isRunningSchedule, setIsRunningSchedule] = useState(false);
 
   const generateForm = useForm<GenerateInvoiceFormValues>({ mode: 'onTouched' });
   const chargeForm = useForm<OneTimeChargeFormValues>({ mode: 'onTouched' });
@@ -190,15 +197,15 @@ export function useBilling(initialFilters: InvoiceFilters = {}) {
     }
   }
 
-  const fetchPendingPayments = useCallback(async () => {
-    setIsPendingLoading(true);
+  const fetchPendingPayments = useCallback(async (quiet = false) => {
+    if (!quiet) setIsPendingLoading(true);
     try {
       const result = await PaymentsService.listPending();
       setPendingPayments(result);
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to load pending payments');
+      if (!quiet) toast.error(err instanceof Error ? err.message : 'Failed to load pending payments');
     } finally {
-      setIsPendingLoading(false);
+      if (!quiet) setIsPendingLoading(false);
     }
   }, []);
 
@@ -261,6 +268,72 @@ export function useBilling(initialFilters: InvoiceFilters = {}) {
     }
   }
 
+  const pendingInvoiceIds = useMemo(
+    () => new Set(pendingPayments.flatMap((p) => (p.invoice_id ? [p.invoice_id] : []))),
+    [pendingPayments],
+  );
+
+  function canVoid(invoice: Pick<Invoice, 'status' | 'amount_paid'>): boolean {
+    return invoice.status !== 'VOID' && Number(invoice.amount_paid) === 0;
+  }
+
+  async function voidInvoice(invoice: Invoice) {
+    try {
+      await InvoicesService.void(invoice.id);
+      toast.success(BILLING_PAGE.void.done(invoice.invoice_number));
+      if (viewingInvoice?.id === invoice.id) setViewingInvoice(null);
+      await Promise.all([
+        fetchInvoices(),
+        access.canManageBilling ? fetchOneTimeCharges() : undefined,
+        access.canApprovePayments ? fetchPendingPayments() : undefined,
+      ]);
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to void invoice');
+    }
+  }
+
+  const fetchSchedule = useCallback(async () => {
+    try {
+      const result = await InvoicesService.getSchedule();
+      setSchedule(result);
+      setScheduleTime(result.time);
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to load the invoice schedule');
+    }
+  }, []);
+
+  async function saveScheduleTime() {
+    if (!scheduleTime || scheduleTime === schedule?.time) return;
+    setIsSavingSchedule(true);
+    try {
+      const result = await InvoicesService.updateSchedule(scheduleTime);
+      setSchedule(result);
+      toast.success(BILLING_PAGE.schedule.saved(result.time));
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to update the invoice schedule');
+    } finally {
+      setIsSavingSchedule(false);
+    }
+  }
+
+  async function runScheduleNow() {
+    const confirmed = await confirmAction({
+      title: BILLING_PAGE.schedule.runNow,
+      description: BILLING_PAGE.schedule.runConfirm,
+      confirmLabel: BILLING_PAGE.schedule.runNow,
+    });
+    if (!confirmed) return;
+    setIsRunningSchedule(true);
+    try {
+      toast.success(await InvoicesService.runSchedule());
+      await Promise.all([fetchInvoices(), fetchOneTimeCharges(), fetchSchedule()]);
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to generate invoices');
+    } finally {
+      setIsRunningSchedule(false);
+    }
+  }
+
   function updateFilters(next: Partial<InvoiceFilters>) {
     setFilters((prev) => ({ ...prev, ...next, page: next.page ?? 1 }));
   }
@@ -269,12 +342,20 @@ export function useBilling(initialFilters: InvoiceFilters = {}) {
   useEffect(() => { if (access.canManageBilling) fetchActiveSubscriptions(); }, [access.canManageBilling, fetchActiveSubscriptions]);
   useEffect(() => { if (access.canApprovePayments) fetchPendingPayments(); }, [access.canApprovePayments, fetchPendingPayments]);
   useEffect(() => { if (access.canManageBilling) fetchOneTimeCharges(); }, [access.canManageBilling, fetchOneTimeCharges]);
+  useEffect(() => { if (access.canManageBilling) fetchSchedule(); }, [access.canManageBilling, fetchSchedule]);
+  useEffect(() => {
+    if (!access.canApprovePayments) return;
+    const timer = setInterval(() => fetchPendingPayments(true), PENDING_REFRESH_MS);
+    return () => clearInterval(timer);
+  }, [access.canApprovePayments, fetchPendingPayments]);
 
   return {
     access,
     invoices, pagination, filters, isLoading, updateFilters,
     activeSubscriptions,
-    pendingPayments, isPendingLoading, approvePayment, rejectPayment,
+    pendingPayments, isPendingLoading, approvePayment, rejectPayment, refreshPendingPayments: () => fetchPendingPayments(),
+    pendingInvoiceIds, canVoid, voidInvoice,
+    schedule, scheduleTime, setScheduleTime, saveScheduleTime, isSavingSchedule, runScheduleNow, isRunningSchedule,
     rejectingPaymentId, setRejectingPaymentId,
     oneTimeCharges, chargesPagination, isChargesLoading, setChargesPage,
     showGenerateModal,

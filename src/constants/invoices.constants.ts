@@ -146,6 +146,26 @@ export const BILLING_PAGE = {
     dueDate: 'Due Date',
   },
   empty: 'No invoices yet',
+  awaitingApproval: 'Payment to approve',
+  void: {
+    action: 'Void invoice',
+    title: 'Void this invoice?',
+    description: (number: string) =>
+      `${number} will be cancelled. Its one-time charges go back to pending, any credit used is returned, and its billing period can be invoiced again.`,
+    confirm: 'Void invoice',
+    done: (number: string) => `Invoice ${number} voided`,
+  },
+  schedule: {
+    title: 'Automatic invoices',
+    description: (time: string) => `Due invoices are generated every day at ${time} IST.`,
+    lastRun: (when: string) => `Last run: ${when}`,
+    neverRun: 'Not run yet',
+    time: 'Daily run time (IST)',
+    save: 'Save time',
+    saved: (time: string) => `Invoices will now be generated daily at ${time} IST`,
+    runNow: 'Run now',
+    runConfirm: 'Generate every invoice that is due right now?',
+  },
   generateForm: {
     title: 'Generate Invoice',
     subscription: 'Subscription *',
