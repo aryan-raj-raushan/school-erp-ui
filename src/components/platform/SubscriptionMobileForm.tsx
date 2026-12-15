@@ -220,6 +220,7 @@ export function SubscriptionMobileForm({
               {...register("end_date")}
             />
           </FieldRow>
+          <p className="px-1 text-xs text-muted-foreground">{F.startDateHint}</p>
           <ToggleRow
             label={F.autoRenew}
             description={autoRenew ? F.autoRenewHint : undefined}

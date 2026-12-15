@@ -108,8 +108,7 @@ export function useSubscriptions(schoolId?: string) {
     };
     try {
       if (!(await confirmCreate('this subscription'))) return;
-      const sub = await SubscriptionsService.create(payload);
-      toast.success(`Subscription "${sub.plan_name}" created`);
+      toast.success(await SubscriptionsService.create(payload));
       await fetchSubscriptions();
       setShowModal(false);
       form.reset();
@@ -160,6 +159,15 @@ export function useSubscriptions(schoolId?: string) {
     }
   }
 
+  async function startScheduledNow(id: string) {
+    try {
+      toast.success(await SubscriptionsService.startScheduledNow(id));
+      await fetchSubscriptions();
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to start the plan');
+    }
+  }
+
   async function sendReminder(id: string) {
     try {
       toast.success(await SubscriptionsService.remind(id));
@@ -192,6 +200,7 @@ export function useSubscriptions(schoolId?: string) {
     extendSubscription,
     renewSubscription,
     cancelScheduledChange,
+    startScheduledNow,
     sendReminder,
     toggleArrayValue,
     refetch: fetchSubscriptions,

@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { ArrowUpDown, Ban, CalendarPlus, Mail, RefreshCw, Undo2 } from 'lucide-react';
+import { ArrowUpDown, Ban, CalendarPlus, Mail, Play, RefreshCw, Undo2 } from 'lucide-react';
 import { useSubscriptions } from '@/hooks/useSubscriptions';
 import { useSchoolOptions } from '@/hooks/useSchoolOptions';
 import {
@@ -22,7 +22,8 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { SubscriptionMobileForm } from '@/components/platform/SubscriptionMobileForm';
 import { ChangePlanDialog } from '@/components/platform/ChangePlanDialog';
 import { RenewSubscriptionDialog } from '@/components/platform/RenewSubscriptionDialog';
-import { isSubscriptionLive, planPriceLabel, scheduledChangeLabel, seatUsageLabel } from '@/lib/plan-format';
+import { hasPlanAfterTrial, isSubscriptionLive, planPriceLabel, scheduledChangeLabel, seatUsageLabel } from '@/lib/plan-format';
+import { formatDate } from '@/lib/utils';
 
 const RESTRICTABLE_RESOURCES = Object.keys(PERMISSIONS);
 
@@ -31,7 +32,8 @@ export default function SubscriptionsPage() {
   const {
     subscriptions, pagination, isLoading, plans, seatPricing, filters, updateFilters, canManageSubscriptions,
     showModal, openModal, closeModal, form, handleSubmit, isSubmitting, toggleArrayValue,
-    cancelSubscription, extendSubscription, renewSubscription, cancelScheduledChange, sendReminder, refetch,
+    cancelSubscription, extendSubscription, renewSubscription, cancelScheduledChange, startScheduledNow,
+    sendReminder, refetch,
   } = useSubscriptions();
   const { schools } = useSchoolOptions();
   const [cancelling, setCancelling] = useState<Subscription | null>(null);
@@ -50,6 +52,8 @@ export default function SubscriptionsPage() {
   const paymentMethods = form.watch('payment_methods_allowed') ?? [];
   const autoRenew = form.watch('auto_renew');
   const isTrial = form.watch('is_trial');
+  const isCancellingTrial = cancelling?.status === 'TRIAL';
+  const isExtendingTrial = extending?.status === 'TRIAL';
 
   function closeCancelDialog() {
     setCancelling(null);
@@ -154,11 +158,26 @@ export default function SubscriptionsPage() {
                 onClick: () => setChanging(row.original),
               },
               {
-                label: CHANGE_PLAN_DIALOG.cancelScheduled,
+                label: CHANGE_PLAN_DIALOG.startScheduled,
+                icon: <Play size={14} />,
+                hidden: !canManageSubscriptions || !hasPlanAfterTrial(row.original),
+                confirm: {
+                  description: CHANGE_PLAN_DIALOG.startScheduledConfirm(
+                    row.original.scheduled_change?.terms.plan_name ?? '',
+                  ),
+                },
+                onClick: () => startScheduledNow(row.original.id),
+              },
+              {
+                label: hasPlanAfterTrial(row.original)
+                  ? CHANGE_PLAN_DIALOG.dropAfterTrial
+                  : CHANGE_PLAN_DIALOG.cancelScheduled,
                 icon: <Undo2 size={14} />,
                 hidden: !canManageSubscriptions || !row.original.scheduled_change,
                 confirm: {
-                  description: CHANGE_PLAN_DIALOG.cancelScheduledConfirm(row.original.plan_name),
+                  description: hasPlanAfterTrial(row.original)
+                    ? CHANGE_PLAN_DIALOG.dropAfterTrialConfirm(row.original.scheduled_change?.terms.plan_name ?? '')
+                    : CHANGE_PLAN_DIALOG.cancelScheduledConfirm(row.original.plan_name),
                 },
                 onClick: () => cancelScheduledChange(row.original.id),
               },
@@ -172,7 +191,10 @@ export default function SubscriptionsPage() {
                 onClick: () => setRenewing(row.original),
               },
               {
-                label: SUBSCRIPTIONS_PAGE.extendAction,
+                label:
+                  row.original.status === 'TRIAL'
+                    ? SUBSCRIPTIONS_PAGE.extendTrialAction
+                    : SUBSCRIPTIONS_PAGE.extendAction,
                 icon: <CalendarPlus size={14} />,
                 hidden: !canManageSubscriptions || !['ACTIVE', 'TRIAL', 'EXPIRED'].includes(row.original.status),
                 onClick: () => setExtending(row.original),
@@ -180,12 +202,15 @@ export default function SubscriptionsPage() {
               {
                 label: SUBSCRIPTIONS_PAGE.remindAction,
                 icon: <Mail size={14} />,
-                hidden: !canManageSubscriptions || !row.original.end_date || !['ACTIVE', 'TRIAL'].includes(row.original.status),
+                hidden: !canManageSubscriptions || !row.original.end_date || !isSubscriptionLive(row.original) || hasPlanAfterTrial(row.original),
                 confirm: { description: SUBSCRIPTIONS_PAGE.remindConfirm(row.original.school_name ?? 'this school') },
                 onClick: () => sendReminder(row.original.id),
               },
               {
-                label: SUBSCRIPTIONS_PAGE.cancelAction,
+                label:
+                  row.original.status === 'TRIAL'
+                    ? SUBSCRIPTIONS_PAGE.cancelTrialAction
+                    : SUBSCRIPTIONS_PAGE.cancelAction,
                 icon: <Ban size={14} />,
                 variant: 'destructive',
                 hidden: !canManageSubscriptions || (row.original.status !== 'ACTIVE' && row.original.status !== 'TRIAL'),
@@ -197,7 +222,7 @@ export default function SubscriptionsPage() {
         ),
       },
     ],
-    [canManageSubscriptions, cancelScheduledChange, sendReminder],
+    [canManageSubscriptions, cancelScheduledChange, startScheduledNow, sendReminder],
   );
 
   if (isMobile && showModal) {
@@ -251,11 +276,13 @@ export default function SubscriptionsPage() {
       {cancelling && (
         <ConfirmDialog
           destructive
-          title={SUBSCRIPTIONS_PAGE.cancelTitle}
+          title={isCancellingTrial ? SUBSCRIPTIONS_PAGE.cancelTrialTitle : SUBSCRIPTIONS_PAGE.cancelTitle}
           description={
             <Div type="col" gap="sm">
               <P color="muted">
-                {SUBSCRIPTIONS_PAGE.cancelDescription(cancelling.school_name ?? 'This school', cancelling.plan_name)}
+                {isCancellingTrial
+                  ? SUBSCRIPTIONS_PAGE.cancelTrialDescription(cancelling.school_name ?? 'This school')
+                  : SUBSCRIPTIONS_PAGE.cancelDescription(cancelling.school_name ?? 'This school', cancelling.plan_name)}
               </P>
               <Textarea
                 rows={3}
@@ -265,8 +292,8 @@ export default function SubscriptionsPage() {
               />
             </Div>
           }
-          confirmLabel={SUBSCRIPTIONS_PAGE.cancelSubmit}
-          cancelLabel={SUBSCRIPTIONS_PAGE.cancelDismiss}
+          confirmLabel={isCancellingTrial ? SUBSCRIPTIONS_PAGE.cancelTrialAction : SUBSCRIPTIONS_PAGE.cancelSubmit}
+          cancelLabel={isCancellingTrial ? SUBSCRIPTIONS_PAGE.cancelTrialDismiss : SUBSCRIPTIONS_PAGE.cancelDismiss}
           busy={isCancelling}
           onClose={closeCancelDialog}
           onConfirm={handleCancelConfirm}
@@ -275,13 +302,15 @@ export default function SubscriptionsPage() {
 
       {extending && (
         <ConfirmDialog
-          title={SUBSCRIPTIONS_PAGE.extendTitle}
+          title={isExtendingTrial ? SUBSCRIPTIONS_PAGE.extendTrialAction : SUBSCRIPTIONS_PAGE.extendTitle}
           description={
             <Div type="col" gap="sm">
               <P color="muted">
-                {SUBSCRIPTIONS_PAGE.extendDescription(
+                {(isExtendingTrial
+                  ? SUBSCRIPTIONS_PAGE.extendTrialDescription
+                  : SUBSCRIPTIONS_PAGE.extendDescription)(
                   extending.school_name ?? 'This school',
-                  extending.end_date ? new Date(extending.end_date).toLocaleDateString() : '—',
+                  formatDate(isExtendingTrial ? extending.trial_end_date : extending.end_date),
                 )}
               </P>
               <FormField label={SUBSCRIPTIONS_PAGE.extendDays}>
@@ -409,6 +438,7 @@ export default function SubscriptionsPage() {
                     <Input type="date" {...form.register('end_date')} />
                   </FormField>
                 </Div>
+                <P color="muted" className="text-xs">{SUBSCRIPTIONS_PAGE.form.startDateHint}</P>
                 <Div type="row" align="center" gap="xs">
                   <input
                     type="checkbox"

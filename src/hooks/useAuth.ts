@@ -13,11 +13,9 @@ import {
   type LoginOrChangeResult,
   type SchoolSignupPayload,
 } from '@/services/auth.service';
-import { TokenStorage } from '@/lib/api-gateway/token.storage';
-import { ImpersonationStorage } from '@/lib/impersonation.storage';
+import { restoreImpersonationOrigin } from '@/lib/restore-impersonation-origin';
 import { useAuthStore } from '@/store/auth.store';
 import { useParentStore } from '@/store/parent.store';
-import { useSchoolBrandStore } from '@/store/school.store';
 import { PhoneVerificationStorage } from '@/lib/phone-verification.storage';
 import { GoogleSignupStorage } from '@/lib/google-signup.storage';
 
@@ -165,13 +163,7 @@ export function useAuth() {
     // Exiting an impersonated School Admin session restores the Super Admin's own
     // session (still valid — switching schools never touched it) instead of a real
     // logout. A real logout only happens when there's no impersonation to unwind.
-    const origin = ImpersonationStorage.read();
-    if (origin) {
-      ImpersonationStorage.clear();
-      useSchoolBrandStore.getState().clearBrand();
-      TokenStorage.save({ accessToken: origin.accessToken, refreshToken: origin.refreshToken }, origin.context);
-      setAuth(origin.user, origin.context);
-      setPermissions(origin.permissions);
+    if (restoreImpersonationOrigin()) {
       router.replace(ROUTES.dashboard);
       return;
     }

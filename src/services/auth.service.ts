@@ -1,5 +1,5 @@
 import { apiGateway } from '@/lib/api-gateway/api-gateway.instance';
-import { TokenStorage } from '@/lib/api-gateway/token.storage';
+import { TokenStorage, type StoredSession } from '@/lib/api-gateway/token.storage';
 import { ENDPOINTS } from '@/lib/api-gateway/endpoints';
 import { AuthContext, type Role, type UserProfile } from '@/types';
 
@@ -192,10 +192,12 @@ export const AuthService = {
     return res.data;
   },
 
-  async switchSchool(schoolId: string): Promise<LoginResult> {
+  /** The replaced session is read after the call, because the call itself may have refreshed the tokens. */
+  async switchSchool(schoolId: string): Promise<{ replacedSession: StoredSession | null }> {
     const res = await apiGateway.post<LoginResult>(ENDPOINTS.auth.switchSchool(schoolId), {});
+    const replacedSession = TokenStorage.getSession();
     TokenStorage.save({ accessToken: res.data.accessToken, refreshToken: res.data.refreshToken }, AuthContext.SCHOOL);
-    return res.data;
+    return { replacedSession };
   },
 
   async switchStudent(studentId: string): Promise<LoginParentResult> {

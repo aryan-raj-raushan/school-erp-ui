@@ -942,6 +942,7 @@ export interface PlanChangePreview {
   terms: PlanTerms;
   usage: PlanUsage;
   effective_at: string;
+  is_scheduled: boolean;
   first_billing_date: string;
   end_date: string | null;
   cycle_amount: number;

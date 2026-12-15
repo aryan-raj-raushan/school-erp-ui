@@ -42,6 +42,7 @@ import {
   GENDER_OPTIONS,
   PARENT_RELATION_OPTIONS,
   QUALIFICATION_OPTIONS,
+  FOOD_PREFERENCE_OPTIONS,
   RELIGION_OPTIONS,
   STUDENT_STATUS_OPTIONS,
 } from "@/constants/students.constants";
@@ -710,8 +711,47 @@ export function StudentMobileForm({
                   {...register("hostel_info.hostel_name")}
                 />
                 <MobileTextField
-                  label="Room number"
-                  {...register("hostel_info.room_number")}
+                  label="Block / floor"
+                  error={errors.hostel_info?.block_name?.message}
+                  {...register("hostel_info.block_name")}
+                />
+                <FieldRow>
+                  <MobileTextField
+                    label="Room number"
+                    error={errors.hostel_info?.room_number?.message}
+                    {...register("hostel_info.room_number")}
+                  />
+                  <MobileTextField
+                    label="Bed number"
+                    error={errors.hostel_info?.bed_number?.message}
+                    {...register("hostel_info.bed_number")}
+                  />
+                </FieldRow>
+                <MobileTextField
+                  label="Hostel joining date"
+                  type="date"
+                  {...register("hostel_info.joining_date")}
+                />
+                <ControlledSelectField
+                  control={control}
+                  name="hostel_info.food_preference"
+                  label="Food preference"
+                  options={FOOD_PREFERENCE_OPTIONS}
+                />
+                <MobileTextField
+                  label="Warden name"
+                  autoCapitalize="words"
+                  error={errors.hostel_info?.warden_name?.message}
+                  {...register("hostel_info.warden_name")}
+                />
+                <MobileTextField
+                  label="Warden phone"
+                  prefix="+91"
+                  type="tel"
+                  inputMode="numeric"
+                  maxLength={10}
+                  error={errors.hostel_info?.warden_phone?.message}
+                  {...register("hostel_info.warden_phone")}
                 />
               </>
             )}

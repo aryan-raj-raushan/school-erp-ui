@@ -1,9 +1,10 @@
 'use client';
 
-import { ConfirmDialog, Div, FormField, Input, P, ResponsiveSelect } from '@/components/ui';
+import { CheckboxLabel, ConfirmDialog, Div, FormField, Input, P, ResponsiveSelect } from '@/components/ui';
 import { CHANGE_PLAN_DIALOG, PLAN_PREVIEW, SEAT_CYCLE_OPTIONS } from '@/constants';
 import { KEEP_CURRENT_PLAN, usePlanChange } from '@/hooks/usePlanChange';
 import { catalogPriceLabel } from '@/lib/plan-format';
+import { formatDate } from '@/lib/utils';
 import type { PlanType, Subscription, SubscriptionPlan } from '@/types';
 import { PlanPreviewDetails } from './PlanPreviewDetails';
 
@@ -78,11 +79,29 @@ export function ChangePlanDialog({ subscription, plans, onClose, onChanged }: Ch
               </FormField>
             )}
           </Div>
+          {change.isTrial && (
+            <Div type="col" gap="xs">
+              <Div type="row" align="center" gap="xs">
+                <input
+                  type="checkbox"
+                  id="start-plan-now"
+                  checked={change.startNow}
+                  onChange={(e) => change.setStartNow(e.target.checked)}
+                />
+                <CheckboxLabel htmlFor="start-plan-now">{CHANGE_PLAN_DIALOG.startNow}</CheckboxLabel>
+              </Div>
+              <P color="muted" size="xs">
+                {change.startNow
+                  ? CHANGE_PLAN_DIALOG.startNowHint
+                  : CHANGE_PLAN_DIALOG.afterTrialHint(formatDate(subscription.trial_end_date))}
+              </P>
+            </Div>
+          )}
           {change.error && <P color="red">{change.error}</P>}
           {preview && <PlanPreviewDetails preview={preview} />}
         </Div>
       }
-      confirmLabel={preview?.direction === 'DOWNGRADE' ? CHANGE_PLAN_DIALOG.schedule : CHANGE_PLAN_DIALOG.submit}
+      confirmLabel={preview?.is_scheduled ? CHANGE_PLAN_DIALOG.schedule : CHANGE_PLAN_DIALOG.submit}
       cancelLabel={CHANGE_PLAN_DIALOG.dismiss}
       busy={change.isSubmitting}
       confirmDisabled={!preview || preview.blockers.length > 0}

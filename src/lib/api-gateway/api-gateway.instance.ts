@@ -1,15 +1,21 @@
 import { ApiGateway } from './api-gateway';
-import { TokenStorage } from './token.storage';
 import { ROUTES } from '@/constants';
+import { restoreImpersonationOrigin } from '@/lib/restore-impersonation-origin';
+import { useAuthStore } from '@/store/auth.store';
+
+// Every request waiting on the same failed refresh reports it; only the first may act, or the
+// second would discard the session the first one just restored. The page load resets this.
+let isLeaving = false;
 
 function handleAuthFailure() {
-  if (typeof window === 'undefined') return;
-  // Clear all stored auth state
-  TokenStorage.clear();
-  // Clear cookies that store user profile / isAuthenticated
-  document.cookie = 'auth:user=;max-age=0;path=/';
-  document.cookie = 'auth:is_authenticated=;max-age=0;path=/';
-  document.cookie = 'auth:context=;max-age=0;path=/';
+  if (typeof window === 'undefined' || isLeaving) return;
+  isLeaving = true;
+
+  if (restoreImpersonationOrigin()) {
+    window.location.href = ROUTES.dashboard;
+    return;
+  }
+  useAuthStore.getState().clearAuth();
   window.location.href = ROUTES.login;
 }
 

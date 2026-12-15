@@ -40,6 +40,8 @@ export interface ChangePlanPayload {
   /** Null means unlimited; omitted falls back to the catalogue plan's limit. */
   max_students?: number | null;
   max_staff?: number | null;
+  /** End a running trial today; otherwise the plan waits for the trial to end. */
+  start_now?: boolean;
 }
 
 export interface RenewPayload {
@@ -78,9 +80,9 @@ export const SubscriptionsService = {
     return res.data;
   },
 
-  async create(payload: CreateSubscriptionPayload): Promise<Subscription> {
+  async create(payload: CreateSubscriptionPayload): Promise<string> {
     const res = await apiGateway.post<Subscription>(ENDPOINTS.subscriptions.list, payload);
-    return res.data;
+    return res.message ?? 'Subscription created';
   },
 
   async update(id: string, payload: UpdateSubscriptionPayload): Promise<Subscription> {
@@ -115,6 +117,11 @@ export const SubscriptionsService = {
 
   async cancelScheduledChange(id: string): Promise<void> {
     await apiGateway.delete(ENDPOINTS.subscriptions.scheduledChange(id));
+  },
+
+  async startScheduledNow(id: string): Promise<string> {
+    const res = await apiGateway.post<Subscription>(ENDPOINTS.subscriptions.startScheduled(id));
+    return res.message ?? `${res.data.plan_name} has started`;
   },
 
   async getMyPlans(seats?: number): Promise<SchoolPlanOverview> {

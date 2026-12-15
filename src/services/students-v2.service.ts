@@ -46,7 +46,13 @@ export interface StudentAddressPayload {
 export interface StudentHostelInfoPayload {
   hostel_required?: boolean;
   hostel_name?: string;
+  block_name?: string;
   room_number?: string;
+  bed_number?: string;
+  joining_date?: string;
+  food_preference?: string;
+  warden_name?: string;
+  warden_phone?: string;
 }
 
 export interface StudentParentPayload {

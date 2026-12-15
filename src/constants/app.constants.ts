@@ -1,6 +1,9 @@
 export const APP = {
   name: 'MyESathi',
   tagline: 'Sign in to your account',
+  url: 'https://erp.myesathi.com',
+  description:
+    'MyESathi is an all-in-one school ERP for admissions, attendance, fees, exams, timetable, homework and parent updates, on web and mobile.',
 } as const;
 
 export const STORAGE_KEYS = {

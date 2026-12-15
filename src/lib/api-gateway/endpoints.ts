@@ -124,6 +124,7 @@ export const ENDPOINTS = {
     changePlan: (id: string) => `/subscriptions/${id}/change-plan`,
     changePlanPreview: (id: string) => `/subscriptions/${id}/change-plan/preview`,
     scheduledChange: (id: string) => `/subscriptions/${id}/scheduled-change`,
+    startScheduled: (id: string) => `/subscriptions/${id}/scheduled-change/start`,
     remind: (id: string) => `/subscriptions/${id}/remind`,
     freeTrial: (schoolId: string) => `/subscriptions/free-trial/${schoolId}`,
     payments: (id: string) => `/subscriptions/${id}/payments`,

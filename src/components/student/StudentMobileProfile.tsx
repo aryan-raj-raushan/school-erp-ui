@@ -29,6 +29,7 @@ import {
   DOCUMENT_TYPE_OPTIONS,
   GENDER_OPTIONS,
   PARENT_RELATION_OPTIONS,
+  FOOD_PREFERENCE_OPTIONS,
   RELIGION_OPTIONS,
   STATUS_BADGE,
   STUDENT_PAGE,
@@ -283,7 +284,19 @@ export function StudentMobileProfile({
                   label="Hostel name"
                   value={hostelInfo.hostel_name}
                 />
+                <DetailField label="Block / floor" value={hostelInfo.block_name} />
                 <DetailField label="Room" value={hostelInfo.room_number} />
+                <DetailField label="Bed" value={hostelInfo.bed_number} />
+                <DetailField
+                  label="Joined hostel"
+                  value={hostelInfo.joining_date && formatDate(hostelInfo.joining_date)}
+                />
+                <DetailField
+                  label="Food preference"
+                  value={labelOf(FOOD_PREFERENCE_OPTIONS, hostelInfo.food_preference)}
+                />
+                <DetailField label="Warden" value={hostelInfo.warden_name} />
+                <DetailField label="Warden phone" value={hostelInfo.warden_phone} />
               </>
             )}
           </DetailGrid>

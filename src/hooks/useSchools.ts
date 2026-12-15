@@ -17,7 +17,7 @@ import { SubscriptionsService } from '@/services/subscriptions.service';
 import { saveBlob } from '@/lib/save-blob';
 import type { IssuedCredential } from '@/components/shared/CredentialsDialog';
 import { AuthService } from '@/services/auth.service';
-import { AuthContext, TokenStorage } from '@/lib/api-gateway/token.storage';
+import { AuthContext } from '@/lib/api-gateway/token.storage';
 import { ImpersonationStorage } from '@/lib/impersonation.storage';
 import { useAuthStore } from '@/store/auth.store';
 import { useSchoolBrandStore } from '@/store/school.store';
@@ -224,24 +224,21 @@ export function useSchools(initialFilters: SchoolFilters = {}) {
     setSwitchingId(school.id);
     try {
       const origin = useAuthStore.getState();
-      const originAccessToken = TokenStorage.getAccessToken();
-      const originRefreshToken = TokenStorage.getRefreshToken();
-      if (originAccessToken && originRefreshToken && origin.user && origin.context) {
+      const { replacedSession } = await AuthService.switchSchool(school.id);
+      if (replacedSession && origin.user && origin.context) {
         ImpersonationStorage.stash({
-          accessToken: originAccessToken,
-          refreshToken: originRefreshToken,
+          accessToken: replacedSession.accessToken,
+          refreshToken: replacedSession.refreshToken,
           user: origin.user,
           context: origin.context,
           permissions: origin.permissions,
         });
       }
 
-      const result = await AuthService.switchSchool(school.id);
       const profile = await AuthService.getMe();
       useSchoolBrandStore.getState().clearBrand();
       setAuth(profile, AuthContext.SCHOOL);
       setPermissions(profile.permissions ?? []);
-      void result;
       router.replace(`${ROUTES.schoolDashboard}?impersonating=1`);
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Failed to switch school');

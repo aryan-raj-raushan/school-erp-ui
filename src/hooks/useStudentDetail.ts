@@ -188,7 +188,13 @@ export function useStudentDetail(id?: string) {
           ? {
               hostel_required: data.hostelInfo.hostel_required,
               hostel_name: data.hostelInfo.hostel_name ?? "",
+              block_name: data.hostelInfo.block_name ?? "",
               room_number: data.hostelInfo.room_number ?? "",
+              bed_number: data.hostelInfo.bed_number ?? "",
+              joining_date: data.hostelInfo.joining_date ?? "",
+              food_preference: data.hostelInfo.food_preference ?? "",
+              warden_name: data.hostelInfo.warden_name ?? "",
+              warden_phone: data.hostelInfo.warden_phone ?? "",
             }
           : { hostel_required: false },
         parents: data.parents.map((p) => ({
@@ -388,7 +394,10 @@ export function useStudentDetail(id?: string) {
           ? clean(values.previous_academics)
           : undefined,
         address: values.address ? clean(values.address) : undefined,
-        hostel_info: values.hostel_info ? clean(values.hostel_info) : undefined,
+        // Blank fields are sent as they are, so a detail can be cleared again.
+        hostel_info: values.hostel_info?.hostel_required
+          ? values.hostel_info
+          : { hostel_required: false },
         parents: values.parents
           ?.filter((p) => p.first_name?.trim() && p.phone_number?.trim())
           .map((parent) => {

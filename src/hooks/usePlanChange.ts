@@ -19,6 +19,7 @@ export function usePlanChange(subscription: Subscription, plans: SubscriptionPla
   const [planType, setPlanType] = useState<PlanType>('MONTHLY');
   const [maxStudents, setMaxStudents] = useState('');
   const [maxStaff, setMaxStaff] = useState('');
+  const [startNow, setStartNow] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const keepsPlan = planId === KEEP_CURRENT_PLAN;
@@ -26,7 +27,7 @@ export function usePlanChange(subscription: Subscription, plans: SubscriptionPla
   const sellsSeats = keepsPlan ? !!subscription.seat_pricing : !!seatPricing;
   const offersYearly = seatPricing?.yearly_discount_percent != null;
 
-  function buildPayload(): ChangePlanPayload | null {
+  function buildTerms(): ChangePlanPayload | null {
     if (!planId) return null;
     if (sellsSeats) {
       const max_students = parseSeats(maxStudents);
@@ -44,7 +45,9 @@ export function usePlanChange(subscription: Subscription, plans: SubscriptionPla
     };
   }
 
-  const payload = buildPayload();
+  const isTrial = subscription.status === 'TRIAL';
+  const terms = buildTerms();
+  const payload = terms && isTrial ? { ...terms, start_now: startNow } : terms;
   const loadPreview = useCallback(
     (request: ChangePlanPayload) => SubscriptionsService.previewPlanChange(subscription.id, request),
     [subscription.id],
@@ -77,6 +80,7 @@ export function usePlanChange(subscription: Subscription, plans: SubscriptionPla
     planType, setPlanType,
     maxStudents, setMaxStudents,
     maxStaff, setMaxStaff,
+    isTrial, startNow, setStartNow,
     preview, error, isSubmitting, submit,
   };
 }

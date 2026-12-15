@@ -51,11 +51,22 @@ export const studentHostelInfoSchema = z
   .object({
     hostel_required: z.boolean().optional(),
     hostel_name: z.string().max(150).optional(),
+    block_name: z.string().max(100).optional(),
     room_number: z.string().max(20).optional(),
+    bed_number: z.string().max(20).optional(),
+    joining_date: z.string().optional(),
+    food_preference: z.enum(['VEG', 'NON_VEG', 'EGGETARIAN', 'JAIN']).optional().or(z.literal('')),
+    warden_name: z.string().max(100).optional(),
+    warden_phone: z.string().optional(),
   })
   .superRefine((data, ctx) => {
-    if (data.hostel_required && !data.hostel_name?.trim()) {
+    if (!data.hostel_required) return;
+    if (!data.hostel_name?.trim()) {
       ctx.addIssue({ code: 'custom', message: 'Hostel name is required', path: ['hostel_name'] });
+    }
+    const phone = optionalIndianPhoneSchema.safeParse(data.warden_phone);
+    if (!phone.success) {
+      ctx.addIssue({ code: 'custom', message: 'Enter a valid 10-digit mobile number', path: ['warden_phone'] });
     }
   });
 

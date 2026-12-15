@@ -81,11 +81,19 @@ export const CHANGE_PLAN_DIALOG = {
   unlimited: 'Unlimited',
   keepPlan: (plan: string) => `Keep ${plan}, change limits only`,
   keepSeatPlan: (plan: string) => `Keep ${plan}, change seats only`,
+  startNow: 'End the trial and start this plan today',
+  startNowHint: 'The remaining free days are lost and billing starts today.',
+  afterTrialHint: (date: string) => `The free trial continues until ${date}. The plan then starts by itself.`,
   submit: 'Change plan',
   schedule: 'Schedule change',
   dismiss: 'Close',
   scheduled: (plan: string, date: string) => `Moves to ${plan} on ${date}`,
   scheduledLimits: (date: string) => `New limits from ${date}`,
+  startScheduled: 'Start plan now',
+  startScheduledConfirm: (plan: string) => `End the free trial today and start ${plan}? Billing starts today.`,
+  dropAfterTrial: 'Remove upcoming plan',
+  dropAfterTrialConfirm: (plan: string) =>
+    `Remove ${plan}? The free trial continues, and the school becomes read-only when it ends.`,
   cancelScheduled: 'Keep current plan',
   cancelScheduledConfirm: (plan: string) => `Drop the scheduled change and stay on ${plan} with its current limits?`,
 } as const;
@@ -196,6 +204,14 @@ export const SUBSCRIPTIONS_PAGE = {
   cancelDescription: (school: string, plan: string) =>
     `${school} will lose access under the "${plan}" plan and gets a final invoice for the days used. This cannot be undone.`,
   cancelPrompt: 'Reason for cancellation (optional)',
+  extendTrialAction: 'Extend trial',
+  extendTrialDescription: (school: string, endDate: string) =>
+    `${school}'s free trial ends on ${endDate}. The extra days are added to that date, or to today if it has already passed. A plan set to start after the trial moves with it.`,
+  cancelTrialAction: 'Cancel trial',
+  cancelTrialTitle: 'Cancel free trial?',
+  cancelTrialDescription: (school: string) =>
+    `${school}'s free trial ends today, along with any plan set to start after it. The school becomes read-only overnight until it gets a plan. Nothing is billed.`,
+  cancelTrialDismiss: 'Keep trial',
   cancelSubmit: 'Cancel subscription',
   cancelDismiss: 'Keep subscription',
   form: {
@@ -220,6 +236,7 @@ export const SUBSCRIPTIONS_PAGE = {
     seatsRequired: 'Enter the number of seats',
     limitsHint: "Leave blank to use the plan's limits. A custom plan with no limit is unlimited.",
     startDate: 'Start Date',
+    startDateHint: 'Leave blank to start today. For a school on a free trial, the plan then starts when the trial ends.',
     endDate: 'End Date',
     trial: 'Free Trial',
     trialHint: 'No invoices until the trial ends; paid billing cycles start from the trial end date.',

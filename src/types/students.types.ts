@@ -94,12 +94,20 @@ export interface StudentAddress {
   country: string | null;
 }
 
+export type FoodPreference = 'VEG' | 'NON_VEG' | 'EGGETARIAN' | 'JAIN';
+
 export interface StudentHostelInfo {
   id: string;
   student_id: string;
   hostel_required: boolean;
   hostel_name: string | null;
+  block_name: string | null;
   room_number: string | null;
+  bed_number: string | null;
+  joining_date: string | null;
+  food_preference: FoodPreference | null;
+  warden_name: string | null;
+  warden_phone: string | null;
 }
 
 export interface StudentParent {

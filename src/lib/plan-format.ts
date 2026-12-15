@@ -70,3 +70,8 @@ export function parseSeats(value: string): number | null {
 export function isSubscriptionLive({ status }: Pick<Subscription, 'status'>): boolean {
   return status === 'ACTIVE' || status === 'TRIAL';
 }
+
+/** On a free trial with a plan that takes over when it ends. */
+export function hasPlanAfterTrial({ status, scheduled_change }: Subscription): boolean {
+  return status === 'TRIAL' && !!scheduled_change;
+}

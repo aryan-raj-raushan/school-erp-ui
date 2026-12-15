@@ -17,7 +17,7 @@ export const SCHOOLS_PAGE = {
   },
   noSubscription: 'None',
   startTrialAction: 'Start free trial',
-  startTrialConfirm: (school: string) => `Start a 7-day free trial for ${school}?`,
+  startTrialConfirm: (school: string) => `Start a 14-day free trial for ${school}?`,
   status: {
     active: 'Active',
     inactive: 'Inactive',

@@ -48,6 +48,7 @@ import {
   STATUS_BADGE,
   GENDER_OPTIONS,
   BLOOD_GROUP_OPTIONS,
+  FOOD_PREFERENCE_OPTIONS,
   RELIGION_OPTIONS,
   CATEGORY_OPTIONS,
   STUDENT_STATUS_OPTIONS,
@@ -782,7 +783,6 @@ export function StudentDetail({ id }: { id: string }) {
             <SectionCard
               icon={<Home size={16} />}
               title={STUDENT_PAGE.sections.hostelInfo}
-              defaultOpen={false}
               hasError={!!errors.hostel_info}
             >
               <Div type="col" gap="md">
@@ -814,13 +814,67 @@ export function StudentDetail({ id }: { id: string }) {
                         disabled={isReadOnly}
                       />
                     </FormField>
-                    <FormField label={STUDENT_PAGE.labels.roomNumber}>
+                    <FormField
+                      label={STUDENT_PAGE.labels.hostelBlock}
+                      error={errors.hostel_info?.block_name?.message}
+                    >
+                      <Input
+                        {...register("hostel_info.block_name")}
+                        placeholder="e.g. Block A, 2nd floor"
+                        disabled={isReadOnly}
+                      />
+                    </FormField>
+                    <FormField
+                      label={STUDENT_PAGE.labels.roomNumber}
+                      error={errors.hostel_info?.room_number?.message}
+                    >
                       <Input
                         {...register("hostel_info.room_number")}
                         placeholder="Room number"
                         disabled={isReadOnly}
                       />
                     </FormField>
+                    <FormField
+                      label={STUDENT_PAGE.labels.bedNumber}
+                      error={errors.hostel_info?.bed_number?.message}
+                    >
+                      <Input
+                        {...register("hostel_info.bed_number")}
+                        placeholder="Bed number"
+                        disabled={isReadOnly}
+                      />
+                    </FormField>
+                    <FormField label={STUDENT_PAGE.labels.hostelJoiningDate}>
+                      <Input
+                        {...register("hostel_info.joining_date")}
+                        type="date"
+                        disabled={isReadOnly}
+                      />
+                    </FormField>
+                    <FormField label={STUDENT_PAGE.labels.foodPreference}>
+                      <ResponsiveSelect
+                        {...register("hostel_info.food_preference")}
+                        disabled={isReadOnly}
+                        customPlaceholder="Select food preference"
+                        options={FOOD_PREFERENCE_OPTIONS}
+                      />
+                    </FormField>
+                    <FormField
+                      label={STUDENT_PAGE.labels.wardenName}
+                      error={errors.hostel_info?.warden_name?.message}
+                    >
+                      <Input
+                        {...register("hostel_info.warden_name")}
+                        placeholder="Warden name"
+                        disabled={isReadOnly}
+                      />
+                    </FormField>
+                    <PhoneField
+                      label={STUDENT_PAGE.labels.wardenPhone}
+                      phoneProps={register("hostel_info.warden_phone")}
+                      phoneError={errors.hostel_info?.warden_phone?.message}
+                      disabled={isReadOnly}
+                    />
                   </FormGrid>
                 )}
               </Div>

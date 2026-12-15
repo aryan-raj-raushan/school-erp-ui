@@ -6,7 +6,6 @@ import type { PlanChangePreview } from '@/types';
 
 /** What a plan change costs and when it takes effect. */
 export function PlanPreviewDetails({ preview }: { preview: PlanChangePreview }) {
-  const startsLater = preview.direction === 'DOWNGRADE';
   const { terms, usage, seat_growth: growth } = preview;
   const price = planPriceLabel({ ...terms, cycle_amount: preview.cycle_amount });
 
@@ -15,7 +14,7 @@ export function PlanPreviewDetails({ preview }: { preview: PlanChangePreview }) 
       <Div type="col" gap="xs" variant="inset">
         <InfoRow
           label={PLAN_PREVIEW.starts}
-          value={startsLater ? formatDate(preview.effective_at) : PLAN_PREVIEW.now}
+          value={preview.is_scheduled ? formatDate(preview.effective_at) : PLAN_PREVIEW.now}
         />
         {terms.seat_pricing && (
           <InfoRow

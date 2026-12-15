@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Geist, Inter } from 'next/font/google';
 import { Toaster } from 'sonner';
 import { ThemeProvider } from '@/components/ui/theme-provider';
+import { APP } from '@/constants';
 import './globals.css';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { ChatPatternBackground } from '@/components/background/chat-pattern-background';
@@ -12,8 +13,18 @@ const geist = Geist({ subsets: ['latin'], variable: '--font-geist' });
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
 export const metadata: Metadata = {
-  title: 'MyESathi',
-  description: 'School management system',
+  metadataBase: new URL(APP.url),
+  title: APP.name,
+  description: APP.description,
+  applicationName: APP.name,
+  openGraph: {
+    type: 'website',
+    siteName: APP.name,
+    title: APP.name,
+    description: APP.description,
+    images: ['/icon-512.png'],
+  },
+  twitter: { card: 'summary', title: APP.name, description: APP.description },
 };
 
 // viewportFit: 'cover' is what makes env(safe-area-inset-*) resolve to real

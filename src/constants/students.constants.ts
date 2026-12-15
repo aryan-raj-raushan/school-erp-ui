@@ -101,7 +101,13 @@ export const STUDENT_PAGE = {
     // Hostel
     hostelRequired: "Hostel Required",
     hostelName: "Hostel Name",
+    hostelBlock: "Block / Floor",
     roomNumber: "Room Number",
+    bedNumber: "Bed Number",
+    hostelJoiningDate: "Hostel Joining Date",
+    foodPreference: "Food Preference",
+    wardenName: "Warden Name",
+    wardenPhone: "Warden Phone",
     // Parent
     relation: "Relation",
     parentFirstName: "First Name",
@@ -174,6 +180,13 @@ export const BLOOD_GROUP_OPTIONS = [
   { value: "AB_POSITIVE", label: "AB+" },
   { value: "AB_NEGATIVE", label: "AB-" },
 ] as const;
+
+export const FOOD_PREFERENCE_OPTIONS = [
+  { value: "VEG", label: "Vegetarian" },
+  { value: "NON_VEG", label: "Non-vegetarian" },
+  { value: "EGGETARIAN", label: "Eggetarian" },
+  { value: "JAIN", label: "Jain" },
+];
 
 export const RELIGION_OPTIONS = [
   { value: "HINDU", label: "Hindu" },
