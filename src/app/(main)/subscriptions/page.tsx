@@ -22,7 +22,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { SubscriptionMobileForm } from '@/components/platform/SubscriptionMobileForm';
 import { ChangePlanDialog } from '@/components/platform/ChangePlanDialog';
 import { RenewSubscriptionDialog } from '@/components/platform/RenewSubscriptionDialog';
-import { hasPlanAfterTrial, isSubscriptionLive, planPriceLabel, scheduledChangeLabel, seatUsageLabel } from '@/lib/plan-format';
+import { canExtendTrial, hasPlanAfterTrial, isSubscriptionLive, planPriceLabel, scheduledChangeLabel, seatUsageLabel } from '@/lib/plan-format';
 import { formatDate } from '@/lib/utils';
 
 const RESTRICTABLE_RESOURCES = Object.keys(PERMISSIONS);
@@ -53,7 +53,6 @@ export default function SubscriptionsPage() {
   const autoRenew = form.watch('auto_renew');
   const isTrial = form.watch('is_trial');
   const isCancellingTrial = cancelling?.status === 'TRIAL';
-  const isExtendingTrial = extending?.status === 'TRIAL';
 
   function closeCancelDialog() {
     setCancelling(null);
@@ -191,12 +190,9 @@ export default function SubscriptionsPage() {
                 onClick: () => setRenewing(row.original),
               },
               {
-                label:
-                  row.original.status === 'TRIAL'
-                    ? SUBSCRIPTIONS_PAGE.extendTrialAction
-                    : SUBSCRIPTIONS_PAGE.extendAction,
+                label: SUBSCRIPTIONS_PAGE.extendTrialAction,
                 icon: <CalendarPlus size={14} />,
-                hidden: !canManageSubscriptions || !['ACTIVE', 'TRIAL', 'EXPIRED'].includes(row.original.status),
+                hidden: !canManageSubscriptions || !canExtendTrial(row.original),
                 onClick: () => setExtending(row.original),
               },
               {
@@ -302,15 +298,13 @@ export default function SubscriptionsPage() {
 
       {extending && (
         <ConfirmDialog
-          title={isExtendingTrial ? SUBSCRIPTIONS_PAGE.extendTrialAction : SUBSCRIPTIONS_PAGE.extendTitle}
+          title={SUBSCRIPTIONS_PAGE.extendTrialAction}
           description={
             <Div type="col" gap="sm">
               <P color="muted">
-                {(isExtendingTrial
-                  ? SUBSCRIPTIONS_PAGE.extendTrialDescription
-                  : SUBSCRIPTIONS_PAGE.extendDescription)(
+                {SUBSCRIPTIONS_PAGE.extendTrialDescription(
                   extending.school_name ?? 'This school',
-                  formatDate(isExtendingTrial ? extending.trial_end_date : extending.end_date),
+                  formatDate(extending.trial_end_date),
                 )}
               </P>
               <FormField label={SUBSCRIPTIONS_PAGE.extendDays}>

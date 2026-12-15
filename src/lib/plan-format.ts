@@ -71,6 +71,12 @@ export function isSubscriptionLive({ status }: Pick<Subscription, 'status'>): bo
   return status === 'ACTIVE' || status === 'TRIAL';
 }
 
+export function canExtendTrial({ status, is_trial, trial_end_date, end_date }: Subscription): boolean {
+  if (status === 'TRIAL') return true;
+  const movedToPaidTerm = !!trial_end_date && !!end_date && new Date(end_date) > new Date(trial_end_date);
+  return status === 'EXPIRED' && is_trial && !movedToPaidTerm;
+}
+
 /** On a free trial with a plan that takes over when it ends. */
 export function hasPlanAfterTrial({ status, scheduled_change }: Subscription): boolean {
   return status === 'TRIAL' && !!scheduled_change;

@@ -169,7 +169,7 @@ export const ADD_SEATS = {
 
 export const SUBSCRIPTIONS_PAGE = {
   title: 'Subscriptions',
-  description: 'Assign billing plans and postpaid policy to schools',
+  description: 'Assign billing plans and prepaid policy to schools',
   addButton: 'Assign Subscription',
   table: {
     school: 'School',
@@ -190,10 +190,6 @@ export const SUBSCRIPTIONS_PAGE = {
   remindAction: 'Send expiry reminder',
   remindConfirm: (school: string) =>
     `Email ${school} a reminder that its subscription is ending, with a link to its invoices?`,
-  extendAction: 'Extend',
-  extendTitle: 'Extend subscription',
-  extendDescription: (school: string, endDate: string) =>
-    `${school}'s subscription currently ends on ${endDate}. The free extra days are added to that date, or to today if it has already passed. To start a new paid term, use Renew.`,
   extendDays: 'Days to extend',
   extendSubmit: 'Extend',
   extendDismiss: 'Close',
@@ -202,7 +198,7 @@ export const SUBSCRIPTIONS_PAGE = {
   cancelAction: 'Cancel subscription',
   cancelTitle: 'Cancel subscription?',
   cancelDescription: (school: string, plan: string) =>
-    `${school} will lose access under the "${plan}" plan and gets a final invoice for the days used. This cannot be undone.`,
+    `${school} will lose access under the "${plan}" plan. Fees already billed are not refunded. This cannot be undone.`,
   cancelPrompt: 'Reason for cancellation (optional)',
   extendTrialAction: 'Extend trial',
   extendTrialDescription: (school: string, endDate: string) =>
