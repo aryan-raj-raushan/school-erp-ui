@@ -55,7 +55,7 @@ export const PAYMENT_METHOD_OPTIONS = [
   { value: 'BANK_TRANSFER', label: 'Bank Transfer' },
   { value: 'QR_CODE', label: 'QR Code' },
   { value: 'CHEQUE', label: 'Cheque' },
-  { value: 'RAZORPAY', label: 'Razorpay' },
+  { value: 'RAZORPAY', label: 'Online' },
 ] as const;
 
 export const CYCLE_UNIT: Record<PlanType, string> = {
@@ -174,12 +174,10 @@ export const SUBSCRIPTIONS_PAGE = {
   table: {
     school: 'School',
     plan: 'Plan',
-    amount: 'Amount',
     students: 'Students',
     staff: 'Staff',
     status: 'Status',
-    startDate: 'Start Date',
-    endDate: 'End Date',
+    nextBill: 'Next bill / Trial ends',
     actions: 'Actions',
   },
   empty: 'No subscriptions yet',
@@ -257,3 +255,39 @@ export const SUBSCRIPTIONS_PAGE = {
     gracePeriod: '0',
   },
 } as const;
+
+export const SUBSCRIPTION_DETAILS = {
+  viewAction: 'View details',
+  sections: {
+    seats: 'Seats',
+    billing: 'Billing',
+    invoices: 'Recent invoices',
+    history: 'Plan history',
+  },
+  students: 'Students',
+  staff: 'Staff',
+  unlimited: 'Unlimited',
+  seatsLeft: (left: number) => `${left} left`,
+  full: 'Full — cannot add more',
+  cycleAmount: 'Bill per cycle',
+  nextBill: 'Next bill',
+  credit: 'Credit balance',
+  started: 'Started',
+  trialEnds: 'Trial ends',
+  ends: 'Ends',
+  noEnd: 'Runs until cancelled',
+  autoRenew: 'Auto-renews',
+  grace: 'Grace period',
+  graceDays: (days: number) => `${days} day(s)`,
+  onNonPayment: 'If unpaid',
+  paymentMethods: 'Payment methods',
+  noInvoices: 'No invoices yet',
+  invoiceTable: { number: 'Invoice', period: 'Period', total: 'Total', paid: 'Paid', status: 'Status' },
+  now: 'now',
+  loading: 'Loading…',
+} as const;
+
+export const SUBSCRIPTIONS_VIEW_OPTIONS = [
+  { value: 'current', label: 'Current plan per school' },
+  { value: 'all', label: 'Full history' },
+] as const;

@@ -69,17 +69,18 @@ export const INVOICES_PAGE = {
     proofHint: 'Required for QR Code and Bank Transfer',
     notes: 'Notes (optional)',
     submit: 'Submit Payment',
-    payWithRazorpay: 'Pay with Razorpay',
+    payWithRazorpay: 'Pay Online',
+    onlineNote: (amount: string) => `₹${amount} will be paid online — UPI, card or net banking.`,
     cancel: 'Cancel',
   },
 } as const;
 
 export const PAYMENT_METHOD_FORM_OPTIONS = [
+  { value: 'RAZORPAY', label: 'Online' },
   { value: 'CASH', label: 'Cash' },
   { value: 'BANK_TRANSFER', label: 'Bank Transfer' },
   { value: 'QR_CODE', label: 'QR Code' },
   { value: 'CHEQUE', label: 'Cheque' },
-  { value: 'RAZORPAY', label: 'Razorpay (Online)' },
 ] as const;
 
 export const ONE_TIME_CHARGES_SECTION = {

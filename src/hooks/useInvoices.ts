@@ -7,7 +7,7 @@ import { InvoicesService, type InvoiceFilters } from '@/services/invoices.servic
 import { PaymentsService } from '@/services/payments.service';
 import { UploadsService } from '@/services/uploads.service';
 import { useAuthStore } from '@/store/auth.store';
-import { AuthContext, type Invoice, type InvoiceWithLineItems, type PaginationMeta, type PaymentMethod } from '@/types';
+import { AuthContext, type Invoice, type InvoiceWithLineItems, type PaginationMeta, type PaymentMethod, type RazorpayCheckoutResult } from '@/types';
 
 declare global {
   interface Window {
@@ -23,13 +23,13 @@ function loadRazorpayScript(): Promise<void> {
     const existing = document.querySelector(`script[src="${RAZORPAY_SCRIPT_SRC}"]`);
     if (existing) {
       existing.addEventListener('load', () => resolve());
-      existing.addEventListener('error', () => reject(new Error('Failed to load Razorpay')));
+      existing.addEventListener('error', () => reject(new Error('Failed to load online payment')));
       return;
     }
     const script = document.createElement('script');
     script.src = RAZORPAY_SCRIPT_SRC;
     script.onload = () => resolve();
-    script.onerror = () => reject(new Error('Failed to load Razorpay'));
+    script.onerror = () => reject(new Error('Failed to load online payment'));
     document.body.appendChild(script);
   });
 }
@@ -145,11 +145,19 @@ export function useInvoices(initialFilters: InvoiceFilters = {}) {
           email: user?.email,
           contact: user?.phone_number,
         },
-        handler: () => {
-          toast.success('Payment received — confirming with the bank, this may take a moment.');
+        handler: async (result: RazorpayCheckoutResult) => {
           setShowPayModal(false);
-          openInvoice(viewingInvoice.id);
-          fetchInvoices();
+          try {
+            const payment = await PaymentsService.verifyRazorpayPayment(viewingInvoice.id, result);
+            if (payment.status === 'SUCCESS') toast.success('Payment confirmed — thank you!');
+            else toast.success('Payment received — it is being confirmed, this may take a few minutes.');
+          } catch (err: unknown) {
+            toast.error(err instanceof Error ? err.message : 'Payment received, but confirming it failed — it will be checked again shortly.');
+          } finally {
+            setIsPaying(false);
+            openInvoice(viewingInvoice.id);
+            fetchInvoices();
+          }
         },
         modal: {
           ondismiss: () => setIsPaying(false),
@@ -157,7 +165,7 @@ export function useInvoices(initialFilters: InvoiceFilters = {}) {
       });
       razorpay.open();
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to start Razorpay checkout');
+      toast.error(err instanceof Error ? err.message : 'Failed to start online payment');
       setIsPaying(false);
     }
   }

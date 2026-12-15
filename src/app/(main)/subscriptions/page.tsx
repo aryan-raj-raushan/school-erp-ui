@@ -1,12 +1,13 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { ArrowUpDown, Ban, CalendarPlus, Mail, Play, RefreshCw, Undo2 } from 'lucide-react';
+import { ArrowUpDown, Ban, CalendarPlus, Eye, Mail, Play, RefreshCw, Undo2 } from 'lucide-react';
 import { useSubscriptions } from '@/hooks/useSubscriptions';
 import { useSchoolOptions } from '@/hooks/useSchoolOptions';
 import {
   SUBSCRIPTIONS_PAGE, SUBSCRIPTION_STATUS_BADGE, SUBSCRIPTION_STATUS_OPTIONS, PLAN_TYPE_OPTIONS,
   CUSTOM_BILLING_MODEL_OPTIONS, CHANGE_PLAN_DIALOG, RENEW_DIALOG, SEAT_CYCLE_OPTIONS, RESTRICTION_MODE_OPTIONS, PAYMENT_METHOD_OPTIONS,
+  SUBSCRIPTION_DETAILS, SUBSCRIPTIONS_VIEW_OPTIONS,
 } from '@/constants';
 import { PERMISSIONS, RESOURCE_LABELS } from '@/constants/permissions.registry';
 import {
@@ -22,6 +23,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { SubscriptionMobileForm } from '@/components/platform/SubscriptionMobileForm';
 import { ChangePlanDialog } from '@/components/platform/ChangePlanDialog';
 import { RenewSubscriptionDialog } from '@/components/platform/RenewSubscriptionDialog';
+import { SubscriptionDetails } from '@/components/platform/SubscriptionDetails';
 import { canExtendTrial, hasPlanAfterTrial, isSubscriptionLive, planPriceLabel, scheduledChangeLabel, seatUsageLabel } from '@/lib/plan-format';
 import { formatDate } from '@/lib/utils';
 
@@ -44,6 +46,7 @@ export default function SubscriptionsPage() {
   const [isExtending, setIsExtending] = useState(false);
   const [changing, setChanging] = useState<Subscription | null>(null);
   const [renewing, setRenewing] = useState<Subscription | null>(null);
+  const [viewing, setViewing] = useState<Subscription | null>(null);
 
   const planId = form.watch('plan_id');
   const billingModel = form.watch('billing_model');
@@ -97,6 +100,7 @@ export default function SubscriptionsPage() {
         cell: ({ row: { original: sub } }) => (
           <Div type="col">
             {sub.plan_name}
+            <P size="xs" color="muted">{planPriceLabel(sub)}</P>
             {sub.scheduled_change && (
               <P size="xs" color={sub.scheduled_change.blocked_reason ? 'red' : 'muted'}>
                 {sub.scheduled_change.blocked_reason ?? scheduledChangeLabel(sub)}
@@ -104,11 +108,6 @@ export default function SubscriptionsPage() {
             )}
           </Div>
         ),
-      },
-      {
-        id: 'amount',
-        header: SUBSCRIPTIONS_PAGE.table.amount,
-        cell: ({ row }) => planPriceLabel(row.original),
       },
       {
         id: 'students',
@@ -126,30 +125,27 @@ export default function SubscriptionsPage() {
         id: 'status',
         header: SUBSCRIPTIONS_PAGE.table.status,
         cell: ({ row }) => (
-          <Div type="row" align="center" gap="xs">
-            <Badge variant={SUBSCRIPTION_STATUS_BADGE[row.original.status]}>{row.original.status}</Badge>
-            {row.original.auto_renew && (row.original.status === 'ACTIVE' || row.original.status === 'TRIAL') && (
-              <Badge variant="default">↻</Badge>
-            )}
-          </Div>
+          <Badge variant={SUBSCRIPTION_STATUS_BADGE[row.original.status]}>{row.original.status}</Badge>
         ),
       },
       {
-        id: 'start_date',
-        header: SUBSCRIPTIONS_PAGE.table.startDate,
-        cell: ({ row }) => (row.original.start_date ? new Date(row.original.start_date).toLocaleDateString() : '—'),
-      },
-      {
-        id: 'end_date',
-        header: SUBSCRIPTIONS_PAGE.table.endDate,
-        cell: ({ row }) => (row.original.end_date ? new Date(row.original.end_date).toLocaleDateString() : '—'),
+        id: 'next_bill',
+        header: SUBSCRIPTIONS_PAGE.table.nextBill,
+        cell: ({ row: { original: sub } }) =>
+          isSubscriptionLive(sub) ? formatDate(sub.is_trial && sub.status === 'TRIAL' ? sub.trial_end_date : sub.next_billing_date) : '—',
       },
       {
         id: 'actions',
         header: SUBSCRIPTIONS_PAGE.table.actions,
         cell: ({ row }) => (
+          <Div onClick={(e) => e.stopPropagation()}>
           <RowActions
             actions={[
+              {
+                label: SUBSCRIPTION_DETAILS.viewAction,
+                icon: <Eye size={14} />,
+                onClick: () => setViewing(row.original),
+              },
               {
                 label: CHANGE_PLAN_DIALOG.action,
                 icon: <ArrowUpDown size={14} />,
@@ -215,6 +211,7 @@ export default function SubscriptionsPage() {
               },
             ]}
           />
+          </Div>
         ),
       },
     ],
@@ -247,6 +244,12 @@ export default function SubscriptionsPage() {
       <FilterBar>
         <ResponsiveSelect
           width="md"
+          options={[...SUBSCRIPTIONS_VIEW_OPTIONS]}
+          value={filters.latest_only === false ? 'all' : 'current'}
+          onChange={(e) => updateFilters({ latest_only: e.target.value === 'current' })}
+        />
+        <ResponsiveSelect
+          width="md"
           options={SUBSCRIPTION_STATUS_OPTIONS}
           customPlaceholder={SUBSCRIPTIONS_PAGE.filters.allStatuses}
           value={filters.status ?? ''}
@@ -267,7 +270,10 @@ export default function SubscriptionsPage() {
         isLoading={isLoading}
         emptyText={SUBSCRIPTIONS_PAGE.empty}
         pagination={pagination ? { ...pagination, onPageChange: (page) => updateFilters({ page }) } : undefined}
+        onRowClick={(row) => setViewing(row.original)}
       />
+
+      {viewing && <SubscriptionDetails subscription={viewing} onClose={() => setViewing(null)} />}
 
       {cancelling && (
         <ConfirmDialog

@@ -150,6 +150,7 @@ export const ENDPOINTS = {
     list: (invoiceId: string) => `/invoices/${invoiceId}/payments`,
     submit: (invoiceId: string) => `/invoices/${invoiceId}/payments`,
     razorpayOrder: (invoiceId: string) => `/invoices/${invoiceId}/payments/razorpay/order`,
+    razorpayVerify: (invoiceId: string) => `/invoices/${invoiceId}/payments/razorpay/verify`,
     approve: (invoiceId: string, paymentId: string) => `/invoices/${invoiceId}/payments/${paymentId}/approve`,
     reject: (invoiceId: string, paymentId: string) => `/invoices/${invoiceId}/payments/${paymentId}/reject`,
   },

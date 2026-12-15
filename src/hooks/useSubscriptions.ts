@@ -30,7 +30,7 @@ export function useSubscriptions(schoolId?: string) {
   const [isLoading, setIsLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
-  const [filters, setFilters] = useState<SubscriptionFilters>({ page: 1, school_id: schoolId });
+  const [filters, setFilters] = useState<SubscriptionFilters>({ page: 1, school_id: schoolId, latest_only: true });
 
   const form = useForm<CreateSubscriptionFormValues>({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

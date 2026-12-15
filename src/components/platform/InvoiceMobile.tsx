@@ -182,7 +182,7 @@ export function InvoicePaySheet({
 
         {method === "RAZORPAY" ? (
           <p className="rounded-2xl bg-muted/50 p-4 text-sm text-muted-foreground">
-            {`₹${balanceDue} will be collected via Razorpay Checkout.`}
+            {INVOICES_PAGE.payForm.onlineNote(String(balanceDue))}
           </p>
         ) : (
           <>

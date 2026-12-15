@@ -1,6 +1,6 @@
 import { apiGateway } from '@/lib/api-gateway/api-gateway.instance';
 import { ENDPOINTS } from '@/lib/api-gateway/endpoints';
-import type { InvoicePayment, RazorpayOrder, PaymentMethod } from '@/types';
+import type { InvoicePayment, RazorpayCheckoutResult, RazorpayOrder, PaymentMethod } from '@/types';
 
 export interface SubmitPaymentPayload {
   amount: number;
@@ -23,6 +23,11 @@ export const PaymentsService = {
 
   async createRazorpayOrder(invoiceId: string): Promise<RazorpayOrder> {
     const res = await apiGateway.post<RazorpayOrder>(ENDPOINTS.invoicePayments.razorpayOrder(invoiceId));
+    return res.data;
+  },
+
+  async verifyRazorpayPayment(invoiceId: string, result: RazorpayCheckoutResult): Promise<InvoicePayment> {
+    const res = await apiGateway.post<InvoicePayment>(ENDPOINTS.invoicePayments.razorpayVerify(invoiceId), result);
     return res.data;
   },
 

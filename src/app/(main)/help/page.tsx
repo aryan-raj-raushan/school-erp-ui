@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { useSchoolSupport } from "@/components/layout/SupportContact";
 import { useAuthStore } from "@/store/auth.store";
 import { PLATFORM_PERMISSIONS } from "@/constants/platform-permissions.constants";
+import { PERMISSIONS } from "@/constants/permissions.registry";
 import { AuthContext } from "@/types";
 
 interface QuickHelpItem {
@@ -27,11 +28,15 @@ const PLATFORM_QUICK_HELP: QuickHelpItem[] = [
 ];
 
 const SCHOOL_QUICK_HELP: QuickHelpItem[] = [
-  { title: "Mark student attendance", description: "Pick the class and section, mark each student and save.", href: "/attendance/students" },
-  { title: "Add a new student", description: "Fill the student, parent and class details; numbers are generated for you.", href: "/students/create-new" },
-  { title: "Collect a fee", description: "Open the student's bills, record the payment and print the receipt.", href: "/fees/payments" },
-  { title: "Apply for leave", description: "Choose the leave type and dates; your approver is notified.", href: "/leave/apply" },
-  { title: "Update school details", description: "Change the school name, logo, address and contact numbers.", href: "/settings/school-profile" },
+  { title: "Mark student attendance", description: "Pick the class and section, mark each student and save.", href: "/attendance/students", permission: PERMISSIONS.attendance.create },
+  { title: "Give homework", description: "Choose the class, subject and due date, then add the work and any file.", href: "/school/homework", permission: PERMISSIONS.homework.create },
+  { title: "See the timetable", description: "Check periods by class or by teacher for any day of the week.", href: "/school/timetable", permission: PERMISSIONS.timetable.view },
+  { title: "Add a new student", description: "Fill the student, parent and class details; numbers are generated for you.", href: "/students/create-new", permission: PERMISSIONS.students.create },
+  { title: "Collect a fee", description: "Open the student's bills, record the payment and print the receipt.", href: "/fees/payments", permission: PERMISSIONS.fees.create },
+  { title: "Send a notice", description: "Write the notice, choose who should get it and publish.", href: "/notices", permission: PERMISSIONS.communications.create },
+  { title: "Apply for leave", description: "Choose the leave type and dates; your approver is notified.", href: "/leave/apply", permission: PERMISSIONS.leave.view },
+  { title: "Update school details", description: "Change the school name, logo, address and contact numbers.", href: "/settings/school-profile", permission: PERMISSIONS.settings.update },
+  { title: "Pay the platform invoice", description: "Open Plan & Billing, pick the invoice and pay online.", href: "/invoices", permission: PERMISSIONS.settings.update },
 ];
 
 const contactLinkClass =
@@ -41,16 +46,19 @@ export default function HelpPage() {
   const support = useSchoolSupport();
   const context = useAuthStore((s) => s.context);
   const permissions = useAuthStore((s) => s.permissions);
+  const role = useAuthStore((s) => s.user?.role);
   const isCompany = context === AuthContext.COMPANY;
-  const quickHelp = isCompany
-    ? PLATFORM_QUICK_HELP.filter((item) => !item.permission || permissions.includes(item.permission))
-    : SCHOOL_QUICK_HELP;
+  const isSuperAdmin = isCompany && role === "SUPER_ADMIN";
+  const quickHelp = (isCompany ? PLATFORM_QUICK_HELP : SCHOOL_QUICK_HELP).filter(
+    (item) => !item.permission || permissions.includes(item.permission),
+  );
   const whatsappNumber = support?.phone ? `${support.dial_code}${support.phone}`.replace(/\D/g, "") : null;
 
   return (
     <Div type="col" gap="lg">
       <PageHeader title="Help & Support" subtitle="Get in touch or find how to do common tasks" />
 
+      {!isSuperAdmin && (
       <Div type="col" gap="sm" className="rounded-xl border border-border bg-card p-5">
         <H2 className="flex items-center gap-2 text-base font-semibold">
           <Headset size={18} className="text-primary" /> Contact support
@@ -84,10 +92,18 @@ export default function HelpPage() {
           </P>
         )}
       </Div>
+      )}
 
       <Div type="col" gap="sm" className="rounded-xl border border-border bg-card p-5">
         <H2 className="text-base font-semibold">How do I…</H2>
         <Div type="col" gap="xs">
+          {quickHelp.length === 0 && (
+            <P color="muted" className="text-sm">
+              {isCompany
+                ? "Ask your Super Admin to give you access to the areas you work on."
+                : "Ask your school administrator to give you access to the areas you work on."}
+            </P>
+          )}
           {quickHelp.map((item) => (
             <Link key={item.title} href={item.href} className="rounded-lg px-3 py-2.5 transition-colors hover:bg-muted">
               <P className="text-sm font-medium">{item.title}</P>

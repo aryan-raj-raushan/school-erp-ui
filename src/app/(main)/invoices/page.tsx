@@ -62,7 +62,7 @@ export default function InvoicesPage() {
     isSchool,
   } = useInvoices();
 
-  const [method, setMethod] = useState<PaymentMethod>("CASH");
+  const [method, setMethod] = useState<PaymentMethod>("RAZORPAY");
   const [amount, setAmount] = useState("");
   const [proofFile, setProofFile] = useState<File | null>(null);
   const [notes, setNotes] = useState("");
@@ -123,7 +123,7 @@ export default function InvoicesPage() {
   );
 
   function handleOpenPayModal() {
-    setMethod("CASH");
+    setMethod("RAZORPAY");
     setAmount(balanceDue);
     setProofFile(null);
     setNotes("");
@@ -348,7 +348,7 @@ export default function InvoicesPage() {
               )}
 
               {method === "RAZORPAY" && (
-                <P color="muted">{`₹${balanceDue} will be collected via Razorpay Checkout.`}</P>
+                <P color="muted">{INVOICES_PAGE.payForm.onlineNote(String(balanceDue))}</P>
               )}
             </Div>
           </Div>

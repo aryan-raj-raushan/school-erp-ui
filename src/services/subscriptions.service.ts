@@ -9,6 +9,7 @@ export interface SubscriptionFilters {
   limit?: number;
   school_id?: string;
   status?: string;
+  latest_only?: boolean;
 }
 
 export interface CreateSubscriptionPayload {
