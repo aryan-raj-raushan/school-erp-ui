@@ -62,6 +62,9 @@ export const CREATE_TEAM_MEMBER_FORM = {
 export const TEAM_INVITE = {
   pending: 'Invite pending',
   resend: 'Resend invite',
+  sending: (email: string) => `Sending invite email to ${email}…`,
+  emailed: (email: string) => `Email sent to ${email}`,
+  notEmailed: 'Email not sent',
   linkTitle: (name: string) => `Invite link for ${name}`,
   linkDescription: 'The invite email could not be sent. Share this link with them directly — it lets them set a password and expires in 3 days.',
   copy: 'Copy link',

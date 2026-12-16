@@ -188,6 +188,7 @@ export const SUBSCRIPTIONS_PAGE = {
   remindAction: 'Send expiry reminder',
   remindConfirm: (school: string) =>
     `Email ${school} a reminder that its subscription is ending, with a link to its invoices?`,
+  remindSending: 'Sending reminder email…',
   extendDays: 'Days to extend',
   extendSubmit: 'Extend',
   extendDismiss: 'Close',

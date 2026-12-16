@@ -25,6 +25,8 @@ import { CompanyRolesService, type CompanyRole } from '@/services/company-roles.
 import type { PaginationMeta } from '@/types';
 import { confirmCreate } from '@/components/ui/confirm-dialog';
 import { errorMessage } from '@/lib/api-error';
+import { emailToast } from '@/lib/email-toast';
+import { TEAM_INVITE } from '@/constants';
 
 export function useCompanyUsers(initialFilters: CompanyUserFilters = {}) {
   const [users, setUsers] = useState<CompanyUser[]>([]);
@@ -92,34 +94,41 @@ export function useCompanyUsers(initialFilters: CompanyUserFilters = {}) {
       ...(values.phone_number && { dial_code: '+91', phone_number: values.phone_number }),
       ...roleFromChoice(values.role_choice),
     };
+    if (!(await confirmCreate(`team member ${values.first_name}`))) return;
+    const progress = emailToast(`Adding ${values.first_name} and sending their email…`);
     try {
-      if (!(await confirmCreate(`team member ${values.first_name}`))) return;
       const user = await CompanyUsersService.create(payload);
-      reportInvite(user.first_name, user.invite, `${user.first_name} added`);
+      reportInvite(progress, user, user.invite, `${user.first_name} added`);
       await fetchUsers();
       setShowCreateModal(false);
       createForm.reset();
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to create team member');
+      progress.error(err instanceof Error ? err.message : 'Failed to create team member');
     }
   }
 
-  function reportInvite(name: string, invite: CompanyInviteDelivery, successMessage: string) {
+  function reportInvite(
+    progress: ReturnType<typeof emailToast>,
+    user: CompanyUser,
+    invite: CompanyInviteDelivery,
+    successMessage: string,
+  ) {
     if (invite.email_sent) {
-      toast.success(`${successMessage} — email sent`);
+      progress.success(successMessage, TEAM_INVITE.emailed(user.email));
     } else if (invite.invite_url) {
-      toast.success(successMessage);
-      setInviteLink({ name, url: invite.invite_url, reason: invite.error });
+      progress.warning(successMessage, TEAM_INVITE.notEmailed);
+      setInviteLink({ name: user.first_name, url: invite.invite_url, reason: invite.error });
     } else {
-      toast.success(`${successMessage} — welcome email not sent${invite.error ? ` (${invite.error})` : ''}`);
+      progress.warning(successMessage, invite.error ? `${TEAM_INVITE.notEmailed}: ${invite.error}` : TEAM_INVITE.notEmailed);
     }
   }
 
   async function resendInvite(user: CompanyUser) {
+    const progress = emailToast(TEAM_INVITE.sending(user.email));
     try {
-      reportInvite(user.first_name, await CompanyUsersService.resendInvite(user.id), `Invite for ${user.first_name} renewed`);
+      reportInvite(progress, user, await CompanyUsersService.resendInvite(user.id), `Invite for ${user.first_name} renewed`);
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to resend the invite');
+      progress.error(err instanceof Error ? err.message : 'Failed to resend the invite');
     }
   }
 

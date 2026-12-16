@@ -34,7 +34,7 @@ export function OtpPanel({ otp }: { otp: OtpVerification }) {
   return (
     <div className="flex flex-col gap-2 rounded-xl border border-border bg-muted/40 p-3">
       <p className="text-xs text-muted-foreground">
-        Enter the 6-digit code for <span className="font-semibold text-foreground">{otp.sentTo}</span>
+        Code sent to <span className="font-semibold text-foreground">{otp.sentTo}</span>. Enter the 6-digit code.
       </p>
       <OtpDisplay code={otp.displayCode} />
       <OtpInput

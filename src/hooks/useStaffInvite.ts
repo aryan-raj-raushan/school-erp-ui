@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { toast } from "sonner";
 import { APP } from "@/constants";
 import { errorMessage } from "@/lib/api-error";
+import { emailToast } from "@/lib/email-toast";
 import { StaffService } from "@/services/staff.service";
 import type { Staff } from "@/types";
 import type { InviteLink } from "@/components/shared/InviteLinkModal";
@@ -13,8 +13,18 @@ export function useStaffInvite() {
   const [invite, setInvite] = useState<InviteLink | null>(null);
 
   const sendInvite = useCallback(async (staff: Staff) => {
+    const progress = emailToast(
+      staff.email ? `Sending invite email to ${staff.email}…` : `Creating invite link for ${staff.first_name}…`,
+    );
     try {
       const { email_sent, invite_url } = await StaffService.resendInvite(staff.id);
+      if (email_sent) {
+        progress.success(`Invite sent to ${staff.first_name}`, `Email sent to ${staff.email}`);
+      } else if (staff.email) {
+        progress.warning("Invite email not sent", "Share the invite link with them directly.");
+      } else {
+        progress.success(`Invite link ready for ${staff.first_name}`, "No email on file. Share the link directly.");
+      }
       setInvite({
         title: `Invite for ${staff.first_name}`,
         url: invite_url,
@@ -30,7 +40,7 @@ export function useStaffInvite() {
         ].join("\n"),
       });
     } catch (err) {
-      toast.error(errorMessage(err, "Failed to send the invite"));
+      progress.error(errorMessage(err, "Failed to send the invite"));
     }
   }, []);
 

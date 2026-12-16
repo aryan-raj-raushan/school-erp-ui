@@ -17,6 +17,7 @@ import {
 } from '@/lib/validations/subscriptions.validation';
 import type { Subscription, PaginationMeta, SubscriptionPlan } from '@/types';
 import { SUBSCRIPTIONS_PAGE } from '@/constants';
+import { emailToast } from '@/lib/email-toast';
 import { confirmCreate } from '@/components/ui/confirm-dialog';
 import { formatDate } from '@/lib/utils';
 import { usePlatformAccess } from '@/hooks/usePlatformAccess';
@@ -169,10 +170,11 @@ export function useSubscriptions(schoolId?: string) {
   }
 
   async function sendReminder(id: string) {
+    const progress = emailToast(SUBSCRIPTIONS_PAGE.remindSending);
     try {
-      toast.success(await SubscriptionsService.remind(id));
+      progress.success(await SubscriptionsService.remind(id));
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to send the reminder');
+      progress.error(err instanceof Error ? err.message : 'Failed to send the reminder');
     }
   }
 
