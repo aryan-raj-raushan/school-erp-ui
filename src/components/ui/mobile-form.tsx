@@ -15,6 +15,7 @@ import { Switch } from "./switch";
 import { ListAvatar } from "./mobile-list";
 import { normalizePhoneInput } from "./phone-field";
 import { DateInput } from "./date-picker";
+import { PasswordToggle } from "./form";
 
 const fieldShell =
   "rounded-2xl border bg-white px-4 transition-colors dark:bg-neutral-900";
@@ -55,7 +56,9 @@ export interface MobileTextFieldProps
 export const MobileTextField = React.forwardRef<HTMLInputElement, MobileTextFieldProps>(
   ({ label, error, prefix, required, className, onFocus, onBlur, onChange, type, ...props }, ref) => {
     const [focused, setFocused] = React.useState(false);
+    const [passwordVisible, setPasswordVisible] = React.useState(false);
     const isPhone = type === "tel";
+    const isPassword = type === "password";
     const shownPrefix = prefix ?? (isPhone ? "+91" : undefined);
     return (
       <div data-invalid={error ? "true" : undefined} className={className}>
@@ -72,7 +75,7 @@ export const MobileTextField = React.forwardRef<HTMLInputElement, MobileTextFiel
             ) : (
             <input
               ref={ref}
-              type={type}
+              type={isPassword && passwordVisible ? "text" : type}
               required={false}
               autoComplete="off"
               className="h-7 w-full min-w-0 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground/60 disabled:opacity-60"
@@ -91,6 +94,14 @@ export const MobileTextField = React.forwardRef<HTMLInputElement, MobileTextFiel
               {...(isPhone ? { inputMode: "numeric" as const, maxLength: 10 } : {})}
               {...props}
             />
+            )}
+            {isPassword && (
+              <PasswordToggle
+                visible={passwordVisible}
+                disabled={props.disabled}
+                onToggle={() => setPasswordVisible((v) => !v)}
+                className="-mr-1 size-8"
+              />
             )}
           </span>
         </label>

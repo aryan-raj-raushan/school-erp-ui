@@ -1,4 +1,7 @@
+'use client';
+
 import * as React from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Label, ErrorText } from './typography';
 import { DateInput } from './date-picker';
@@ -17,10 +20,37 @@ const widthMap: Record<InputWidth, string> = {
 export const inputBase =
   'h-11 rounded-[8px] border border-border bg-white/70 dark:bg-white/5 backdrop-blur-sm px-4 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary disabled:opacity-50 transition-all duration-200 max-md:h-12 max-md:rounded-2xl max-md:bg-white max-md:dark:bg-neutral-900';
 
+interface PasswordToggleProps {
+  visible: boolean;
+  onToggle: () => void;
+  disabled?: boolean;
+  className?: string;
+}
+
+export function PasswordToggle({ visible, onToggle, disabled, className }: PasswordToggleProps) {
+  return (
+    <button
+      type="button"
+      aria-label={visible ? 'Hide password' : 'Show password'}
+      aria-pressed={visible}
+      disabled={disabled}
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={onToggle}
+      className={cn(
+        'flex shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50',
+        className,
+      )}
+    >
+      {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+    </button>
+  );
+}
+
 export const Input = React.forwardRef<
   HTMLInputElement,
   React.InputHTMLAttributes<HTMLInputElement> & { error?: string; width?: InputWidth }
 >(({ className, type, error, width = 'full', ...props }, ref) => {
+  const [passwordVisible, setPasswordVisible] = React.useState(false);
   if (type === 'checkbox') {
     return (
       <input
@@ -34,19 +64,31 @@ export const Input = React.forwardRef<
   if (type === 'date') {
     return <DateInput ref={ref} invalid={!!error} className={cn(widthMap[width], className)} {...props} />;
   }
-  return (
-    <input
-      ref={ref}
-      type={type}
-      className={cn(
-        inputBase,
-        widthMap[width],
-        error && 'border-destructive focus:ring-destructive/40 focus:border-destructive bg-destructive/5',
-        className,
-      )}
-      {...props}
-    />
+  const inputClass = cn(
+    inputBase,
+    widthMap[width],
+    error && 'border-destructive focus:ring-destructive/40 focus:border-destructive bg-destructive/5',
+    className,
   );
+  if (type === 'password') {
+    return (
+      <div className={cn('relative', widthMap[width])}>
+        <input
+          ref={ref}
+          type={passwordVisible ? 'text' : 'password'}
+          className={cn(inputClass, 'w-full pr-11')}
+          {...props}
+        />
+        <PasswordToggle
+          visible={passwordVisible}
+          disabled={props.disabled}
+          onToggle={() => setPasswordVisible((v) => !v)}
+          className="absolute inset-y-0 right-1.5 my-auto size-8"
+        />
+      </div>
+    );
+  }
+  return <input ref={ref} type={type} className={inputClass} {...props} />;
 });
 Input.displayName = 'Input';
 
