@@ -2,7 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:is(.dark *):not(.auth-force-light, .auth-force-light *));
 @custom-variant short (@media (min-width: 1024px) and (max-height: 820px));
 
 @theme inline {
@@ -795,6 +795,18 @@ html {
     margin-inline: -1rem;
     margin-bottom: -1rem;
   }
+}
+
+/* Browser autofill paints its own square, tinted background over the field,
+   which breaks out of rounded and multi-part inputs. Keep the field's own
+   background (the transition never finishes) and its normal text colour. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-text-fill-color: var(--foreground);
+  caret-color: var(--foreground);
+  transition: background-color 600000s 0s, color 600000s 0s;
 }
 
 input[type="number"]::-webkit-inner-spin-button,

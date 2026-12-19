@@ -45,7 +45,7 @@ function UnifiedLoginForm({ form, onSubmit, isLoading, isPhone, formError }: Ret
           htmlFor="identifier"
           error={form.formState.errors.identifier?.message ?? form.formState.errors.dial_code?.message}
         >
-          <div className="flex h-12 items-center rounded-xl border border-border bg-white transition-all duration-200 focus-within:border-primary focus-within:ring-2 focus-within:ring-ring">
+          <div className="flex h-12 items-center overflow-hidden rounded-xl border border-border bg-white transition-all duration-200 focus-within:border-primary focus-within:ring-2 focus-within:ring-ring">
             {isPhone && (
               <input
                 id="dial_code"
